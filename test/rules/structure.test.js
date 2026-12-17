@@ -11,6 +11,13 @@ testRule("structure", {
     { name: "other tags", code: "html`hi`; a.haiku`hi`; toString`hi`; constructor`hi`" },
   ],
   invalid: [
+    // Edmund Clerihew Bentley, Biography for Beginners (1905)
+    { name: "known limit: words missing from the dictionary", ...invalid(
+      "clerihew`Sir Humphry Davy\nAbominated gravy.\nHe lived in the odium;\nOf having discovered sodium.`",
+      [["odium;", "Can't pronounce \"odium\"."]]) },
+    invalid("etheree`snow`", [["etheree", "An etheree has 10 lines, got 1."]]),
+    { name: "without meter, only rhyming words need a pronunciation", ...invalid("clerihew`Sir Blorptypes Zzxq\nsat\ncat\nhat`",
+      [["Zzxq", "Can't pronounce \"zzxq\"."]]) },
     invalid("haiku``", [["haiku", "A haiku has 3 lines, got 0."]]),
     invalid(haikuOf("Red lines fade to green"), [["haiku", "A haiku has 3 lines, got 1."]]),
     invalid(limerickOf("one", "two", "three", "four", "five", "six"), [["limerick", "A limerick has 5 lines, got 6."]]),
