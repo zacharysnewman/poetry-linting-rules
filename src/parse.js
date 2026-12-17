@@ -1,10 +1,10 @@
 import { readNumber } from "./numbers.js"
 import { known } from "./pronounce.js"
 
-// A number with whatever is attached to it: 7, 35th, 1,000, 3.5, $5, $5 million, 10:30, 90s
+// A number with whatever is attached to it: 7, 35th, 1,000, 3.5, $5, $5 million, 5%, 10:30, 90s
 const AMOUNT = /[$£€]\p{N}[\p{N},.]*[ ](?:hundred|thousand|million|billion|trillion)(?!\p{L})/u
 const PREFIX = /(?:(?<![\p{L}\p{N}])[-−])?[$£€#]?(?:(?<![\p{L}\p{N}.])\.)?/u
-const NUMBER = /(?<!\\)\p{N}[\p{L}\p{M}\p{N}]*(?:[.,:/]\p{N}[\p{L}\p{M}\p{N}]*)*(?:['’]\p{L}+)?%?/u
+const NUMBER = /(?<!\\)\p{N}[\p{L}\p{M}\p{N}]*(?:[.,:/]\p{N}[\p{L}\p{M}\p{N}]*)*(?:['’]\p{L}+)?(?: ?%)?/u
 // Keeps v1.2.3 in one piece, so part of it is never taken for a number
 const WORD = /['’‘]*\p{L}[\p{L}\p{M}\p{N}'’‘]*(?:(?<=\p{N})[.,:/]\p{N}[\p{L}\p{M}\p{N}]*)*/u
 const TOKEN = new RegExp(`(?<number>${AMOUNT.source}|${PREFIX.source}${NUMBER.source})|${WORD.source}`, "giu")

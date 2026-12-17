@@ -44,6 +44,9 @@ const decimal = (whole, places) => {
   return said
 }
 
+const percentage = (whole, places) =>
+  (places ? decimal(whole, places) : [cardinal(toNumber(whole))]).map(s => `${s} percent`)
+
 const CURRENCIES = {
   $: ["dollar", "dollars", "cent", "cents"],
   "£": ["pound", "pounds", "penny", "pence"],
@@ -78,6 +81,7 @@ const KINDS = [
   ["number", `(${INT})`, ([n]) => integer(n)],
   ["number", `(?!0)(${INT})(st|nd|rd|th)`, ([n, end]) => end.toLowerCase() === suffix(toNumber(n)) ? [ordinal(toNumber(n))] : []],
   ["decimal", String.raw`(${INT})?\.(\d+)`, ([whole, places]) => decimal(whole, places)],
+  ["percentage", String.raw`(${INT})(?:\.(\d+))? ?%`, ([whole, places]) => percentage(whole, places)],
   ["money", String.raw`([$£€])(${INT})(?:\.(\d+))?(?: ([a-z]+))?`, parts => money(...parts)],
   ["time", String.raw`(\d{1,2}):([0-5]\d)`, ([h, m]) => time(Number(h), Number(m))],
 ].map(([kind, pattern, say]) => [kind, new RegExp(`^${pattern}$`, "i"), say])

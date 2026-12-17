@@ -107,6 +107,11 @@ test("number readings", () => {
       3.5: "three point five|three and a half", 0.5: "zero point five|one half", ".5": "point five", 3.14: "three point one four",
       2.25: "two point two five|two and a quarter", "3.05": "three point zero five|three point oh five",
     },
+    percentage: {
+      "5%": "five percent", "5 %": "five percent", "100%": "one hundred percent", "1,000%": "one thousand percent",
+      "2000%": "two thousand percent", "1984%": "one thousand nine hundred eighty-four percent",
+      "3.5%": "three point five percent|three and a half percent", "9.9%": "nine point nine percent",
+    },
     money: {
       $5: "five dollars", $1: "one dollar", "$1,000": "one thousand dollars", "$5.00": "five dollars",
       "$3.50": "three fifty|three dollars and fifty cents", "$1.05": "one oh five|one dollar and five cents",
@@ -121,12 +126,12 @@ test("number readings", () => {
   for (const [kind, cases] of Object.entries(expected)) {
     for (const [raw, said] of Object.entries(cases)) assert.deepEqual(readNumber(raw), { kind, readings: said.split("|") }, raw)
   }
-  for (const raw of ["007", "1.2.3", "5%", "90s", "-5", "2th", "1,00", "1,00th", "0th", "½", "0:30", "25:00", "10:75", "2:1", "$3.5", "#5", "10k"])
+  for (const raw of ["007", "1.2.3", "-5%", "007%", "90s", "-5", "2th", "1,00", "1,00th", "0th", "½", "0:30", "25:00", "10:75", "2:1", "$3.5", "#5", "10k"])
     assert.deepEqual(readNumber(raw), { readings: [] }, raw)
 })
 test("every spelled-out word is in the dictionary", () => {
   const raws = []
-  for (let n = 0; n < 3000; n++) raws.push(`${n}`, `$${n}`, `£${n}`, `€${n}`)
+  for (let n = 0; n < 3000; n++) raws.push(`${n}`, `${n}%`, `$${n}`, `£${n}`, `€${n}`)
   for (let n = 0; n < 200; n++) raws.push(...["st", "nd", "rd", "th"].map(s => n + s))
   for (let n = 0; n < 100; n++) for (const s of "$£€") raws.push(`${s}1.${`${n}`.padStart(2, 0)}`, `2.${n}`)
   for (let h = 0; h < 24; h++) for (let m = 0; m < 60; m++) raws.push(`${h}:${`${m}`.padStart(2, 0)}`)
@@ -140,7 +145,7 @@ test("autofix replaces only the number", () => {
   assert.equal(fix("\n  I have 35 cats,\n  7th ${7} of 12.\n"), "\n  I have thirty-five cats,\n  Seventh ${7} of twelve.\n")
   for (const [before, after] of Object.entries({
     "7 cats\nasleep": "seven cats\nasleep", "A 35-year-old": "A thirty-five-year-old",
-    "It costs $5.": "It costs five dollars.", "Win $5 million, now": "Win five million dollars, now",
+    "It costs $5.": "It costs five dollars.", "Up 5%, then 10 %.": "Up five percent, then ten percent.", "Win $5 million, now": "Win five million dollars, now",
     "At 10:17, rain": "At ten seventeen, rain", "only .7 left": "only point seven left", "wait...5 cats": "wait...five cats",
   })) assert.equal(fix(before), after)
   for (const same of ["in 1984", "3.5 cats", "$3.50", "at 10:30", "the '90s", "B2B", "-5 out", "v1.2.3", "caf\\u00e9"])
@@ -157,7 +162,7 @@ test("several readings offer a choice instead of an autofix", () => {
 // With the spell-out rules off, digits are fine but still checked
 const loose = (tag, lines) => lint(tag, lines, ALL.filter(r => !SPELL.includes(r)))
 test("any reading can satisfy the syllable count", () => {
-  for (const first of ["In 1984", "1984", "It costs 50 bucks", "I have $5", "Wake at 10:30", "3.5 a day", "3.5 is it", "2005 ends"])
+  for (const first of ["In 1984", "1984", "It costs 50 bucks", "I have $5", "Only 5%", "3.5%", "Wake at 10:30", "3.5 a day", "3.5 is it", "2005 ends"])
     assert.deepEqual(loose("haiku", H({ 1: first })).map(m => `${first}: ${m}`),
       { "In 1984": ["In 1984: syllables | In 1984 | Line 1 has 6 syllables, expected 5."] }[first] ?? [])
   assert.deepEqual(loose("haiku", H({ 1: "7 lines fade to green" })),

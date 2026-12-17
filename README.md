@@ -49,6 +49,7 @@ The rules go by the tag's name, so you can also define your own `limerick` and `
 | `poetry/structure` | error | all | Wrong number of lines, blank lines, words it can't pronounce |
 | `poetry/spell-out-numbers` 🔧 💡 | error | all | "7", "35th", "1984" |
 | `poetry/spell-out-decimals` 🔧 💡 | error | all | "3.5" |
+| `poetry/spell-out-percentages` 🔧 💡 | error | all | "5%", "3.5%" |
 | `poetry/spell-out-money` 🔧 💡 | error | all | "$5", "$3.50", "$5 million" (also £ and €) |
 | `poetry/spell-out-times` 🔧 💡 | error | all | "10:30" |
 | `poetry/syllables` | error | haiku | Lines with the wrong syllable count |
@@ -77,13 +78,14 @@ Numbers with one reading are autofixed. For the rest, you choose in your editor:
 | Number | Readings |
 |---|---|
 | 35 | thirty-five |
+| 5% | five percent |
 | $5 | five dollars |
 | 1984 | nineteen eighty-four, one thousand nine hundred eighty-four |
 | 3.5 | three point five, three and a half |
 | $3.50 | three fifty, three dollars and fifty cents |
 | 10:30 | ten thirty, half past ten |
 
-Any four digits from 1001 to 2099 without a comma are treated as a possible year, except 2000. `poetry/structure` reports numbers it can't read, like "007", "5%" or "90s".
+Any four digits from 1001 to 2099 without a comma are treated as a possible year, except 2000. `poetry/structure` reports numbers it can't read, like "007" or "90s".
 
 ## How it works
 

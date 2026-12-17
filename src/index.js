@@ -84,6 +84,7 @@ const rules = {
 
   "spell-out-numbers": spellOut("number", "Require whole numbers and ordinals to be written as words"),
   "spell-out-decimals": spellOut("decimal", "Require decimals to be written as words"),
+  "spell-out-percentages": spellOut("percentage", "Require percentages to be written as words"),
   "spell-out-money": spellOut("money", "Require amounts of money to be written as words"),
   "spell-out-times": spellOut("time", "Require clock times to be written as words"),
 
