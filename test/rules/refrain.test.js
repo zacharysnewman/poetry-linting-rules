@@ -39,7 +39,9 @@ testRule("refrain", {
       [["low", "The first two lines should end with the same words."]]) },
     { name: "a sestina's end words", ...invalid(poem("sestina", change(eve, { 7: "“O angel,” cried she, “bitter is the doom" })),
       [["doom", "Line 7 should end with \"fate\", like line 6.", ["fate"]]]) },
-    { name: "a sestina's close", ...invalid(poem("sestina", change(eve, { 39: "Grant that our tears be dewdrops." })),
-      [["Grant that our tears be dewdrops.", "The last three lines still need \"heart\"."]]) },
+    { name: "a sestina's close", ...invalid(poem("sestina", change(eve, { 37: "O wondrous rose of love most passing sweet", 38: "Whate’er our lot in earthly paradise", 39: "Grant that our tears be dewdrops in thy rose" })), [
+      ["sweet", "Line 37 should end with one of the six end words."],
+      ["Whate’er our lot in earthly paradise", "Line 38 should have another of the six end words inside it."],
+      ["Grant that our tears be dewdrops in thy rose", "The last three lines still need \"heart, fair, fate\"."]]) },
   ],
 })

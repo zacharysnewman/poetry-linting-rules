@@ -1,5 +1,5 @@
 // Runs the real poetry-linting-rules on plain lines of text, with a small stand-in for ESLint
-import plugin, { rhymeGroups } from "#rules/index.js"
+import plugin, { OPTIONAL, rhymeGroups } from "#rules/index.js"
 import { forms, layout } from "#rules/forms.js"
 import { meterProblem, patternOf, spoken, syllableProblem } from "#rules/meter.js"
 import { parse } from "#rules/parse.js"
@@ -14,7 +14,7 @@ const BLANK = "zzq" // holds the place of an empty line, so later lines keep the
 export const bend = ({ rule, line, data }) => `${line + 1} ${rule} ${data.a ? `${data.a}/${data.b}` : data.word ?? data.count ?? data.words ?? data.from ?? ""}`.trim()
 
 // `real` is the poem from poems.js these lines started as. Its bends are let through in lines that haven't been changed
-export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = false, real } = {}) => {
+export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = false, thirdLine = false, real } = {}) => {
   useWords(words)
   const last = lines.findLastIndex(l => /[\p{L}\p{N}]/u.test(l))
   const used = lines.slice(0, last + 1).map(l => /[\p{L}\p{N}]/u.test(l) ? l : BLANK)
@@ -26,10 +26,10 @@ export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = fa
   const fixer = { replaceTextRange: (range, words) => words }
   const problems = []
   if (last >= 0) for (const [name, rule] of Object.entries(plugin.rules)) {
-    if (off[name] || name === "no-old-words" && real?.oldWords) continue
+    if ((off[name] ?? OPTIONAL.has(name)) || name === "no-old-words" && real?.oldWords) continue
     rule.create({
-      sourceCode, settings: { poetry: { words, placeholder: BLANK } }, options: name === "no-repeat" ? [{ allowInLastLine: lastLineMayRepeat }] : [],
-      report({ loc, messageId, data, fix, suggest }) {
+      sourceCode, settings: { poetry: { words, placeholder: BLANK } }, options: name === "no-repeat" ? [{ allowInLastLine: lastLineMayRepeat }] : name === "pantoum-ending" ? [{ thirdLine }] : [],
+      report({ loc, messageId, data = {}, fix, suggest }) {
         if (!loc) return
         const line = starts.findLastIndex(s => s <= loc.start)
         if (used[line] === BLANK) return

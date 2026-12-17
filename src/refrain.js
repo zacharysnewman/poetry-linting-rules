@@ -51,12 +51,21 @@ export const cues = (form, lines) => {
 // Where a line doesn't bring back what it should: calls back with (line or word, message, data, what to put there)
 export const checkRefrain = (form, lines, report) => {
   const expected = cues(form, lines), last = lines.length - 1, typing = i => i === last && lines.length < form.lines
+  // Each closing line of a sestina ends on one of the six words and has another inside
+  const closing = (i, line) => {
+    const six = lines.slice(0, 6).filter(written).map(l => texts(l).at(-1)), words = texts(line), n = i + 1, missing = left(lines)
+    if (six.length < 6 || typing(i)) return
+    if (!six.includes(words.at(-1))) return report(line.words.at(-1), "closingEnd", { n })
+    if (!words.slice(0, -1).some(w => six.includes(w) && w !== words.at(-1))) return report(line, "closingInside", { n })
+    if (i === last && missing.length) report(line, "closing", { words: missing.join(", ") })
+  }
   lines.forEach((line, i) => {
     const cue = expected[i]
     if (!written(line)) return
     const n = i + 1, word = line.words.at(-1)
     // Nothing to compare yet, unless a ghazal's first two lines have nothing in common
     if (form.repeats[i]?.kind === "ending" && i === 1 && lines.length > 2 && !refrainLength(form, lines)) return report(word, "none", {})
+    if (form.repeats[i]?.kind === "closing") return closing(i, line)
     if (!cue) return
     const from = cue.from + 1
     if (cue.kind === "line" || cue.kind === "opening" && cue.line) {
@@ -65,8 +74,6 @@ export const checkRefrain = (form, lines, report) => {
       report(line, "line", { n, from }, [line, cue.line, cue.line])
     } else if (cue.kind === "opening") {
       if (!opens(line, lines[cue.from])) report(line, "opening", { n, from })
-    } else if (cue.kind === "closing") {
-      if (i === form.lines - 1) report(line, "closing", { words: cue.words.join(", ") })
     } else if (!typing(i) && !endsWith(line, cue.words.map(w => w.text))) {
       const [first, end] = [cue.words[0], cue.words.at(-1)]
       report(word, "ending", { n, words: cue.words.map(w => w.text).join(" "), from }, cue.kind === "word" && [word, first, end])

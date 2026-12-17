@@ -107,6 +107,7 @@ main{display:grid;gap:28px 24px;grid-template-columns:minmax(0,1fr);padding-bott
   #taught ul{list-style:none;margin:8px 0 0;padding:0}#taught li{display:flex;align-items:center;gap:6px;border-bottom:2px solid light-dark(#eab9bd,#5a2438)}
   #taught li span{flex:1;padding:8px 0;overflow-wrap:anywhere}
   details{border-top:2px solid light-dark(#eab9bd,#5a2438);padding-top:12px}summary{font:700 22px/1.2 var(--serif);cursor:pointer;min-height:44px}
+  #rules h3{margin:18px 0 0;font:700 18px var(--serif)}.rule.under{padding-left:18px}
   .rule{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:12px;align-items:center;padding:8px 0;cursor:pointer}
   .rule input{appearance:none;margin:0;width:52px;min-height:0;height:30px;padding:0;border:0;border-radius:15px;background:var(--soft);position:relative;cursor:pointer}
   .rule input::after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:#fff;transition:left .15s}
@@ -119,7 +120,7 @@ main{display:grid;gap:28px 24px;grid-template-columns:minmax(0,1fr);padding-bott
       <form id="seek"><input id="word" aria-label="Find rhymes for" placeholder="A word to rhyme" autocomplete="off" autocapitalize="off"><button>Find</button></form>
       <div id="found"></div></section>
     <section id="drawer" aria-labelledby="dr"><h2 id="dr">Poem drawer</h2><p id="where">Poems you save will be kept here.</p><div id="saved"></div><button id="saved-all" hidden></button></section>
-    <details><summary>House rules</summary><p><small>Red notes keep a poem from being finished. Gold ones are up to you. You can save a poem either way.</small></p><div id="rules"></div></details>
+    <details><summary id="house">House rules</summary><p><small>Red notes keep a poem from being finished. Gold ones are up to you. You can save a poem either way.</small></p><div id="rules"></div></details>
     <details id="taught"><summary>Words you’ve taught it</summary><p id="none"><small>When a word isn’t in the dictionary, use “Teach it” beside the line.</small></p><ul id="words"></ul></details>
   </aside>
   <style>

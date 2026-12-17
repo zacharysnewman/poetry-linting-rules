@@ -93,11 +93,17 @@ More are planned in the [roadmap](ROADMAP.md).
 | `poetry/meter` | warn | limerick, iambic forms | Lines that don't scan |
 | `poetry/rhyme` | error | forms that rhyme | Lines that break the rhyme scheme |
 | `poetry/refrain` 💡 | warn | triolet, rondeau, villanelle, pantoum, ghazal, sestina | Lines and words that should come back but don't |
+| `poetry/distinct-rhymes` | warn | forms with two or more rhymes to a stanza | Lines with different letters that rhyme anyway, like a limerick all on one rhyme |
+| `poetry/steady-lines` | warn | triolet, rondeau, villanelle, pantoum, ghazal, sestina | Lines more than a syllable longer or shorter than the ones they go with |
+| `poetry/clerihew-name` | warn | clerihew | A first line that doesn't name anyone |
 | `poetry/no-repeat` ⚙️ | warn | forms that rhyme | A word rhymed with itself |
 | `poetry/no-eye-rhyme` | warn | forms that rhyme | Words that look alike but don't rhyme, like "cough" / "bough" |
 | `poetry/no-old-rhymes` | warn | forms that rhyme | Words that older poets rhymed but that don't rhyme now, like "love" / "prove" or "memory" / "die" |
 | `poetry/no-old-words` | warn | all | Words and spellings out of use, like "hath", "o'er" and "queene" |
 | `poetry/no-homophones` | warn | forms that rhyme | Rhymes whose last stressed syllables sound identical, like "night" / "knight" or "time" / "bedtime" |
+| `poetry/pantoum-ending` 💡 ⚙️ | off | pantoum | A last line that isn't the first line again |
+| `poetry/cinquain-beat` | off | cinquain | Lines that don't go da-DUM |
+| `poetry/ghazal-name` ⚙️ | off | ghazal | A last couplet that doesn't name the poet |
 
 🔧 Autofixable with `eslint --fix`, your editor's quick fix, or fix on save. 💡 Offers choices in your editor. ⚙️ Has options.
 
@@ -134,15 +140,34 @@ limerick`
 `
 ```
 
+### Names
+
+`clerihew-name` and `ghazal-name` can only go by capital letters, so any capitalized word after the start of the line counts.
+
+### Optional rules
+
+Three rules are off, since many good poets skip the customs they check:
+
+```js
+rules: {
+  // thirdLine: line 3 also returns, as the second line of the last stanza
+  "poetry/pantoum-ending": ["warn", { thirdLine: true }],
+  // name: look for this name instead of any capitalized word
+  "poetry/ghazal-name": ["warn", { name: "Hafiz" }],
+  "poetry/cinquain-beat": "warn",
+}
+```
+
 ### Refrains
 
 `poetry/refrain` compares words, not punctuation or capitals, so a line can come back as a question. Where a line is different, your editor offers to bring the first one back. It isn't autofixed, since many poets change a refrain on purpose.
 
 - **Rondeau:** line 9 can be any opening words of line 1. Line 15 then has to match it.
 - **Ghazal:** the refrain is whatever line 2 shares with most of the lines that should end alike. The rhyme is checked on the word before it.
+- **Sestina:** each of the last three lines ends on one of the six words and has another inside it.
 - **Triolet, villanelle and pantoum:** a returning line isn't reported as a word rhymed with itself.
 
-These forms have no set meter, and a pantoum doesn't have to end on its first line.
+These forms have no set meter, so `steady-lines` compares each poem's lines with each other.
 
 ### Repeated words
 

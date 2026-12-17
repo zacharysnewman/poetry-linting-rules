@@ -4,7 +4,8 @@ import { test } from "node:test"
 import { examples } from "../app/poems.js"
 import { Linter } from "eslint"
 import { bend, forms, layout, lint } from "../app/lint.js"
-import plugin from "../src/index.js"
+import { RULES, rulesFor } from "../app/house.js"
+import plugin, { OPTIONAL } from "../src/index.js"
 
 test("every example is credited to a real source", () => {
   for (const [form, poems] of Object.entries(examples)) for (const poem of poems) {
@@ -57,6 +58,23 @@ test("the app offers what a refrain needs", () => {
   assert.deepEqual(sestina.cues[36].words.length, 6)
   const rondeau = lint("rondeau", [...examples.rondeau[0].lines.filter(Boolean).slice(0, 9), ...Array(6).fill("")])
   assert.deepEqual([rondeau.cues[14].from, rondeau.cues[14].text], [9, "In Flanders fields."])
+})
+test("each form's house rules are the ones the linter checks it for", () => {
+  for (const rule of Object.keys(plugin.rules)) {
+    const house = RULES.find(r => r.id === (rule.startsWith("spell-out") ? "numbers" : rule))
+    assert.ok(house, `${rule} has no house rule`)
+    assert.deepEqual(Object.keys(forms).filter(f => rulesFor(f).includes(house)), plugin.rules[rule].meta.docs.forms, rule)
+    assert.equal(Boolean(house.off), OPTIONAL.has(rule), rule)
+  }
+})
+test("a clerihew that names no one gets a note", () => {
+  // Made up
+  assert.deepEqual(lint("clerihew", ["The man I admire", "Once fell in a fire", "", ""]).problems.map(p => [p.kind, p.line, bend(p)]), [["name", 0, "1 clerihew-name"]])
+})
+test("optional rules are only checked if asked for", () => {
+  const { lines } = examples.pantoum.find(p => p.title === "In Town"), changed = [...lines.filter(Boolean).slice(0, -1), "Nobody here is horrid"]
+  const circle = options => lint("pantoum", changed, options).problems.filter(p => p.rule === "pantoum-ending").map(p => p.data.from)
+  assert.deepEqual([circle(), circle({ off: { "pantoum-ending": false } }), circle({ off: { "pantoum-ending": false }, thirdLine: true })], [[], [1], [1, 3]])
 })
 test("titles are unique within a form", () => {
   for (const poems of Object.values(examples)) assert.equal(new Set(poems.map(p => p.title)).size, poems.length)
