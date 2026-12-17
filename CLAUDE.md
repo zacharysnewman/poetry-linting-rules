@@ -7,3 +7,8 @@
 - The same goes for the README and `examples/`: use a real poem, with credit.
 
 `test/app.test.js` checks that app examples are credited, published before 1929, and that every one passes. If a real poem breaks a rule, first check whether the linter is wrong, such as a missing pronunciation. If it isn't, add the narrowest exception: `bends` in `app/poems.js` names one line, one rule and the words at fault. Poems with old words set `oldWords` to turn off `no-old-words`. It can't tell who wrote a poem, so check the source yourself.
+
+## Pull requests
+
+- **Open a pull request automatically** when work on a branch is finished, tested and pushed. Don't ask first.
+- Opening one isn't approval to merge. Merging into `main` updates the live site, so ask before merging, and only merge once CI passes.
