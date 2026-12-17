@@ -10,6 +10,9 @@
 //   repeats    what each line brings back (see refrain.js), by line, counting from 0
 //   chain      true for stanzas whose lines 2 and 4 return as lines 1 and 3 of the next
 //   ghazal     true for couplets that all end on the same words, with a rhyme just before them
+//   steady     lines should keep to one length: "rhyme" compares those that rhyme together, "poem" all of them
+//   name       who it should name: "someone" in line 1 (clerihew), or the "poet" in the last couplet (ghazal)
+//   beats      da-DUMs per line, for a beat some poets keep (cinquain)
 //   min        the fewest lines, for forms that can be any length
 //   verse      true to let a light ending rhyme, as in "bounteously" / "free", in forms without a meter
 
@@ -44,12 +47,12 @@ const sestina = () => {
 
 export const forms = {
   limerick: { lines: 5, meter: [LONG, LONG, SHORT, SHORT, LONG], rhyme: "AABBA" },
-  clerihew: { lines: 4, rhyme: "AABB" },
+  clerihew: { lines: 4, name: "someone", rhyme: "AABB" },
   haiku: countBy(5, 7, 5),
   senryu: countBy(5, 7, 5),
   lune: countBy(5, 3, 5),
   tanka: countBy(5, 7, 5, 7, 7),
-  cinquain: countBy(2, 4, 6, 8, 2),
+  cinquain: { ...countBy(2, 4, 6, 8, 2), beats: [1, 2, 3, 4, 1].map(feet => iambic(feet)) },
   fib: countBy(1, 1, 2, 3, 5, 8),
   nonet: countBy(9, 8, 7, 6, 5, 4, 3, 2, 1),
   etheree: countBy(1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
@@ -62,12 +65,12 @@ export const forms = {
   rhymeRoyal: stanzas("poem in rhyme royal", "ABABBCC"),
   ottavaRima: stanzas("poem in ottava rima", "ABABABCC"),
   heroicCouplets: stanzas("poem in heroic couplets", "AA"),
-  triolet: { lines: 8, verse: true, rhyme: "ABAAABAB", repeats: wholeLines({ 3: 0, 6: 0, 7: 1 }) },
-  rondeau: { lines: 15, verse: true, breaks: [5, 9], rhyme: "AABBAAABRAABBAR", repeats: { 8: { kind: "opening", from: 0 }, 14: { kind: "opening", from: 0 } } },
-  villanelle: { lines: 19, verse: true, breaks: [3, 6, 9, 12, 15], rhyme: "ABAABAABAABAABAABAA", repeats: wholeLines({ 5: 0, 8: 2, 11: 0, 14: 2, 17: 0, 18: 2 }) },
-  pantoum: { stanza: 4, min: 8, verse: true, chain: true, rhyme: true, repeats: true },
-  ghazal: { stanza: 2, min: 10, verse: true, ghazal: true, rhyme: true, repeats: true },
-  sestina: { lines: 39, breaks: [6, 12, 18, 24, 30, 36], repeats: sestina() },
+  triolet: { lines: 8, steady: "rhyme", verse: true, rhyme: "ABAAABAB", repeats: wholeLines({ 3: 0, 6: 0, 7: 1 }) },
+  rondeau: { lines: 15, steady: "rhyme", verse: true, breaks: [5, 9], rhyme: "AABBAAABRAABBAR", repeats: { 8: { kind: "opening", from: 0 }, 14: { kind: "opening", from: 0 } } },
+  villanelle: { lines: 19, steady: "rhyme", verse: true, breaks: [3, 6, 9, 12, 15], rhyme: "ABAABAABAABAABAABAA", repeats: wholeLines({ 5: 0, 8: 2, 11: 0, 14: 2, 17: 0, 18: 2 }) },
+  pantoum: { stanza: 4, steady: "poem", min: 8, verse: true, chain: true, rhyme: true, repeats: true },
+  ghazal: { stanza: 2, steady: "poem", name: "poet", min: 10, verse: true, ghazal: true, rhyme: true, repeats: true },
+  sestina: { lines: 39, steady: "poem", breaks: [6, 12, 18, 24, 30, 36], repeats: sestina() },
   terzaRima: { label: "poem in terza rima", terza: true, rhyme: true, meter: [PENTAMETER] },
 }
 
@@ -75,20 +78,21 @@ export const forms = {
 //   lines    how many it should have   missing  how many it's short of a whole stanza, if it has no set length
 //   meter, syllables  per line         schemes  each rhyme scheme it may follow, as a list of rhyme groups per line
 //   repeats  what each line brings back, if the form has a refrain
+//   near(i, j)   whether lines i and j are close enough that different rhymes there should sound different
 //   mayBreak(i)  whether a blank line may come before line i
 export const layout = (form, count) => {
   const { stanza, terza, verse } = form
   if (form.chain || form.ghazal) {
     const lines = Math.max(form.min, Math.ceil(count / stanza) * stanza), at = Array.from({ length: lines }, (_, i) => i)
     const stanzaOf = i => Math.floor(i / stanza)
-    return { lines, missing: lines - count, verse, mayBreak: i => i % stanza === 0,
+    return { lines, missing: lines - count, verse, steady: form.steady, chain: form.chain, near: (i, j) => stanzaOf(i) === stanzaOf(j), mayBreak: i => i % stanza === 0,
       repeats: at.map(i => form.ghazal ? i === 0 || i % 2 ? { kind: "ending", from: 1 } : undefined
         : i >= stanza && i % 2 === 0 ? { kind: "line", from: i - 3 } : undefined),
       schemes: [at.map(i => form.ghazal ? i === 0 || i % 2 ? "A" : `${i}` : stanzaOf(i) + i % 2)] }
   }
   if (stanza) {
     const lines = Math.max(1, Math.ceil(count / stanza)) * stanza, at = Array.from({ length: lines }, (_, i) => i)
-    return { lines, missing: lines - count, meter: at.map(i => form.meter[i % stanza]),
+    return { lines, missing: lines - count, meter: at.map(i => form.meter[i % stanza]), near: (i, j) => Math.floor(i / stanza) === Math.floor(j / stanza),
       schemes: [at.map(i => `${Math.floor(i / stanza)}${form.rhyme[i % stanza]}`)], mayBreak: i => i % stanza === 0 }
   }
   if (terza) {
@@ -96,8 +100,8 @@ export const layout = (form, count) => {
     const interlocked = Array.from({ length: Math.max(count, 4) }, (_, i) => Math.floor(i / 3) + (i % 3 === 1 ? 1 : 0))
     // Two lines after the last tercet are a closing couplet, or the start of another tercet
     const closed = interlocked.map((g, i) => left === 2 && i === count - 1 ? full : g)
-    return { lines: Math.max(count, 4), missing: count < 4 ? 4 - count : left ? 0 : 1, meter: interlocked.map(() => form.meter[0]),
+    return { lines: Math.max(count, 4), missing: count < 4 ? 4 - count : left ? 0 : 1, meter: interlocked.map(() => form.meter[0]), near: (i, j) => Math.abs(i - j) < 3,
       schemes: [closed, interlocked], mayBreak: i => i % 3 === 0 }
   }
-  return { ...form, repeats: form.repeats && Array.from({ length: form.lines }, (_, i) => form.repeats[i]), schemes: form.rhyme && [form.rhyme].flat().map(r => [...r]), mayBreak: i => form.breaks?.includes(i) ?? false }
+  return { ...form, near: () => true, repeats: form.repeats && Array.from({ length: form.lines }, (_, i) => form.repeats[i]), schemes: form.rhyme && [form.rhyme].flat().map(r => [...r]), mayBreak: i => form.breaks?.includes(i) ?? false }
 }

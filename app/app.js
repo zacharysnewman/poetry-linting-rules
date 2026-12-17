@@ -1,4 +1,5 @@
 import { examples } from "./poems.js"
+import { RULES, rulesFor } from "./house.js"
 
 const $ = id => document.getElementById(id)
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
@@ -8,18 +9,18 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`
 // form: [its lines to start with, name, what to call several, about, and for any-length forms, what to add]
 const FORMS = {
   limerick: [5, "Limerick", "limericks", "Five bouncy lines. Long stitches get the beat, and lines with the same letter rhyme."],
-  clerihew: [4, "Clerihew", "clerihews", "Four lines poking fun at someone famous, with any rhythm you like. Their name ends line 1."],
-  haiku: [3, "Haiku", "haiku", "Three lines of 5, 7 and 5 syllables. One stitch is one syllable."],
-  senryu: [3, "Senryu", "senryu", "Shaped like a haiku, 5-7-5, but about people and their funny ways."],
-  tanka: [5, "Tanka", "tanka", "A haiku with two more lines to stretch out in: 5, 7, 5, 7, 7 syllables."],
+  clerihew: [4, "Clerihew", "clerihews", "Four lines poking fun at someone famous, with any rhythm you like. Their name goes in line 1."],
+  haiku: [3, "Haiku", "haiku", "Three lines of 5, 7 and 5 syllables. Include a season, and two images with a pause between them."],
+  senryu: [3, "Senryu", "senryu", "Three lines of 5, 7 and 5 syllables, like a haiku, but about people instead of nature."],
+  tanka: [5, "Tanka", "tanka", "Five lines of 5, 7, 5, 7 and 7 syllables, with a turn around the middle."],
   cinquain: [5, "Cinquain", "cinquains", "Five lines that swell and shrink: 2, 4, 6, 8, then 2 syllables."],
   lune: [3, "Lune", "lunes", "A pocket-sized poem of 5, 3 and 5 syllables."],
   fib: [6, "Fib", "fibs", "Each line adds up the two before it: 1, 1, 2, 3, 5, 8 syllables."],
   nonet: [9, "Nonet", "nonets", "Nine syllables, then eight, then seven, all the way down to one."],
   etheree: [10, "Etheree", "etherees", "One syllable, then two, then three, growing to ten."],
-  shakespeareanSonnet: [14, "Shakespearean", "Shakespearean sonnets", "Three verses of four lines, then two that rhyme to land the thought. Each line goes da-DUM five times."],
-  petrarchanSonnet: [14, "Petrarchan", "Petrarchan sonnets", "Eight lines set up a thought, and six answer it. The last six can rhyme a few ways, so the letters shift to match yours."],
-  spenserianSonnet: [14, "Spenserian", "Spenserian sonnets", "Like Shakespeare’s, but each verse passes a rhyme along to the next."],
+  shakespeareanSonnet: [14, "Shakespearean", "Shakespearean sonnets", "Three verses of four lines, then two that rhyme. The thought turns at line 9 or in the last two lines. Each line goes da-DUM five times."],
+  petrarchanSonnet: [14, "Petrarchan", "Petrarchan sonnets", "Eight lines set out a thought, and line 9 turns it. The last six can rhyme a few ways, so the letters shift to match yours."],
+  spenserianSonnet: [14, "Spenserian", "Spenserian sonnets", "Like Shakespeare’s, but each verse passes a rhyme along to the next. The last two lines turn or sum up the thought."],
   ballad: [4, "Ballad", "ballads", "Storytelling verses that swing between four beats and three. Only lines 2 and 4 of each have to rhyme.", "verse"],
   rubaiyat: [4, "Rubaiyat", "rubaiyat", "Four-line verses where the third line wanders off from the rhyme.", "verse"],
   heroicCouplets: [4, "Heroic couplets", "heroic couplets", "Pairs of rhyming lines, as many as you like. Each line goes da-DUM five times.", "couplet"],
@@ -30,8 +31,8 @@ const FORMS = {
   rondeau: [15, "Rondeau", "rondeaus", "Two rhymes all the way through. The opening words of line 1 come back on their own, twice."],
   villanelle: [19, "Villanelle", "villanelles", "Lines 1 and 3 take turns coming back, then meet at the end."],
   pantoum: [8, "Pantoum", "pantoums", "Lines 2 and 4 of each verse come back as lines 1 and 3 of the next. Many end on the line they began with.", "verse"],
-  ghazal: [10, "Ghazal", "ghazals", "At least five couplets, each a thought of its own. Lines 1 and 2, then every second line, end on the same words, with a rhyme just before them.", "couplet"],
-  sestina: [39, "Sestina", "sestinas", "No rhymes. Six words take turns ending the lines, in a new order each verse, and the last three lines fit in all six."],
+  ghazal: [10, "Ghazal", "ghazals", "At least five couplets, each complete on its own. Lines 1 and 2, then every second line, end on the same words, with a rhyme just before them.", "couplet"],
+  sestina: [39, "Sestina", "sestinas", "No rhymes. Six words take turns ending the lines, in a new order each verse, and the last three lines have two each."],
 }
 const FAMILIES = {
   "Light verse": ["limerick", "clerihew"],
@@ -46,15 +47,6 @@ const STEP = { ballad: 4, rubaiyat: 4, heroicCouplets: 2, terzaRima: 3, ottavaRi
 // Where the verses start in forms of a set length, for copying and reading
 const VERSES = { shakespeareanSonnet: [4, 8, 12], petrarchanSonnet: [8], spenserianSonnet: [4, 8, 12], rondeau: [5, 9], villanelle: [3, 6, 9, 12, 15], sestina: [6, 12, 18, 24, 30, 36] }
 const RHYMED = form => !FAMILIES["By syllable"].includes(form)
-const RULES = [
-  ["syllables", "Count syllables", "Each line keeps to its number"], ["meter", "Keep the beat", "Limericks bounce, and sonnets march"],
-  ["refrain", "Bring lines back", "For triolets, villanelles and others that repeat"], ["rhyme", "Rhyme where it should", ""], ["no-repeat", "No rhyming a word with itself", ""],
-  ["lear", "Except in the last line", "Edward Lear did it all the time", false],
-  ["no-eye-rhyme", "No rhymes that only look right", "Such as cough and bough"],
-  ["no-old-rhymes", "No old rhymes", "Such as love and prove, which poets once rhymed"], ["no-old-words", "Point out old words", "Such as hath and o’er"],
-  ["no-homophones", "No sound-alike rhymes", "Such as night and knight"],
-  ["numbers", "Spell out numbers", "Digits are still counted if this is off"], ["structure", "Point out unknown words", ""],
-]
 const STARTS = ["b","bl","br","ch","d","dr","f","fl","fr","g","gl","gr","h","j","k","kl","kr","kw","l","m","n","p","pl","pr","r","s","sh","shr","sk","skr","skw","sl","sm","sn","sp","spl","spr","st","str","sw","t","th","thr","tr","tw","v","w","y","z"]
 
 // ---- State, kept in this browser as you type
@@ -62,7 +54,7 @@ const KEY = "poems-rule" // from the app's first name; changing it would lose pe
 // A poem by someone else keeps its credit, even once it's been changed
 const fromExample = ({ title, author, year, source, lines }) => ({ title, lines: lines.filter(Boolean), credit: { title, author, year, source, lines: lines.filter(Boolean) } })
 const starter = fromExample(examples.limerick[0])
-let state = { form: "limerick", drafts: { limerick: starter }, off: {}, words: {} }
+let state = { form: "limerick", drafts: { limerick: starter }, rules: {}, words: {} }
 const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {} }
 // The real poem a draft started as, if it did
@@ -101,7 +93,7 @@ const drawForms = () => {
 }
 const open = () => {
   at = 0; typing = -1; teaching = null; wasDone = null; rows.length = 0
-  drawForms()
+  drawForms(); drawRules()
   if (!state.drafts[state.form] && tools) say(examples[state.form] ? STARTED : "")
   $("title").value = draft().title
   const count = size(), more = FORMS[state.form][4]
@@ -167,7 +159,11 @@ $("title").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preve
 $("title").oninput = () => { $("title").value = $("title").value.replace(/\s*\n\s*/g, " "); grow(); draft().title = $("title").value; keep() }
 
 // ---- Checking
-const off = () => { const o = { ...state.off }; for (const k of ["numbers", "decimals", "percentages", "money", "times"]) o[`spell-out-${k}`] = state.off.numbers; return o }
+const off = () => {
+  const o = Object.fromEntries(rulesFor(state.form).map(r => [r.id, !isOn(r.id)]))
+  for (const k of ["numbers", "decimals", "percentages", "money", "times"]) o[`spell-out-${k}`] = o.numbers
+  return o
+}
 const WORDING = {
   unknown: (d, t) => `“${t}” isn’t in the dictionary.`, few: d => `${plural(d.expected - d.count, "more syllable")} to go.`,
   many: d => `${plural(d.count - d.expected, "syllable")} too many.`,
@@ -179,12 +175,17 @@ const WORDING = {
   homophone: d => `“${d.a}” and “${d.b}” sound the same where they rhyme. Try a new first sound.`,
   line: d => `Line ${d.from} comes back here.`, opening: d => `Use just the first few words of line ${d.from} here.`,
   ending: d => `This line should end with “${d.words}”.`, none: () => "End the first two lines on the same words.",
+  closingEnd: () => "End this line on one of the six words.", closingInside: () => "Fit another of the six words inside this line.",
+  mixed: d => `“${d.a}” rhymes with “${d.b}” in line ${d.first}, but lines with different letters should sound different.`,
+  uneven: d => `This line has ${plural(d.count, "syllable")}. Lines like it have ${d.usual}.`,
+  name: () => "Name someone here, with a capital.", poet: () => "Name the poet in the last couplet, with a capital.",
+  circle: d => `Line ${d.from} comes back here to end the poem.`, offbeat: (d, t, w) => `The beat trips at “${w}”. Aim for ${d.expected}.`,
   closing: d => `The last three lines still need ${d.words.split(", ").map(w => `“${w}”`).join(", ")}.`,
   spell: (d, t) => `Write “${t}” in words?`, choose: (d, t) => `Write “${t}” in words?`,
 }
 // Matters of taste. Their notes are gold, and the poem can be finished with them. Every other note is red
-const TASTE = new Set(["repeat", "homophone", "eye", "oldRhyme", "old"])
-const WHOLE = ["few", "many", "short", "breaks", "long", "line", "opening", "closing"]
+const TASTE = new Set(["repeat", "homophone", "eye", "oldRhyme", "old", "uneven", "circle", "offbeat", "poet"])
+const WHOLE = ["few", "many", "short", "breaks", "long", "line", "opening", "closing", "closingInside", "uneven", "name", "poet", "circle", "offbeat"]
 
 // The rules work in lowercase; show words the way they were written
 const written = (word, lines) => word && (lines.join("\n").match(new RegExp(`(?<![\\p{L}'’])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]").replace(/ /g, "[^\\p{L}\\n]+")}(?![\\p{L}'’])`, "iu"))?.[0] ?? word)
@@ -201,12 +202,12 @@ const check = () => {
   if (pressing) { waiting = true; return }
   if (!tools) { rows.forEach(r => r.knit.replaceChildren()); return }
   const lines = rows.map(r => r.pen.value)
-  const { problems, progress, missing, groups, endWords, cues, starts } = tools.lint(state.form, lines, { words: state.words, off: off(), lastLineMayRepeat: Boolean(state.off.lear), real: realOf(state.form, draft().credit) })
+  const { problems, progress, missing, groups, endWords, cues, starts } = tools.lint(state.form, lines, { words: state.words, off: off(), lastLineMayRepeat: state.form === "limerick" && isOn("lear"), thirdLine: isOn("third-line"), real: realOf(state.form, draft().credit) })
   rows.forEach((row, i) => {
     const text = lines[i], here = document.activeElement === row.pen
     let mine = problems.filter(p => p.line === i)
     // Don't nag about a line or word that's still being typed
-    if (here) mine = mine.filter(p => p.kind !== "few" && p.kind !== "short")
+    if (here) mine = mine.filter(p => !["few", "short", "uneven"].includes(p.kind))
     if (typing === i) mine = mine.filter(p => p.end < text.trimEnd().length || /\s$/.test(text) && p.kind === "unknown")
     // Notes on the line being written stay gold until it's left
     mine = mine.map(p => ({ ...p, gold: here || TASTE.has(p.kind) }))
@@ -251,7 +252,7 @@ const bringBack = (row, cue, text, i) => {
   row.pen.placeholder = empty && cue?.text ? cue.text : i === 0 && !rows.some(r => r.pen.value) ? "Start here" : ""
   if (!cue || (!empty && (!ends || has) && cue.kind !== "closing")) return
   if (cue.text) row.knit.append(button(`Bring back line ${cue.from}`, () => { row.pen.value = cue.text; changed(); (rows[i + 1]?.pen ?? row.pen).focus() }, "back"))
-  else row.knit.append(make("span", { textContent: cue.kind === "opening" ? `The first few words of line ${cue.from}` : cue.kind === "closing" ? `Still to fit in: ${cue.words.join(", ")}`
+  else row.knit.append(make("span", { textContent: cue.kind === "opening" ? `The first few words of line ${cue.from}` : cue.kind === "closing" ? `Two to a line. Still to fit in: ${cue.words.join(", ")}`
     : `Ends with “${cue.words.join(" ")}”` }))
 }
 const words = text => (text.toLowerCase().replaceAll("’", "'").match(/[\p{L}\p{N}']+/gu) ?? []).map(w => w.replace(/^'+|'+$/g, ""))
@@ -263,7 +264,7 @@ const note = (row, mine, text, i, lines) => {
     const part = text.slice(p.start, p.end), box = make("div", { className: `note${p.gold ? " meh" : ""}` },
       make("span", { textContent: WORDING[p.kind]({ ...p.data, a: written(p.data.a, lines), b: written(p.data.b, lines) }, part, written(p.data.word, [text])) }))
     const swap = words => { row.pen.value = text.slice(0, p.start) + words + text.slice(p.end); changed(); row.pen.focus() }
-    if (p.fixes.length) box.append(...p.fixes.map(f => button(p.kind === "line" ? `Use line ${p.data.from}` : f, () => swap(f))))
+    if (p.fixes.length) box.append(...p.fixes.map(f => button(["line", "circle"].includes(p.kind) ? `Use line ${p.data.from}` : f, () => swap(f))))
     if (["rhyme", "repeat", "homophone", "eye", "oldRhyme"].includes(p.kind)) box.append(button("Find a rhyme", () => {
       at = i; look(written(p.data.b, lines).split(" ").at(-1)); $("rh").scrollIntoView({ behavior: "smooth", block: "center" })
     }))
@@ -404,7 +405,7 @@ const markShelf = () => {
   examples[state.form]?.forEach((p, i) => {
     const small = $("list").children[i]?.querySelector("small"); if (!small) return
     // Rhyming a word with itself was the fashion, refrains vary, and an old rhyme rhymed at the time
-    const bends = p.bends?.some(b => !/ (no-repeat|no-old-rhymes|refrain)\b/.test(b))
+    const bends = p.bends?.some(b => !/ (no-repeat|no-old-rhymes|refrain|steady-lines)\b/.test(b))
     small.textContent = `${p.author}, ${p.year}${bends ? ". Bends the rules" : ""}`
   })
 }
@@ -463,13 +464,23 @@ const connect = async () => {
   } catch {}
 }
 
-// ---- House rules
-const drawRules = () => $("rules").replaceChildren(...RULES.map(([id, name, why, on = true]) => {
-  // "lear" is off unless chosen; the others are on unless switched off
-  const box = make("input", { type: "checkbox", id: `rule-${id}`, checked: on ? !state.off[id] : Boolean(state.off[id]), role: "switch" })
-  box.onchange = () => { state.off = { ...state.off, [id]: on ? !box.checked : box.checked }; keep(); wasDone = null; check() }
-  return make("label", { className: "rule" }, make("span", {}, name, ...(why ? [make("small", { textContent: why })] : [])), box)
-}))
+// ---- House rules, each poem type with its own
+const isOn = (id, form = state.form) => state.rules[form]?.[id] ?? !RULES.find(r => r.id === id).off
+const drawRules = () => {
+  const row = ({ id, name, why, under }) => {
+    const box = make("input", { type: "checkbox", id: `rule-${id}`, checked: isOn(id), role: "switch" })
+    box.onchange = () => {
+      state.rules[state.form] = { ...state.rules[state.form], [id]: box.checked }
+      keep(); wasDone = null; check(); drawRules(); $(`rule-${id}`).focus()
+    }
+    return make("label", { className: `rule${under ? " under" : ""}` }, make("span", {}, name, ...(why ? [make("small", { textContent: why })] : [])), box)
+  }
+  // A choice within a rule only shows while the rule is on
+  const mine = rulesFor(state.form).filter(r => !r.under || isOn(r.under)), extra = r => r.off && r.id !== "lear"
+  $("house").textContent = `House rules for ${FORMS[state.form][2]}`
+  $("rules").replaceChildren(...mine.filter(r => !extra(r)).map(row),
+    ...(mine.some(extra) ? [make("h3", { textContent: "Extras" }), make("p", {}, make("small", { textContent: "Customs some poets keep. Off unless you want them." })), ...mine.filter(extra).map(row)] : []))
+}
 
 // ---- Knitting
 const FONT = { P: "111110001100011111010000100001000", O: "01110100011000110001100011000101110", E: "11111100001000011110100001000011111", M: "10001110111010110101100011000110001", S: "01111100001000001110000010000111110", R: "11110100011000111110101001001010001", U: "10001100011000110001100011000101110", L: "10000100001000010000100001000011111", "!": "1111101" }
@@ -515,9 +526,14 @@ const start = data => {
   if (was?.drafts && FORMS[was.form]) state = { ...state, ...was }
   // Earlier versions started with an example of our own
   if (state.drafts.limerick?.example) state.drafts.limerick = starter
+  // Earlier versions had one set of house rules for every form, kept as what was switched off
+  if (state.off) {
+    for (const form of Object.keys(FORMS)) state.rules[form] = { ...Object.fromEntries(RULES.filter(r => state.off[r.id] !== undefined).map(r => [r.id, r.id === "lear" ? state.off.lear : !state.off[r.id]])), ...state.rules[form] }
+    delete state.off
+  }
   // Earlier versions left the other forms blank
   for (const [form, d] of Object.entries(state.drafts)) if (!d.cleared && !d.title && !d.lines?.some(l => l.trim())) delete state.drafts[form]
-  open(); drawRules(); drawWords(); connect()
+  open(); drawWords(); connect()
 }
 window.claude?.hot?.snapshot?.(() => state)
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data)

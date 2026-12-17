@@ -4,6 +4,7 @@ import { oldRhyme } from "./old-rhymes.js"
 import { parse } from "./parse.js"
 import { isOld, useWords } from "./pronounce.js"
 import { beforeRefrain, checkRefrain, sameEnd } from "./refrain.js"
+import { names, uneven } from "./shape.js"
 import { ending, looksAlike, nearly, rhymes } from "./rhyme.js"
 
 const readable = line => line.words.length > 0 && line.words.every(w => w.readings.length)
@@ -15,12 +16,13 @@ const capitalized = (lines, line) => {
 }
 
 // `needs` is the part of a form the rule checks, if it's only for some; forms without it are skipped
-const defineRule = ({ description, needs, messages, ...meta }, check) => ({
-  meta: { type: "problem", docs: { description }, schema: [], messages, ...meta },
+const defineRule = ({ description, needs, messages, only = () => true, ...meta }, check) => ({
+  // docs.forms: the forms it checks
+  meta: { type: "problem", docs: { description, forms: Object.keys(forms).filter(f => (!needs || forms[f][needs]) && only(forms[f])) }, schema: [], messages, ...meta },
   create: ctx => ({
     TaggedTemplateExpression(node) {
       const name = node.tag.name
-      if (!name || !Object.hasOwn(forms, name) || (needs && !forms[name][needs])) return
+      if (!name || !Object.hasOwn(forms, name) || (needs && !forms[name][needs]) || !only(forms[name])) return
       useWords(ctx.settings.poetry?.words)
       const at = i => ctx.sourceCode.getLocFromIndex(i)
       // `where` is a line or word to underline; null underlines the tag
@@ -178,6 +180,8 @@ const rules = {
       ending: "Line {{n}} should end with \"{{words}}\", like line {{from}}.",
       none: "The first two lines should end with the same words.",
       closing: "The last three lines still need \"{{words}}\".",
+      closingEnd: "Line {{n}} should end with one of the six end words.",
+      closingInside: "Line {{n}} should have another of the six end words inside it.",
       replace: "Replace with \"{{words}}\".",
     },
   }, ({ form, lines, report, text }) => checkRefrain(form, lines, (where, messageId, data, swap) => {
@@ -209,6 +213,84 @@ const rules = {
   }, ({ lines, report }) => lines.flatMap(line => line.words).filter(w => isOld(w.text))
     .forEach(w => report(w, "old", { word: w.text }))),
 
+  "distinct-rhymes": defineRule({
+    description: "Require lines with different letters in the rhyme scheme to sound different",
+    needs: "rhyme",
+    // Where the form has only one rhyme to a stanza, there's nothing to confuse it with
+    only: form => form.terza || form.chain || [form.rhyme].flat().some(r => r !== true && new Set([...r].filter((g, i, all) => all.indexOf(g) !== all.lastIndexOf(g))).size > 1),
+    messages: { mixed: "\"{{a}}\" rhymes with \"{{b}}\" (line {{first}}), but these lines should have different rhymes." },
+  }, ({ form, lines, report }) => {
+    const ends = endings(form, lines), first = partners(form, ends)
+    // The line that starts each rhyme, for rhymes that at least two lines share
+    const starts = first.flatMap((f, i) => f === i && first.lastIndexOf(i) !== i && form.repeats?.[i]?.kind !== "opening" ? [i] : [])
+    for (const i of starts) for (const j of starts) {
+      if (j >= i || !ends[i] || !ends[j] || !form.near(i, j) || !ends[i].readable || !ends[j].readable) continue
+      const [pair] = rhymes(ends[i], ends[j])
+      if (pair) { report(pair.a, "mixed", { a: pair.a.text, b: pair.b.text, first: j + 1 }); break }
+    }
+  }),
+
+  "steady-lines": defineRule({
+    description: "Require lines to keep the length the poem starts with, in forms that don't set one",
+    needs: "steady",
+    messages: { uneven: "Line {{n}} has {{count}} syllables, but lines like it have {{usual}}." },
+  }, ({ form, lines, report }) => {
+    // The last line may still be being typed
+    const whole = lines.length < form.lines ? lines.slice(0, -1) : lines
+    for (const { line, ...data } of uneven(form, whole)) report(line, "uneven", data)
+  }),
+
+  "clerihew-name": defineRule({
+    description: "Require the first line of a clerihew to name someone",
+    needs: "name",
+    only: form => form.name === "someone",
+    messages: { name: "Line 1 should name someone." },
+  }, ({ lines, report, text }) => {
+    const [line] = lines
+    // A name alone on the line, like "Voltaire", or anywhere after its first word
+    if (lines.length > 1 && line.words.length && !line.empty && !names(line, text, line.words.length === 1).length) report(line, "name")
+  }),
+
+  "ghazal-name": defineRule({
+    description: "Require the last couplet of a ghazal to name the poet",
+    needs: "name",
+    only: form => form.name === "poet",
+    schema: [{ type: "object", properties: { name: { type: "string" } }, additionalProperties: false }],
+    messages: { poet: "The last couplet should name the poet." },
+  }, ({ form, lines, options, report, text }) => {
+    if (form.missing || lines.slice(-2).some(l => l.empty)) return
+    const named = options.name ? lines.slice(-2).some(l => l.words.some(w => w.text === options.name.toLowerCase())) : lines.slice(-2).some(l => names(l, text, true).length)
+    if (!named) report(lines.at(-1), "poet")
+  }),
+
+  "pantoum-ending": defineRule({
+    description: "Require a pantoum to end on the line it began with",
+    needs: "chain",
+    schema: [{ type: "object", properties: { thirdLine: { type: "boolean" } }, additionalProperties: false }],
+    messages: { circle: "Line {{n}} should repeat line {{from}}, to bring the poem full circle.", replace: "Replace with \"{{words}}\"." },
+    hasSuggestions: true,
+  }, ({ form, lines, options, report, text }) => {
+    if (form.missing) return
+    const say = line => line.words.map(w => w.text).join(" ")
+    for (const [back, from] of [[lines.length - 1, 0], ...(options.thirdLine ? [[lines.length - 3, 2]] : [])]) {
+      const a = lines[back], b = lines[from]
+      if (a.empty || b.empty || say(a) === say(b)) continue
+      const words = text.slice(b.start, b.end)
+      report(a, "circle", { n: back + 1, from: from + 1 }, { suggest: [{ messageId: "replace", data: { words }, fix: fixer => fixer.replaceTextRange([a.start, a.end], words) }] })
+    }
+  }),
+
+  "cinquain-beat": defineRule({
+    description: "Require a cinquain to go da-DUM, with one, two, three, four, then one beat",
+    needs: "beats",
+    messages: { offbeat: "The beat trips at \"{{word}}\" (expected {{expected}})." },
+  }, ({ form, lines, report }) => lines.slice(0, form.lines).forEach((line, i) => {
+    if (!readable(line) || line.empty) return
+    const problem = meterProblem(line.words, form.beats[i])
+    // A line of the wrong length is for syllables
+    if (problem?.kind === "breaks") report(line, "offbeat", { word: problem.word, expected: problem.expected })
+  })),
+
   "no-repeat": defineRule({
     description: "Disallow rhyming a word with itself",
     needs: "rhyme",
@@ -231,13 +313,15 @@ const rules = {
 }
 
 // Matters of style, where good poets differ
-const STYLE = new Set(["meter", "refrain", "no-repeat", "no-homophones", "no-eye-rhyme", "no-old-rhymes", "no-old-words"])
+const STYLE = new Set(["meter", "refrain", "no-repeat", "no-homophones", "no-eye-rhyme", "no-old-rhymes", "no-old-words", "distinct-rhymes", "steady-lines", "clerihew-name"])
+// Customs that many good poets skip, so they're off unless asked for
+export const OPTIONAL = new Set(["pantoum-ending", "cinquain-beat", "ghazal-name"])
 
 const plugin = { meta: { name: "poetry-linting-rules", version: "0.1.0" }, rules }
 plugin.configs = {
   recommended: {
     plugins: { poetry: plugin },
-    rules: Object.fromEntries(Object.keys(rules).map(r => [`poetry/${r}`, STYLE.has(r) ? "warn" : "error"])),
+    rules: Object.fromEntries(Object.keys(rules).map(r => [`poetry/${r}`, OPTIONAL.has(r) ? "off" : STYLE.has(r) ? "warn" : "error"])),
   },
 }
 export default plugin
