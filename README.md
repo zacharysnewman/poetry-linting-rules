@@ -116,11 +116,11 @@ Any four digits from 1001 to 2099 without a comma are treated as a possible year
 
 ## How it works
 
-Words are looked up in the [CMU Pronouncing Dictionary](https://www.npmjs.com/package/cmu-pronouncing-dictionary), so syllables and rhymes come from sounds, not spelling. If a word has several pronunciations ("fire" can be one syllable or two), a line passes if any of them fit.
+Words are looked up in the [CMU Pronouncing Dictionary](https://www.npmjs.com/package/cmu-pronouncing-dictionary), so syllables and rhymes come from sounds, not spelling. If a word has several pronunciations ("fire" can be one syllable or two), a line passes if any of them fit. It also allows common squeezes from verse, like "flower" or "heav'nly" losing a syllable.
 
 Limits:
 
-- Modern American English only, and only words in the dictionary.
+- Modern American English only, and only words in the dictionary, or built from one with a simple ending ("tearless", "clattered", "wing'd").
 - Two-word rhymes work when the last word is one soft syllable ("needed" / "she did"). Three-word rhymes aren't recognized.
 - A last line that stops short isn't checked for rhyme, so you don't get rhyme errors while typing it. `poetry/meter` still reports the line.
 
@@ -143,3 +143,5 @@ npm run lint
 ```
 
 Each rule's valid and invalid examples are in `test/rules/`. `test/poems.js` has good poems, including public domain classics, that guard against false alarms. If a good poem gets flagged, add it there.
+
+`test/classics/` has over 100 public domain poems with their sources. Some get flagged, because poets bend the rules and accents change. `flagged.txt` lists each one, and the tests fail if that list changes. After checking that a change is an improvement, update it with `npm run update-classics`.
