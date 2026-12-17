@@ -195,4 +195,4 @@ npm run lint
 
 Each rule's valid and invalid examples are in `test/rules/`. `test/poems.js` has good poems, including public domain classics, that guard against false alarms. If a good poem gets flagged, add it there.
 
-`test/classics/` has over 100 public domain poems with their sources. Some get flagged, because poets bend the rules and accents change. `flagged.txt` lists each one, and the tests fail if that list changes. After checking that a change is an improvement, update it with `npm run update-classics`.
+The tests also run on every poem in `app/poems.js`, over 100 of them. Some get flagged, because poets bend the rules and accents change. `test/flagged.txt` lists each one, and the tests fail if that list changes. After checking that a change is an improvement, update it with `npm run update-classics`.

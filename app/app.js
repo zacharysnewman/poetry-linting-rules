@@ -86,8 +86,7 @@ const open = () => {
     return make("div", { className: "line" }, letter, make("div", {}, make("div", { className: "pen" }, under, pen), knit, notes))
   }))
   changed(); if (tools) suggest()
-  $("example").hidden = !examples[state.form]
-  if (!examples[state.form]) $("about").append(" We haven’t found a public domain example of this one yet.")
+  drawShelf()
 }
 const grow = () => [$("title"), ...rows.map(r => r.pen)].forEach(pen => { pen.style.height = "auto"; pen.style.height = `${pen.scrollHeight}px` })
 const changed = () => {
@@ -248,18 +247,50 @@ const remember = what => {
   say(`${what}.`, "Undo", () => { state.form = form; state.drafts[form] = before; keep(); open() })
 }
 const load = d => { state.drafts[state.form] = d; keep(); open() }
-let shown = {}
-$("example").onclick = () => {
-  const list = examples[state.form]
-  // Skip the one that's already there
-  if (list[((shown[state.form] ?? -1) + 1) % list.length].title === draft().title) shown[state.form] = (shown[state.form] ?? -1) + 1
-  const poem = list[(shown[state.form] = (shown[state.form] ?? -1) + 1) % list.length]
-  remember(`Opened “${poem.title}”`); load(fromExample(poem))
-}
+$("example").onclick = () => $("shelf").scrollIntoView({ behavior: "smooth" })
 $("clear").onclick = () => { remember("Cleared"); load({ title: "", lines: [] }); rows[0].pen.focus() }
 $("copy").onclick = async () => {
   const text = [draft().title, draft().lines.join("\n").trim(), creditText(draft()).replace(/^./, c => c.toUpperCase())].filter(Boolean).join("\n\n")
   try { await navigator.clipboard.writeText(text); say("Copied.") } catch { say("Copying was blocked. Select the lines to copy them.") }
+}
+
+// ---- Real poems to read: one open at a time, the first to begin with
+const FIRST = 8
+const drawShelf = all => {
+  const poems = examples[state.form], name = state.form === "haiku" || state.form === "tanka" || state.form === "senryu" ? state.form : `${state.form}s`
+  $("example").hidden = !poems; $("sh").textContent = `Real ${name}`
+  $("kind").textContent = poems ? "Published, in the public domain, and free to borrow from." : "We haven’t found any in the public domain yet, so there are none to show."
+  $("list").replaceChildren(...(poems ?? []).slice(0, all ? undefined : FIRST).map((p, i) => {
+    const title = make("summary", {}, p.title, make("small", { textContent: `${p.author}, ${p.year}` }))
+    const item = make("details", { className: "poem", open: i === 0 }, title, make("div", {}, make("blockquote", {}, ...p.lines.map(l => make("p", { textContent: l }))),
+      make("div", { className: "more" }, button("Write from this one", () => {
+        remember(`Opened “${p.title}”`); load(fromExample(p)); scrollTo({ top: 0, behavior: "smooth" })
+      }), make("a", { href: p.source, target: "_blank", rel: "noopener", textContent: "Source" }))))
+    title.onclick = () => {
+      const before = title.getBoundingClientRect().top
+      // Close the open one, and hold this one still while the page shrinks above it
+      for (const other of $("list").children) if (other !== item) other.open = false
+      requestAnimationFrame(() => scrollBy(0, title.getBoundingClientRect().top - before))
+    }
+    return item
+  }))
+  $("all").hidden = all || !poems || poems.length <= FIRST
+  $("all").textContent = `Show all ${poems?.length}`
+  markShelf()
+}
+$("all").onclick = () => {
+  const open = [...$("list").children].findIndex(d => d.open)
+  drawShelf(true); [...$("list").children].forEach((d, i) => { d.open = i === open })
+  $("list").children[FIRST].querySelector("summary").focus({ preventScroll: true })
+}
+// Even the greats bend a rule now and then
+const markShelf = () => {
+  if (!tools) return
+  examples[state.form]?.forEach((p, i) => {
+    const small = $("list").children[i]?.querySelector("small"); if (!small) return
+    const bends = tools.lint(state.form, p.lines).problems.some(x => x.kind !== "repeat")
+    small.textContent = `${p.author}, ${p.year}${bends ? ". Bends the rules" : ""}`
+  })
 }
 
 // ---- The drawer: private to each person when signed in, or this browser if not
@@ -368,8 +399,8 @@ addEventListener("dictionary", e => { if (!tools) $("say").textContent = `Gettin
 try {
   const [engine, helpers] = await Promise.all([import("./lint.js"), import("./rules/words.js")])
   tools = { ...engine, like: helpers.like, rhymes: helpers.rhymes }
-  say(draft().credit ? "An example to start you off. Clear it to write your own." : "")
-  check(); await tools.buildRhymes()
+  say(draft().credit ? "A real one to start you off. Clear it to write your own." : "")
+  check(); markShelf(); await tools.buildRhymes()
   // Open the basket on the first line that needs a rhyme, or else the last one
   if (!rows.some(r => r.pen === document.activeElement)) {
     const needs = tools.lint(state.form, rows.map(r => r.pen.value), { words: state.words }).problems.find(p => p.kind === "rhyme")

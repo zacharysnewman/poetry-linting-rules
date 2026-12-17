@@ -12,10 +12,13 @@ test("every example is credited to a real source", () => {
     assert.ok(Number(poem.year.match(/\d{4}/)[0]) < 1929, `${poem.title} may not be in the public domain`)
   }
 })
-test("every example keeps its rules", () => {
-  // Repeating a word was the fashion
-  for (const [form, poems] of Object.entries(examples)) for (const { title, lines } of poems)
+test("the poem that starts open keeps its rules", () => {
+  // classics.test.js covers the rest
+  for (const [form, [{ title, lines }]] of Object.entries(examples))
     assert.deepEqual(lint(form, lines).problems.filter(p => p.kind !== "repeat"), [], title)
+})
+test("titles are unique within a form", () => {
+  for (const poems of Object.values(examples)) assert.equal(new Set(poems.map(p => p.title)).size, poems.length)
 })
 test("problems land on the right line, even after blank ones", () => {
   const { problems, progress } = lint("haiku", ["", "I have 35 cats", "blorpy"])
