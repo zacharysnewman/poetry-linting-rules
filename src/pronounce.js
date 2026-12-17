@@ -33,5 +33,13 @@ const ending = pron => {
 }
 
 // Every pair of pronunciations of a and b that rhymes
-export const rhymingPairs = (a, b) => prons(a).map(ending).flatMap(x =>
+const rhymingPairs = (a, b) => prons(a).map(ending).flatMap(x =>
   prons(b).map(ending).filter(y => x.rhyme === y.rhyme).map(y => [x, y]))
+
+// How two line endings can rhyme, over all their readings: [{ same, homophone }]
+export const rhymes = (a, b) => {
+  // A word we can't pronounce can still be compared by spelling
+  const last = word => word.readings.length ? word.readings.map(r => r.at(-1)) : [word.text]
+  return last(a).flatMap(x => last(b).flatMap(y => x === y ? [{ same: true }] :
+    rhymingPairs(x, y).map(([p, q]) => ({ same: false, homophone: p.onset === q.onset }))))
+}

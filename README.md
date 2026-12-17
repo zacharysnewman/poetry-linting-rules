@@ -47,7 +47,10 @@ The rules go by the tag's name, so you can also define your own `limerick` and `
 | Rule | Recommended | Forms | Reports |
 |---|---|---|---|
 | `poetry/structure` | error | all | Wrong number of lines, blank lines, words it can't pronounce |
-| `poetry/spell-out-numbers` 🔧 💡 | error | all | Digits instead of words, like "7" for "seven" |
+| `poetry/spell-out-numbers` 🔧 💡 | error | all | "7", "35th", "1984" |
+| `poetry/spell-out-decimals` 🔧 💡 | error | all | "3.5" |
+| `poetry/spell-out-money` 🔧 💡 | error | all | "$5", "$3.50", "$5 million" (also £ and €) |
+| `poetry/spell-out-times` 🔧 💡 | error | all | "10:30" |
 | `poetry/syllables` | error | haiku | Lines with the wrong syllable count |
 | `poetry/meter` | warn | limerick | Lines that don't scan |
 | `poetry/rhyme` | error | limerick | Lines that break the rhyme scheme |
@@ -56,9 +59,31 @@ The rules go by the tag's name, so you can also define your own `limerick` and `
 
 🔧 Autofixable with `eslint --fix`, your editor's quick fix, or fix on save. 💡 Offers choices in your editor.
 
-`spell-out-numbers` autofixes whole numbers and ordinals ("35" → "thirty-five", "7th" → "seventh"). Numbers that could be years, like "1984", have two readings, so you choose one in your editor. Anything else ("3.5", "$5", "10:30") is reported for you to rewrite.
+### Numbers
 
-If you turn the rule off, whole numbers and ordinals still count toward syllables, meter and rhyme. Lines with other kinds of numbers aren't checked for syllables or meter.
+Every check reads numbers as words, so "35" counts as three syllables and rhymes with "alive". If a number can be said several ways, a line passes if any of them fits.
+
+The `spell-out-*` rules decide whether digits are allowed at all. Turn off the ones you don't want:
+
+```js
+export default [
+  poetry.configs.recommended,
+  { rules: { "poetry/spell-out-times": "off" } },
+]
+```
+
+Numbers with one reading are autofixed. For the rest, you choose in your editor:
+
+| Number | Readings |
+|---|---|
+| 35 | thirty-five |
+| $5 | five dollars |
+| 1984 | nineteen eighty-four, one thousand nine hundred eighty-four |
+| 3.5 | three point five, three and a half |
+| $3.50 | three fifty, three dollars and fifty cents |
+| 10:30 | ten thirty, half past ten |
+
+Any four digits from 1001 to 2099 without a comma are treated as a possible year, except 2000. `poetry/structure` reports numbers it can't read, like "007", "5%" or "90s".
 
 ## How it works
 
