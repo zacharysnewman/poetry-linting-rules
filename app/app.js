@@ -67,7 +67,8 @@ const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catc
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {} }
 // The real poem a draft started as, if it did
 const realOf = (form, credit) => credit && examples[form]?.find(p => p.title === credit.title && p.author === credit.author)
-const draft = () => state.drafts[state.form] ??= { title: "", lines: [] }
+// Each form opens with a real poem, if we have one, until it's cleared or written over
+const draft = () => state.drafts[state.form] ??= examples[state.form] ? fromExample(examples[state.form][0]) : { title: "", lines: [] }
 // Any-length forms show whole verses, with room for what's written
 const size = () => {
   const start = FORMS[state.form][0], step = STEP[state.form], extra = draft().room ?? 0
@@ -85,6 +86,7 @@ const rows = []
 const say = (text, action, run) => {
   $("say").replaceChildren(text, ...(action ? [" ", button(action, () => { $("say").textContent = ""; run() }, "plain")] : []))
 }
+const STARTED = "A real one to start you off. Clear it to write your own."
 const drawForms = () => {
   const family = Object.keys(FAMILIES).find(f => FAMILIES[f].includes(state.form))
   $("families").replaceChildren(...Object.keys(FAMILIES).map(f => {
@@ -100,6 +102,7 @@ const drawForms = () => {
 const open = () => {
   at = 0; typing = -1; teaching = null; wasDone = null; rows.length = 0
   drawForms()
+  if (!state.drafts[state.form] && tools) say(examples[state.form] ? STARTED : "")
   $("title").value = draft().title
   const count = size(), more = FORMS[state.form][4]
   $("grow").hidden = !more; $("grow").textContent = `Add a ${more}`
@@ -145,6 +148,8 @@ $("grow").onclick = addVerse
 const grow = () => [$("title"), ...rows.map(r => r.pen)].forEach(pen => { pen.style.height = "auto"; pen.style.height = `${pen.scrollHeight}px` })
 const changed = () => {
   const d = draft(), lines = rows.map(r => r.pen.value)
+  // An empty page someone chose stays empty
+  d.cleared = !lines.some(l => l.trim()) && Boolean(examples[state.form])
   d.lines = lines; d.title = $("title").value
   if (d.credit && !lines.some(l => l.trim())) delete d.credit
   grow(); drawCredit(); keep(); check()
@@ -503,6 +508,8 @@ const start = data => {
   if (was?.drafts && FORMS[was.form]) state = { ...state, ...was }
   // Earlier versions started with an example of our own
   if (state.drafts.limerick?.example) state.drafts.limerick = starter
+  // Earlier versions left the other forms blank
+  for (const [form, d] of Object.entries(state.drafts)) if (!d.cleared && !d.title && !d.lines?.some(l => l.trim())) delete state.drafts[form]
   open(); drawRules(); drawWords(); connect()
 }
 window.claude?.hot?.snapshot?.(() => state)
@@ -513,7 +520,7 @@ addEventListener("dictionary", e => { if (!tools) $("say").textContent = `Gettin
 try {
   const [engine, helpers] = await Promise.all([import("./lint.js"), import("./rules/words.js")])
   tools = { ...engine, like: helpers.like, rhymes: helpers.rhymes }
-  say(draft().credit ? "A real one to start you off. Clear it to write your own." : "")
+  say(draft().credit ? STARTED : "")
   check(); markShelf(); await tools.buildRhymes()
   // Open the basket on the first line that needs a rhyme, or else the last one
   if (!rows.some(r => r.pen === document.activeElement)) {
