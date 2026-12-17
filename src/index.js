@@ -22,7 +22,7 @@ const defineRule = ({ description, needs, messages, ...meta }, check) => ({
       // `where` is a line or word to underline; null underlines the tag
       const report = (where, messageId, data, extra) => ctx.report({
         loc: where ? { start: at(where.start), end: at(where.end) } : node.tag.loc, messageId, data, ...extra })
-      check({ name, form: forms[name], lines: parse(node.quasi, ctx.sourceCode), report })
+      check({ name, form: forms[name], lines: parse(node.quasi, ctx.sourceCode), options: ctx.options[0] ?? {}, report })
     },
   }),
 })
@@ -36,10 +36,10 @@ const endings = (form, lines) => lines.slice(0, form.lines).map((line, i) =>
   line.words.length && !unfinished(form, lines, i) ? ending(line.words, form.meter?.[i]) : undefined)
 
 // For each line, find the first earlier line it should rhyme with where `test` picks out a bad rhyme
-const eachClash = (messageId, test) => ({ form, lines, report }) => {
+const eachClash = (messageId, test) => ({ form, lines, options, report }) => {
   const ends = endings(form, lines)
   ends.forEach((a, i) => {
-    if (!a) return
+    if (!a || (options.allowInLastLine && i === form.lines - 1)) return
     for (let j = 0; j < i; j++) {
       const clash = ends[j] && form.rhyme[j] === form.rhyme[i] && test(rhymes(a, ends[j]))
       if (clash) return report(clash.a, messageId, { a: clash.a.text, b: clash.b.text, first: j + 1 })
@@ -133,6 +133,12 @@ const rules = {
   "no-repeat": defineRule({
     description: "Disallow rhyming a word with itself",
     needs: "rhyme",
+    // Lear liked to end a limerick on a word he'd already rhymed
+    schema: [{
+      type: "object",
+      properties: { allowInLastLine: { type: "boolean" } },
+      additionalProperties: false,
+    }],
     messages: { repeat: "\"{{a}}\" is rhymed with itself (line {{first}})." },
   }, eachClash("repeat", pairs => pairs.every(p => p.same) && pairs[0])),
 
@@ -145,11 +151,14 @@ const rules = {
     pairs.every(p => p.same || p.homophone) && pairs.find(p => !p.same))),
 }
 
+// Matters of style, where good poets differ
+const STYLE = new Set(["meter", "no-repeat", "no-homophones"])
+
 const plugin = { meta: { name: "poetry-linting-rules", version: "0.1.0" }, rules }
 plugin.configs = {
   recommended: {
     plugins: { poetry: plugin },
-    rules: Object.fromEntries(Object.keys(rules).map(r => [`poetry/${r}`, r === "meter" ? "warn" : "error"])),
+    rules: Object.fromEntries(Object.keys(rules).map(r => [`poetry/${r}`, STYLE.has(r) ? "warn" : "error"])),
   },
 }
 export default plugin

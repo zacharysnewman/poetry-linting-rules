@@ -48,3 +48,7 @@ test("tags strip indentation", () => {
     ${2} three
   `, "one\n2 three")
 })
+test("only matters of style are warnings", () => {
+  const warnings = Object.entries(plugin.configs.recommended.rules).filter(([, level]) => level === "warn")
+  assert.deepEqual(warnings.map(([rule]) => rule).sort(), ["poetry/meter", "poetry/no-homophones", "poetry/no-repeat"])
+})
