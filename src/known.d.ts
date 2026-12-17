@@ -7,9 +7,11 @@ export interface Known {
 "'em":1
 "'frisco":1
 "'gain":1
+"'gainst":1
 "'kay":1
 "'m":1
 "'n":1
+"'neath":1
 "'round":1
 "'s":1
 "'til":1
@@ -17,6 +19,7 @@ export interface Known {
 "'twas":1
 "'twere":1
 "'twill":1
+"'twixt":1
 "'twould":1
 "a":1
 "a's":1
@@ -219,6 +222,7 @@ export interface Known {
 "abitibi":1
 "abitz":1
 "abject":1
+"abjure":1
 "abkhazia":1
 "abkhazian":1
 "abkhazians":1
@@ -1213,6 +1217,7 @@ export interface Known {
 "adornment":1
 "adorno":1
 "adorns":1
+"adown":1
 "adra":1
 "adragna":1
 "adrda":1
@@ -1411,6 +1416,7 @@ export interface Known {
 "aerotech":1
 "aerovias":1
 "aerts":1
+"aery":1
 "aeschelus":1
 "aeschliman":1
 "aesop":1
@@ -3099,6 +3105,7 @@ export interface Known {
 "alvord":1
 "alwaleed":1
 "alward":1
+"alway":1
 "always":1
 "alwin":1
 "alwine":1
@@ -3839,6 +3846,7 @@ export interface Known {
 "andy":1
 "andy's":1
 "ane":1
+"anear":1
 "anecdotal":1
 "anecdotally":1
 "anecdote":1
@@ -4625,6 +4633,7 @@ export interface Known {
 "appenzeller":1
 "apperson":1
 "appert":1
+"appertaining":1
 "appetite":1
 "appetites":1
 "appetito":1
@@ -5134,6 +5143,7 @@ export interface Known {
 "ariela":1
 "ariella":1
 "aries":1
+"aright":1
 "arington":1
 "ariola":1
 "aris":1
@@ -5750,6 +5760,7 @@ export interface Known {
 "aspersion":1
 "aspersions":1
 "asphalt":1
+"asphodel":1
 "asphyxiate":1
 "asphyxiated":1
 "asphyxiates":1
@@ -6141,6 +6152,7 @@ export interface Known {
 "attaining":1
 "attainment":1
 "attains":1
+"attaint":1
 "attali":1
 "attalla":1
 "attanasio":1
@@ -7276,6 +7288,7 @@ export interface Known {
 "bahre":1
 "bahrenburg":1
 "baht":1
+"baiae":1
 "baidoa":1
 "baidoa's":1
 "baidoan":1
@@ -8963,6 +8976,7 @@ export interface Known {
 "beaupre":1
 "beauregard":1
 "beausoleil":1
+"beauteous":1
 "beautician":1
 "beauties":1
 "beautiful":1
@@ -10246,6 +10260,7 @@ export interface Known {
 "beshears":1
 "beshloss":1
 "beshore":1
+"beshrew":1
 "beside":1
 "besides":1
 "besiege":1
@@ -10253,6 +10268,7 @@ export interface Known {
 "besieging":1
 "beske":1
 "besler":1
+"besmear":1
 "besmirch":1
 "besner":1
 "besner's":1
@@ -10333,6 +10349,7 @@ export interface Known {
 "bethpage":1
 "bethune":1
 "betide":1
+"betimes":1
 "betke":1
 "betker":1
 "betley":1
@@ -10437,6 +10454,7 @@ export interface Known {
 "bevy":1
 "bewail":1
 "beware":1
+"beweep":1
 "bewilder":1
 "bewildered":1
 "bewildering":1
@@ -11473,6 +11491,7 @@ export interface Known {
 "blasius":1
 "blaske":1
 "blasko":1
+"blaspheme":1
 "blasphemous":1
 "blasphemy":1
 "blass":1
@@ -11525,6 +11544,7 @@ export interface Known {
 "blazier":1
 "blazina":1
 "blazing":1
+"blazon":1
 "blea":1
 "bleach":1
 "bleached":1
@@ -12054,6 +12074,7 @@ export interface Known {
 "boblitt":1
 "bobo":1
 "bobolas":1
+"bobolink":1
 "bobrow":1
 "bobrowski":1
 "bobsled":1
@@ -13178,6 +13199,7 @@ export interface Known {
 "boundless":1
 "bounds":1
 "boundy":1
+"bounteous":1
 "bounties":1
 "bountiful":1
 "bounty":1
@@ -14343,6 +14365,7 @@ export interface Known {
 "bristled":1
 "bristles":1
 "bristling":1
+"bristly":1
 "bristol":1
 "bristol's":1
 "bristow":1
@@ -14521,6 +14544,7 @@ export interface Known {
 "brogdon":1
 "brogna":1
 "broich":1
+"broidery":1
 "broil":1
 "broiled":1
 "broiler":1
@@ -14735,6 +14759,7 @@ export interface Known {
 "brownstein":1
 "brownstone":1
 "brownsville":1
+"browny":1
 "brows":1
 "browse":1
 "browsed":1
@@ -15627,6 +15652,7 @@ export interface Known {
 "burgio":1
 "burglar":1
 "burglaries":1
+"burglariously":1
 "burglarize":1
 "burglarized":1
 "burglars":1
@@ -15658,6 +15684,7 @@ export interface Known {
 "burich":1
 "buried":1
 "buries":1
+"buriest":1
 "burk":1
 "burkard":1
 "burkart":1
@@ -15810,6 +15837,7 @@ export interface Known {
 "bursts":1
 "burt":1
 "burtch":1
+"burthen":1
 "burtis":1
 "burtner":1
 "burtness":1
@@ -17270,6 +17298,7 @@ export interface Known {
 "carava":1
 "caravan":1
 "caravans":1
+"caravanserai":1
 "caravel":1
 "caravella":1
 "caravelle":1
@@ -18761,6 +18790,7 @@ export interface Known {
 "certainteed":1
 "certainties":1
 "certainty":1
+"certes":1
 "certificate":1
 "certificates":1
 "certification":1
@@ -19118,6 +19148,7 @@ export interface Known {
 "chargit":1
 "chargois":1
 "chariot":1
+"chariotest":1
 "chariots":1
 "charisma":1
 "charismatic":1
@@ -19492,7 +19523,9 @@ export interface Known {
 "chenowitz":1
 "chenxiang":1
 "cheong":1
+"cheops":1
 "cheque":1
+"chequer":1
 "cheques":1
 "cher":1
 "cheramie":1
@@ -19535,6 +19568,7 @@ export interface Known {
 "cherts":1
 "cherub":1
 "cherubic":1
+"cherubim":1
 "cherubini":1
 "cherubs":1
 "cherumirdan":1
@@ -19674,6 +19708,7 @@ export interface Known {
 "chico's":1
 "chicoine":1
 "chicots":1
+"chid":1
 "chide":1
 "chided":1
 "chides":1
@@ -19998,6 +20033,7 @@ export interface Known {
 "choreography":1
 "chores":1
 "choric":1
+"chorister":1
 "chorney":1
 "chortle":1
 "chortled":1
@@ -20235,6 +20271,7 @@ export interface Known {
 "chutney":1
 "chutzpah":1
 "chykatka":1
+"chymic":1
 "chynoweth":1
 "chyron":1
 "chyron's":1
@@ -20972,6 +21009,7 @@ export interface Known {
 "climbers'":1
 "climbing":1
 "climbs":1
+"clime":1
 "climer":1
 "climes":1
 "clinard":1
@@ -21756,6 +21794,7 @@ export interface Known {
 "collateral":1
 "collateralize":1
 "collateralized":1
+"collatine":1
 "collazo":1
 "colle":1
 "colleague":1
@@ -22213,6 +22252,7 @@ export interface Known {
 "committees":1
 "committees'":1
 "committing":1
+"commix":1
 "commode":1
 "commodious":1
 "commodities":1
@@ -22327,6 +22367,7 @@ export interface Known {
 "compatriots":1
 "compean":1
 "compeau":1
+"compeer":1
 "compel":1
 "compelled":1
 "compelling":1
@@ -23974,6 +24015,7 @@ export interface Known {
 "cornhusking":1
 "cornhusks":1
 "cornia":1
+"cornice":1
 "corniche":1
 "cornick":1
 "cornie":1
@@ -24486,6 +24528,7 @@ export interface Known {
 "counties":1
 "counting":1
 "countless":1
+"countree":1
 "countries":1
 "countries'":1
 "country":1
@@ -24506,6 +24549,7 @@ export interface Known {
 "couple":1
 "couple's":1
 "coupled":1
+"couplement":1
 "coupler":1
 "couplers":1
 "couples":1
@@ -26019,6 +26063,7 @@ export interface Known {
 "cursing":1
 "cursor":1
 "cursory":1
+"curst":1
 "curt":1
 "curt's":1
 "curtail":1
@@ -27856,6 +27901,7 @@ export interface Known {
 "deficits":1
 "defied":1
 "defies":1
+"defile":1
 "defilippis":1
 "defilippo":1
 "defina":1
@@ -28491,6 +28537,7 @@ export interface Known {
 "demerse":1
 "demery":1
 "demesne":1
+"demesnes":1
 "demeter":1
 "demetre":1
 "demetria":1
@@ -29291,6 +29338,8 @@ export interface Known {
 "despises":1
 "despising":1
 "despite":1
+"despoil":1
+"despondence":1
 "despondency":1
 "despondent":1
 "desposito":1
@@ -29971,6 +30020,7 @@ export interface Known {
 "diel":1
 "dielectric":1
 "diem":1
+"diemen":1
 "diemer":1
 "diemert":1
 "diener":1
@@ -32179,6 +32229,7 @@ export interface Known {
 "downpour":1
 "downpours":1
 "downrange":1
+"downrazed":1
 "downright":1
 "downriver":1
 "downs":1
@@ -32601,6 +32652,7 @@ export interface Known {
 "droppings":1
 "drops":1
 "dropsy":1
+"dropt":1
 "droser":1
 "dross":1
 "drost":1
@@ -32780,6 +32832,7 @@ export interface Known {
 "duc":1
 "duca":1
 "ducal":1
+"ducat":1
 "duce":1
 "ducey":1
 "duch":1
@@ -33278,6 +33331,7 @@ export interface Known {
 "dutch":1
 "dutcher":1
 "dutchman":1
+"duteous":1
 "duthie":1
 "duties":1
 "dutiful":1
@@ -34105,6 +34159,7 @@ export interface Known {
 "efird":1
 "efron":1
 "efta":1
+"eftsoons":1
 "egaldey":1
 "egalitarian":1
 "egalitarianism":1
@@ -35300,6 +35355,7 @@ export interface Known {
 "encircling":1
 "enciso":1
 "enck":1
+"enclasp":1
 "enclave":1
 "enclaves":1
 "enclose":1
@@ -35563,6 +35619,7 @@ export interface Known {
 "englund":1
 "engman":1
 "engquist":1
+"engraft":1
 "engram":1
 "engrave":1
 "engraved":1
@@ -35666,6 +35723,7 @@ export interface Known {
 "enos":1
 "enough":1
 "enough's":1
+"enow":1
 "enqueso":1
 "enquire":1
 "enquirer":1
@@ -36289,6 +36347,7 @@ export interface Known {
 "ershad":1
 "erskin":1
 "erskine":1
+"erst":1
 "erstwhile":1
 "erte":1
 "ertel":1
@@ -36591,6 +36650,7 @@ export interface Known {
 "eternally":1
 "eternit":1
 "eternity":1
+"eternize":1
 "etess":1
 "ethan":1
 "ethane":1
@@ -36788,6 +36848,7 @@ export interface Known {
 "eutsey":1
 "eutsler":1
 "ev":1
+"ev'n":1
 "eva":1
 "eva's":1
 "evacuate":1
@@ -37662,6 +37723,7 @@ export interface Known {
 "eyewitnesses":1
 "eyler":1
 "eyman":1
+"eyne":1
 "eynon":1
 "eyre":1
 "eyrich":1
@@ -37814,6 +37876,7 @@ export interface Known {
 "fads":1
 "fae":1
 "faerber":1
+"faery":1
 "faeth":1
 "fag":1
 "fagan":1
@@ -37942,6 +38005,7 @@ export interface Known {
 "falasco":1
 "falb":1
 "falbo":1
+"falchion":1
 "falcigno":1
 "falck":1
 "falco":1
@@ -37975,6 +38039,7 @@ export interface Known {
 "falkner":1
 "falkowski":1
 "fall":1
+"fall'n":1
 "fall's":1
 "falla":1
 "fallacies":1
@@ -39763,6 +39828,7 @@ export interface Known {
 "firm":1
 "firm's":1
 "firma":1
+"firmament":1
 "firman":1
 "firmans":1
 "firmed":1
@@ -40618,6 +40684,7 @@ export interface Known {
 "foiles":1
 "foiling":1
 "foils":1
+"foison":1
 "foist":1
 "foisted":1
 "foister":1
@@ -40819,6 +40886,7 @@ export interface Known {
 "fop":1
 "foppiano":1
 "for":1
+"for't":1
 "for-profit":1
 "fora":1
 "forage":1
@@ -40834,6 +40902,7 @@ export interface Known {
 "forays":1
 "forbad":1
 "forbade":1
+"forbear":1
 "forbearance":1
 "forbes":1
 "forbes'":1
@@ -40845,6 +40914,7 @@ export interface Known {
 "forbidding":1
 "forbids":1
 "forbis":1
+"forbore":1
 "forbus":1
 "forbush":1
 "force":1
@@ -41260,6 +41330,7 @@ export interface Known {
 "foundling":1
 "foundries":1
 "foundry":1
+"fount":1
 "fountain":1
 "fountaine":1
 "fountains":1
@@ -42451,6 +42522,7 @@ export interface Known {
 "furious":1
 "furiouser":1
 "furiously":1
+"furl":1
 "furlan":1
 "furlaud":1
 "furlett":1
@@ -42729,6 +42801,7 @@ export interface Known {
 "gainsay":1
 "gainsboro":1
 "gainsco":1
+"gainst":1
 "gair":1
 "gaiser":1
 "gait":1
@@ -43489,6 +43562,7 @@ export interface Known {
 "gaucher":1
 "gaucho":1
 "gauchos":1
+"gaud":1
 "gaudet":1
 "gaudette":1
 "gaudier":1
@@ -44857,6 +44931,7 @@ export interface Known {
 "giuseppe":1
 "giusti":1
 "giusto":1
+"giv'n":1
 "givan":1
 "give":1
 "giveaway":1
@@ -45244,6 +45319,7 @@ export interface Known {
 "gluth":1
 "gluts":1
 "glutted":1
+"glutton":1
 "gluttonous":1
 "gluttons":1
 "gluttony":1
@@ -46349,6 +46425,7 @@ export interface Known {
 "grandpas":1
 "grandpre":1
 "grands":1
+"grandsire":1
 "grandson":1
 "grandson's":1
 "grandsons":1
@@ -48041,6 +48118,7 @@ export interface Known {
 "habits":1
 "habitual":1
 "habitually":1
+"habitude":1
 "habitues":1
 "hable":1
 "habs":1
@@ -48236,6 +48314,7 @@ export interface Known {
 "haidee":1
 "haider":1
 "haidet":1
+"haidée":1
 "haifa":1
 "haifong":1
 "haig":1
@@ -48954,6 +49033,7 @@ export interface Known {
 "hapke":1
 "hapless":1
 "haploid":1
+"haply":1
 "hapner":1
 "hapoalim":1
 "happ":1
@@ -49111,6 +49191,7 @@ export interface Known {
 "hardymon":1
 "hare":1
 "hare's":1
+"harebell":1
 "harebrained":1
 "harelson":1
 "harem":1
@@ -50005,6 +50086,7 @@ export interface Known {
 "heartfelt":1
 "hearth":1
 "hearths":1
+"hearthstone":1
 "heartier":1
 "heartiest":1
 "heartily":1
@@ -50047,6 +50129,7 @@ export interface Known {
 "heaton":1
 "heats":1
 "heatwole":1
+"heav'n":1
 "heave":1
 "heaved":1
 "heaven":1
@@ -50089,6 +50172,7 @@ export interface Known {
 "hebrews":1
 "hebrides":1
 "hebron":1
+"hecatomb":1
 "hecco":1
 "hechinger":1
 "hechler":1
@@ -51289,6 +51373,7 @@ export interface Known {
 "hides":1
 "hiding":1
 "hidy":1
+"hie":1
 "hieb":1
 "hieber":1
 "hiebert":1
@@ -52558,6 +52643,7 @@ export interface Known {
 "hong-kong":1
 "hongkong":1
 "hongwei":1
+"honied":1
 "honig":1
 "honing":1
 "honk":1
@@ -53161,6 +53247,7 @@ export interface Known {
 "howdydoody":1
 "howdyshell":1
 "howe":1
+"howe'er":1
 "howe's":1
 "howell":1
 "howell's":1
@@ -54604,6 +54691,7 @@ export interface Known {
 "immunomedics":1
 "immunoperoxidase":1
 "immunotherapy":1
+"immure":1
 "immutable":1
 "imnet":1
 "imo":1
@@ -54703,6 +54791,7 @@ export interface Known {
 "impervious":1
 "impetuous":1
 "impetus":1
+"impiety":1
 "impinge":1
 "impinged":1
 "impinges":1
@@ -55064,6 +55153,7 @@ export interface Known {
 "inconsistent":1
 "inconspicuous":1
 "inconstancy":1
+"inconstant":1
 "incontinence":1
 "incontinent":1
 "incontrovertible":1
@@ -56090,6 +56180,7 @@ export interface Known {
 "intends":1
 "intense":1
 "intensely":1
+"intenser":1
 "intensification":1
 "intensified":1
 "intensifies":1
@@ -56835,6 +56926,7 @@ export interface Known {
 "irwin":1
 "irwindale":1
 "is":1
+"is't":1
 "isa":1
 "isaac":1
 "isaacks":1
@@ -58100,6 +58192,7 @@ export interface Known {
 "jocosa":1
 "jocose":1
 "jocular":1
+"jocund":1
 "jocylan":1
 "jocylan's":1
 "jodhpur":1
@@ -58368,6 +58461,7 @@ export interface Known {
 "jovan":1
 "jovanovic":1
 "jovanovich":1
+"jove":1
 "jovi":1
 "jovial":1
 "jovian":1
@@ -60574,6 +60668,7 @@ export interface Known {
 "kinsley's":1
 "kinslow":1
 "kinsman":1
+"kinsmen":1
 "kinst":1
 "kinstler":1
 "kinston":1
@@ -67495,6 +67590,7 @@ export interface Known {
 "luckyn":1
 "lucodendrum":1
 "lucrative":1
+"lucrece":1
 "lucrecia":1
 "lucretia":1
 "lucrezia":1
@@ -68389,6 +68485,7 @@ export interface Known {
 "maeder":1
 "maekawa":1
 "maelstrom":1
+"maenad":1
 "maenza":1
 "maersk":1
 "maertens":1
@@ -69669,6 +69766,7 @@ export interface Known {
 "margaritas":1
 "margaux":1
 "marge":1
+"margent":1
 "margeotes":1
 "margerum":1
 "margery":1
@@ -72251,6 +72349,7 @@ export interface Known {
 "meece":1
 "meech":1
 "meecham":1
+"meed":1
 "meeder":1
 "meegan":1
 "meehan":1
@@ -73662,6 +73761,7 @@ export interface Known {
 "mightiest":1
 "mightily":1
 "mightn't":1
+"mightst":1
 "mighty":1
 "migliaccio":1
 "miglin":1
@@ -76275,6 +76375,7 @@ export interface Known {
 "mowers":1
 "mowery":1
 "mowing":1
+"mown":1
 "mowrer":1
 "mowrey":1
 "mowry":1
@@ -79781,6 +79882,7 @@ export interface Known {
 "nottingham":1
 "notwithstanding":1
 "notz":1
+"nought":1
 "noun":1
 "nouns":1
 "nourish":1
@@ -81250,6 +81352,7 @@ export interface Known {
 "omori":1
 "omron":1
 "on":1
+"on't":1
 "on-line":1
 "on-screen":1
 "ona":1
@@ -81374,6 +81477,7 @@ export interface Known {
 "oozed":1
 "oozes":1
 "oozing":1
+"oozy":1
 "op":1
 "op's":1
 "opacity":1
@@ -81388,6 +81492,7 @@ export interface Known {
 "opcom":1
 "opdahl":1
 "opdyke":1
+"ope":1
 "opec":1
 "opec's":1
 "opel":1
@@ -82881,6 +82986,7 @@ export interface Known {
 "owensby":1
 "owensby's":1
 "owes":1
+"owest":1
 "owing":1
 "owings":1
 "owl":1
@@ -82973,6 +83079,7 @@ export interface Known {
 "ozone":1
 "ozora":1
 "ozuna":1
+"ozymandias":1
 "ozzie":1
 "ozzy":1
 "p":1
@@ -84981,6 +85088,7 @@ export interface Known {
 "penis":1
 "penises":1
 "peniston":1
+"penitence":1
 "penitent":1
 "penitentiaries":1
 "penitentiary":1
@@ -86085,6 +86193,7 @@ export interface Known {
 "philly":1
 "philo":1
 "philodendron":1
+"philomel":1
 "philomela":1
 "philomena":1
 "philon":1
@@ -86233,6 +86342,7 @@ export interface Known {
 "physics":1
 "physics'":1
 "physio":1
+"physiognomy":1
 "physiologic":1
 "physiological":1
 "physiologically":1
@@ -86426,6 +86536,7 @@ export interface Known {
 "piercy":1
 "pierette":1
 "pieri":1
+"pierian":1
 "pierie":1
 "pierie's":1
 "pierini":1
@@ -86868,6 +86979,7 @@ export interface Known {
 "pitchman":1
 "pitchmen":1
 "pitcock":1
+"piteous":1
 "pitfall":1
 "pitfalls":1
 "pith":1
@@ -87015,6 +87127,7 @@ export interface Known {
 "plaino":1
 "plains":1
 "plainsong":1
+"plaintful":1
 "plaintiff":1
 "plaintiff's":1
 "plaintiffs":1
@@ -87223,6 +87336,7 @@ export interface Known {
 "pleads":1
 "pleas":1
 "pleasant":1
+"pleasanter":1
 "pleasantly":1
 "pleasanton":1
 "pleasantries":1
@@ -87542,6 +87656,7 @@ export interface Known {
 "poer":1
 "poeschel":1
 "poeschl":1
+"poesy":1
 "poet":1
 "poet's":1
 "poetic":1
@@ -88382,6 +88497,7 @@ export interface Known {
 "posturings":1
 "postwar":1
 "posuvalyuk":1
+"posy":1
 "pot":1
 "pot's":1
 "potable":1
@@ -88846,6 +88962,7 @@ export interface Known {
 "preferreds":1
 "preferring":1
 "prefers":1
+"prefigure":1
 "prefix":1
 "prefrontal":1
 "pregler":1
@@ -92163,6 +92280,7 @@ export interface Known {
 "ravinous":1
 "ravinus":1
 "ravioli":1
+"ravish":1
 "ravishankar":1
 "ravishing":1
 "ravitch":1
@@ -94008,6 +94126,7 @@ export interface Known {
 "rench":1
 "rencher":1
 "renco":1
+"rend":1
 "renda":1
 "rendall":1
 "rende":1
@@ -94358,6 +94477,7 @@ export interface Known {
 "reprograph":1
 "reprographic":1
 "reprographics":1
+"reproof":1
 "reps":1
 "repsher":1
 "repsol":1
@@ -95759,6 +95879,7 @@ export interface Known {
 "ripen":1
 "ripened":1
 "ripening":1
+"riper":1
 "riphagen":1
 "ripka":1
 "ripke":1
@@ -99190,6 +99311,7 @@ export interface Known {
 "sawka":1
 "sawmill":1
 "sawmills":1
+"sawn":1
 "saws":1
 "sawshank":1
 "sawtell":1
@@ -101123,6 +101245,7 @@ export interface Known {
 "seemed":1
 "seeming":1
 "seemingly":1
+"seemly":1
 "seems":1
 "seen":1
 "seep":1
@@ -101744,6 +101867,7 @@ export interface Known {
 "serafini":1
 "serafino":1
 "seragut":1
+"seraph":1
 "seraphim":1
 "seraphina":1
 "seraphine":1
@@ -101953,6 +102077,7 @@ export interface Known {
 "seubert":1
 "seufert":1
 "seuss":1
+"sev'n":1
 "sevareid":1
 "sevastopol":1
 "sevcik":1
@@ -102483,6 +102608,7 @@ export interface Known {
 "sheathed":1
 "sheathing":1
 "sheats":1
+"sheave":1
 "sheaves":1
 "sheba":1
 "shebek":1
@@ -103274,6 +103400,7 @@ export interface Known {
 "shrieked":1
 "shrieking":1
 "shrieks":1
+"shrieve":1
 "shrift":1
 "shrikant":1
 "shrikelike":1
@@ -104355,6 +104482,7 @@ export interface Known {
 "skier":1
 "skiers":1
 "skies":1
+"skiey":1
 "skiff":1
 "skiffington":1
 "skiffs":1
@@ -104549,6 +104677,7 @@ export interface Known {
 "slagter":1
 "slain":1
 "slaine":1
+"slake":1
 "slalom":1
 "slam":1
 "slama":1
@@ -104912,6 +105041,7 @@ export interface Known {
 "slut":1
 "sluts":1
 "slutsky":1
+"sluttish":1
 "slutty":1
 "slutz":1
 "slutzky":1
@@ -105927,6 +106057,7 @@ export interface Known {
 "soot":1
 "sooted":1
 "sooter":1
+"sooth":1
 "soothe":1
 "soothed":1
 "soothes":1
@@ -106842,6 +106973,7 @@ export interface Known {
 "spoilers":1
 "spoiling":1
 "spoils":1
+"spoilt":1
 "spokane":1
 "spoke":1
 "spoken":1
@@ -108700,6 +108832,7 @@ export interface Known {
 "stokley":1
 "stoklosa":1
 "stol":1
+"stol'n":1
 "stolar":1
 "stolarski":1
 "stolarz":1
@@ -108942,6 +109075,7 @@ export interface Known {
 "straightforward":1
 "straightforwardly":1
 "straights":1
+"straightway":1
 "strain":1
 "strained":1
 "straining":1
@@ -109616,6 +109750,7 @@ export interface Known {
 "subject's":1
 "subjected":1
 "subjecting":1
+"subjection":1
 "subjective":1
 "subjectivity":1
 "subjects":1
@@ -109867,6 +110002,7 @@ export interface Known {
 "suez":1
 "suez's":1
 "suffer":1
+"sufferance":1
 "suffered":1
 "sufferer":1
 "sufferers":1
@@ -110014,6 +110150,7 @@ export interface Known {
 "sultans":1
 "sulton":1
 "sultry":1
+"sultán":1
 "sulya":1
 "sulzbach":1
 "sulzberger":1
@@ -110471,6 +110608,7 @@ export interface Known {
 "surpassed":1
 "surpasses":1
 "surpassing":1
+"surplice":1
 "surplus":1
 "surpluses":1
 "surprenant":1
@@ -111010,6 +111148,7 @@ export interface Known {
 "swords":1
 "swore":1
 "sworn":1
+"swound":1
 "swoveland":1
 "swoyer":1
 "swum":1
@@ -111283,6 +111422,7 @@ export interface Known {
 "szymanski":1
 "szymborski":1
 "szymczak":1
+"sákí":1
 "t":1
 "t'ang":1
 "t's":1
@@ -111295,6 +111435,7 @@ export interface Known {
 "t.'s":1
 "t.s":1
 "ta":1
+"ta'en":1
 "taaffe":1
 "tab":1
 "tabacalera":1
@@ -111647,6 +111788,7 @@ export interface Known {
 "tamburro":1
 "tame":1
 "tamed":1
+"tameless":1
 "tamer":1
 "tames":1
 "tamez":1
@@ -111889,6 +112031,7 @@ export interface Known {
 "tarpon":1
 "tarps":1
 "tarpy":1
+"tarquin":1
 "tarquinio":1
 "tarr":1
 "tarrance":1
@@ -112588,6 +112731,7 @@ export interface Known {
 "tendentious":1
 "tender":1
 "tendered":1
+"tenderer":1
 "tendering":1
 "tenderloin":1
 "tenderly":1
@@ -113119,6 +113263,7 @@ export interface Known {
 "theobald":1
 "theocracy":1
 "theocratic":1
+"theocritus":1
 "theodor":1
 "theodora":1
 "theodore":1
@@ -113281,6 +113426,7 @@ export interface Known {
 "thieves":1
 "thieves'":1
 "thieving":1
+"thievish":1
 "thigh":1
 "thighs":1
 "thigpen":1
@@ -113514,6 +113660,7 @@ export interface Known {
 "threefold":1
 "threemonth":1
 "threes":1
+"threescore":1
 "threesome":1
 "threet":1
 "threlkeld":1
@@ -113547,6 +113694,7 @@ export interface Known {
 "throaty":1
 "throb":1
 "throbbing":1
+"throe":1
 "throes":1
 "throgmorton":1
 "throm":1
@@ -114699,6 +114847,7 @@ export interface Known {
 "tossed":1
 "tosses":1
 "tossing":1
+"tost":1
 "tostado":1
 "toste":1
 "tostenson":1
@@ -116652,6 +116801,7 @@ export interface Known {
 "tyrannies":1
 "tyrannized":1
 "tyrannosaurus":1
+"tyrannous":1
 "tyranny":1
 "tyrant":1
 "tyrants":1
@@ -117736,6 +117886,7 @@ export interface Known {
 "unpatriotic":1
 "unpaved":1
 "unpayable":1
+"unperceived":1
 "unperturbed":1
 "unplaced":1
 "unplanned":1
@@ -118095,6 +118246,7 @@ export interface Known {
 "uppers":1
 "upping":1
 "uppity":1
+"uprear":1
 "upright":1
 "uprights":1
 "uprise":1
@@ -118312,6 +118464,7 @@ export interface Known {
 "ustrust":1
 "usual":1
 "usually":1
+"usurer":1
 "usurp":1
 "usurpation":1
 "usurped":1
@@ -118435,6 +118588,7 @@ export interface Known {
 "vacuums":1
 "vadala":1
 "vadas":1
+"vade":1
 "vadehra":1
 "vaden":1
 "vader":1
@@ -119146,6 +119300,7 @@ export interface Known {
 "vaulted":1
 "vaulting":1
 "vaults":1
+"vaunt":1
 "vaunted":1
 "vaupel":1
 "vause":1
@@ -119585,6 +119740,7 @@ export interface Known {
 "vertol":1
 "vertrees":1
 "vertucci":1
+"vertue":1
 "vertz":1
 "verve":1
 "verville":1
@@ -119688,6 +119844,7 @@ export interface Known {
 "vials":1
 "vian":1
 "viana":1
+"viand":1
 "viani":1
 "viano":1
 "viansa":1
@@ -120553,6 +120710,7 @@ export interface Known {
 "voucher":1
 "vouchers":1
 "vouching":1
+"vouchsafe":1
 "vought":1
 "vous":1
 "voute":1
@@ -121390,6 +121548,7 @@ export interface Known {
 "wassom":1
 "wasson":1
 "wassum":1
+"wast":1
 "waste":1
 "waste's":1
 "wastebasket":1
@@ -121541,6 +121700,7 @@ export interface Known {
 "wawrzyniak":1
 "wax":1
 "waxed":1
+"waxen":1
 "waxes":1
 "waxing":1
 "waxler":1
@@ -121755,6 +121915,7 @@ export interface Known {
 "weeks":1
 "weeks'":1
 "weems":1
+"ween":1
 "weeny":1
 "weep":1
 "weeping":1
@@ -122145,6 +122306,7 @@ export interface Known {
 "werder":1
 "werdesheim":1
 "were":1
+"were't":1
 "wereldhave":1
 "weren't":1
 "werewolf":1
@@ -122432,12 +122594,14 @@ export interface Known {
 "what've":1
 "what-what":1
 "whate":1
+"whate'er":1
 "whatever":1
 "whatever's":1
 "whatley":1
 "whatnot":1
 "whats":1
 "whatsapp":1
+"whatsoe'er":1
 "whatsoever":1
 "whay-yu":1
 "wheat":1
@@ -122484,10 +122648,13 @@ export interface Known {
 "when":1
 "when'll":1
 "when's":1
+"whenas":1
 "whence":1
+"whene'er":1
 "whenever":1
 "where":1
 "where'd":1
+"where'er":1
 "where're":1
 "where's":1
 "where've":1
@@ -122497,9 +122664,13 @@ export interface Known {
 "whereby":1
 "wherefore":1
 "wherein":1
+"whereof":1
 "whereon":1
+"whereto":1
+"whereunder":1
 "whereupon":1
 "wherever":1
+"wherewith":1
 "wherewithal":1
 "wherley":1
 "wherry":1
@@ -122736,6 +122907,7 @@ export interface Known {
 "whobrey":1
 "whodunit":1
 "whodunits":1
+"whoe'er":1
 "whoever":1
 "whoever's":1
 "whole":1
@@ -123654,6 +123826,7 @@ export interface Known {
 "witczak":1
 "witek":1
 "with":1
+"withal":1
 "witham":1
 "withdraw":1
 "withdrawal":1
@@ -124230,6 +124403,7 @@ export interface Known {
 "worsened":1
 "worsening":1
 "worsens":1
+"worser":1
 "worsham":1
 "worship":1
 "worshiped":1

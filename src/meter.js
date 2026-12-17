@@ -1,10 +1,10 @@
+import { iambicProblem, SOFT_WORDS } from "./iambic.js"
 import { prons, stress, syllables } from "./pronounce.js"
 
-const spoken = meter => [...meter].map(c => c === "/" ? "DUM" : "da").join("-")
-// Small words that verse often says softly, as in "to feed upon rabbits"
-const SOFT_WORDS = new Set(("about above across after again against along among any around because before behind being below " +
-  "beneath beside between beyond every having into many never only other over under until unto upon very within without").split(" "))
-
+// A meter is a pattern like "x/xx/", or { feet, loose, soft } for iambic verse
+export const patternOf = meter => typeof meter === "string" ? meter : "x/".repeat(meter.feet) + (meter.soft ? "x" : "")
+export const isSoft = meter => patternOf(meter).endsWith("x")
+export const spoken = meter => [...patternOf(meter)].map(c => c === "/" ? "DUM" : "da").join("-")
 // A weak syllable can never carry the beat. A strong one can only miss it in a soft word,
 // in a word with another strong syllable to carry it ("an ENgineer WORKing"), or in the word that
 // opens a line ("eating APples and PEARS")
@@ -34,6 +34,17 @@ const furthest = (words, meter, at = 0) => {
 
 // null if the words scan, otherwise what went wrong under the closest meter
 export const meterProblem = (words, meters) => {
+  if (typeof meters[0] !== "string") {
+    const found = []
+    for (const meter of meters) {
+      const problem = iambicProblem(words, meter)
+      if (!problem) return null
+      found.push(problem)
+    }
+    // Wrong stress says more than wrong length, and the first meter is the plain one
+    const best = found.find(p => p.kind === "breaks") ?? found.reduce((a, b) => b.at > a.at ? b : a)
+    return { kind: best.kind, word: words[Math.min(best.at, words.length - 1)].text, expected: spoken(meters[0]) }
+  }
   const tries = meters.map(m => ({ ...furthest(words, m), expected: spoken(m) }))
   if (tries.some(t => t.at === words.length && t.left === "")) return null
   const t = tries.reduce((x, y) => y.at > x.at ? y : x)

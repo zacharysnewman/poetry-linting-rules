@@ -9,6 +9,7 @@ const NOTES = {
   syllables: "Lines where the poet left the form, or says a word differently",
   meter: "Names with an unusual stress, and describing words said softly",
   rhyme: "British or older accents, rhymes by eye, and loose rhymes",
+  "no-eye-rhyme": "Words that rhymed once, or only ever by eye",
   "no-homophones": "Rhymes with the same sound before the stressed vowel",
 }
 export const flaggedFile = new URL("./flagged.txt", import.meta.url)

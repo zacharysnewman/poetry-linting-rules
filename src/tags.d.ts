@@ -10,3 +10,12 @@ export const cinquain: PoemTag
 export const fib: PoemTag
 export const nonet: PoemTag
 export const etheree: PoemTag
+export const shakespeareanSonnet: PoemTag
+export const petrarchanSonnet: PoemTag
+export const spenserianSonnet: PoemTag
+export const ballad: PoemTag
+export const rubaiyat: PoemTag
+export const rhymeRoyal: PoemTag
+export const ottavaRima: PoemTag
+export const heroicCouplets: PoemTag
+export const terzaRima: PoemTag

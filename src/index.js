@@ -1,8 +1,8 @@
-import { forms } from "./forms.js"
+import { forms, layout } from "./forms.js"
 import { meterProblem, syllableProblem } from "./meter.js"
 import { parse } from "./parse.js"
 import { useWords } from "./pronounce.js"
-import { ending, rhymes } from "./rhyme.js"
+import { ending, looksAlike, rhymes } from "./rhyme.js"
 
 const readable = line => line.words.length > 0 && line.words.every(w => w.readings.length)
 
@@ -12,19 +12,25 @@ const capitalized = (lines, line) => {
   return others.length > 0 && others.every(l => l.capital)
 }
 
-// `needs` is the part of a form the rule checks; forms without it are skipped
+// `needs` is the part of a form the rule checks, if it's only for some; forms without it are skipped
 const defineRule = ({ description, needs, messages, ...meta }, check) => ({
   meta: { type: "problem", docs: { description }, schema: [], messages, ...meta },
   create: ctx => ({
     TaggedTemplateExpression(node) {
       const name = node.tag.name
-      if (!name || !Object.hasOwn(forms, name) || !forms[name][needs]) return
+      if (!name || !Object.hasOwn(forms, name) || (needs && !forms[name][needs])) return
       useWords(ctx.settings.poetry?.words)
       const at = i => ctx.sourceCode.getLocFromIndex(i)
       // `where` is a line or word to underline; null underlines the tag
       const report = (where, messageId, data, extra) => ctx.report({
         loc: where ? { start: at(where.start), end: at(where.end) } : node.tag.loc, messageId, data, ...extra })
-      check({ name, form: forms[name], lines: parse(node.quasi, ctx.sourceCode), options: ctx.options[0] ?? {}, report })
+      const form = forms[name], all = parse(node.quasi, ctx.sourceCode)
+      // Blank lines part the stanzas, in forms that have them. In the rest, one holds a missing line's place
+      const lines = form.breaks || !form.lines ? all.filter((line, i) => {
+        if (line.words.length) line.afterBlank = i > 0 && !all[i - 1].words.length
+        return line.words.length
+      }) : all
+      check({ name: form.label ?? name, form: layout(form, lines.length), lines, options: ctx.options[0] ?? {}, report })
     },
   }),
 })
@@ -38,13 +44,24 @@ const unfinished = (form, lines, i) => i === lines.length - 1 && (form.meter
 const endings = (form, lines) => lines.slice(0, form.lines).map((line, i) =>
   line.words.length && !unfinished(form, lines, i) ? ending(line.words, form.meter?.[i]) : undefined)
 
+const unrhymed = (a, b) => a && b && a !== b && a.readable && b.readable && !rhymes(a, b).length
+// The line each line should rhyme with, under whichever of the form's schemes fits best
+const partners = (form, ends) => {
+  const tries = form.schemes.map(groups => groups.map(g => groups.indexOf(g)))
+  const misses = tries.map(first => ends.filter((a, i) => unrhymed(a, ends[first[i]])).length)
+  return tries[misses.indexOf(Math.min(...misses))]
+}
+
+// The rhyme group of each line, for showing the scheme
+export const rhymeGroups = (form, lines) => form.schemes && partners(form, endings(form, lines))
+
 // For each line, find the first earlier line it should rhyme with where `test` picks out a bad rhyme
 const eachClash = (messageId, test) => ({ form, lines, options, report }) => {
-  const ends = endings(form, lines)
+  const ends = endings(form, lines), first = partners(form, ends)
   ends.forEach((a, i) => {
     if (!a || (options.allowInLastLine && i === form.lines - 1)) return
     for (let j = 0; j < i; j++) {
-      const clash = ends[j] && form.rhyme[j] === form.rhyme[i] && test(rhymes(a, ends[j]))
+      const clash = ends[j] && first[j] === first[i] && test(rhymes(a, ends[j]))
       if (clash) return report(clash.a, messageId, { a: clash.a.text, b: clash.b.text, first: j + 1 })
     }
   })
@@ -52,7 +69,6 @@ const eachClash = (messageId, test) => ({ form, lines, options, report }) => {
 
 const spellOut = (kind, description) => defineRule({
   description,
-  needs: "lines",
   fixable: "code",
   hasSuggestions: true,
   messages: {
@@ -74,14 +90,17 @@ const spellOut = (kind, description) => defineRule({
 const rules = {
   structure: defineRule({
     description: "Require the form's number of lines, and words that can be pronounced",
-    needs: "lines",
     messages: {
       count: "{{name}} has {{expected}} lines, got {{n}}.",
+      more: "A {{name}} needs {{n}} more {{lines}} to finish.",
       blank: "Line {{n}} is blank.",
+      gap: "This blank line splits a stanza.",
       unknown: "Can't pronounce \"{{word}}\".",
     },
   }, ({ name, form, lines, report }) => {
-    if (lines.length !== form.lines) report(null, "count", { name: `${/^[aeiou]/.test(name) ? "An" : "A"} ${name}`, expected: form.lines, n: lines.length })
+    if (form.missing) report(null, "more", { name, n: form.missing, lines: form.missing === 1 ? "line" : "lines" })
+    lines.forEach((line, i) => { if (line.afterBlank && !form.mayBreak(i)) report(line, "gap") })
+    if (form.missing === undefined && lines.length !== form.lines) report(null, "count", { name: `${/^[aeiou]/.test(name) ? "An" : "A"} ${name}`, expected: form.lines, n: lines.length })
     lines.forEach((line, i) => { if (!line.words.length) report(null, "blank", { n: i + 1 }) })
     // Without syllables or meter to check, only the rhyming words need a pronunciation
     const spoken = line => form.syllables || form.meter ? line.words : line.words.slice(-1)
@@ -127,11 +146,23 @@ const rules = {
     needs: "rhyme",
     messages: { rhyme: "\"{{a}}\" doesn't rhyme with \"{{b}}\"." },
   }, ({ form, lines, report }) => {
-    const ends = endings(form, lines)
+    const ends = endings(form, lines), first = partners(form, ends)
     ends.forEach((a, i) => {
-      const b = ends[form.rhyme.indexOf(form.rhyme[i])]
-      if (a && b && a !== b && a.readable && b.readable && !rhymes(a, b).length)
-        report(a, "rhyme", { a: a.text, b: b.text })
+      const b = ends[first[i]]
+      // Words that only look alike are for no-eye-rhyme
+      if (unrhymed(a, b) && !looksAlike(a, b)) report(a, "rhyme", { a: a.text, b: b.text })
+    })
+  }),
+
+  "no-eye-rhyme": defineRule({
+    description: "Disallow rhymes that only work on the page",
+    needs: "rhyme",
+    messages: { eye: "\"{{a}}\" and \"{{b}}\" look alike, but don't rhyme." },
+  }, ({ form, lines, report }) => {
+    const ends = endings(form, lines), first = partners(form, ends)
+    ends.forEach((a, i) => {
+      const b = ends[first[i]]
+      if (unrhymed(a, b) && looksAlike(a, b)) report(a, "eye", { a: a.text, b: b.text })
     })
   }),
 
@@ -157,7 +188,7 @@ const rules = {
 }
 
 // Matters of style, where good poets differ
-const STYLE = new Set(["meter", "no-repeat", "no-homophones"])
+const STYLE = new Set(["meter", "no-repeat", "no-homophones", "no-eye-rhyme"])
 
 const plugin = { meta: { name: "poetry-linting-rules", version: "0.1.0" }, rules }
 plugin.configs = {

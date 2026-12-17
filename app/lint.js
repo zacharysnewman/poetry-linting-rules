@@ -1,12 +1,12 @@
 // Runs the real poetry-linting-rules on plain lines of text, with a small stand-in for ESLint
-import plugin from "#rules/index.js"
-import { forms } from "#rules/forms.js"
-import { meterProblem, syllableProblem } from "#rules/meter.js"
+import plugin, { rhymeGroups } from "#rules/index.js"
+import { forms, layout } from "#rules/forms.js"
+import { meterProblem, patternOf, spoken, syllableProblem } from "#rules/meter.js"
 import { parse } from "#rules/parse.js"
 import { prons, syllables, useWords } from "#rules/pronounce.js"
 import { ending } from "#rules/rhyme.js"
 
-export { forms, useWords }
+export { forms, layout, useWords }
 const BLANK = "zzq" // holds the place of an empty line, so later lines keep their numbers
 
 export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = false } = {}) => {
@@ -33,7 +33,11 @@ export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = fa
       },
     }).TaggedTemplateExpression(node)
   }
-  return { problems, progress: lines.slice(0, forms[form].lines).map((l, i) => progress(form, l, i)) }
+  // One plan for the lines written so far, and one for every line on show
+  const now = layout(forms[form], last + 1), shown = layout(forms[form], Math.max(lines.length, 1))
+  const groups = rhymeGroups(shown, lines.map(l => read(l)).map(words => ({ words })))
+  return { problems, missing: last < 0 ? null : now.missing ?? now.lines - last - 1, groups,
+    starts: lines.map((_, i) => i > 0 && shown.mayBreak(i)), progress: lines.map((l, i) => progress(shown, l, i)) }
 }
 
 const read = line => parse({ range: [0, line.length + 2], quasis: [{ range: [0, 0] }] }, { text: "`" + line + "`" })[0]?.words ?? []
@@ -41,7 +45,7 @@ const count = words => words.reduce((n, w) => n + (w.readings[0]?.reduce((m, r) 
 
 // Stitches for one line: { stitches: [{ strong, state }], have, want, done }
 const progress = (form, line, i) => {
-  const { syllables: counts, meter } = forms[form]
+  const { syllables: counts, meter } = form
   const words = read(line), readable = words.length > 0 && words.every(w => w.readings.length)
   if (counts) {
     const want = counts[i], off = readable ? syllableProblem(words, want) : count(words)
@@ -52,8 +56,9 @@ const progress = (form, line, i) => {
   if (meter) {
     const fits = readable && meter[i].find(m => !meterProblem(words, [m]))
     const problem = readable && !fits ? meterProblem(words, meter[i]) : null
-    const pattern = fits || meter[i].find(m => problem && spoken(m) === problem.expected) || meter[i][0]
-    const have = fits ? fits.length : count(words)
+    const pattern = patternOf(fits || meter[i].find(m => problem && spoken(m) === problem.expected) || meter[i][0])
+    // A line that fits may have swallowed or added a syllable, so count it by its pattern
+    const have = fits ? pattern.length : count(words)
     const bad = problem && problem.kind !== "short" ? words.findIndex(w => w.text === problem.word) : -1
     const good = bad < 0 ? have : count(words.slice(0, bad))
     return { have, want: pattern.length, done: Boolean(fits), stitches: Array.from({ length: Math.max(pattern.length, have) }, (_, n) =>
@@ -61,7 +66,6 @@ const progress = (form, line, i) => {
   }
   return { done: words.length > 0, stitches: [] }
 }
-const spoken = meter => [...meter].map(c => c === "/" ? "DUM" : "da").join("-")
 
 // Rhyme finder
 const asEnd = word => ending([{ text: word, readings: prons(word).length ? [[word]] : [] }]).sounds.filter(s => s.rhyme)

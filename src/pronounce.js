@@ -40,7 +40,9 @@ export const useWords = (settings = NONE) => {
 
 // Pronunciations from the dictionary and our additions to it, as arrays of sounds.
 // A project's own words come first
-export const listedWord = word => [
+// "th' expense": no syllable of its own
+const CLIPPED = new Map([["th'", [["DH"]]], ["t'", [["T"]]]])
+export const listedWord = word => CLIPPED.get(word) ?? [
   ...[word, `${word}(2)`, `${word}(3)`, `${word}(4)`].filter(k => Object.hasOwn(cmu, k)).map(k => cmu[k]),
   ...(Object.hasOwn(words, word) ? words[word].split(" | ") : []),
 ].map(pron => pron.split(" "))
@@ -50,18 +52,32 @@ const VOICELESS = new Set(["P", "T", "K", "F", "TH"]), HISSING = new Set(["S", "
 const addS = end => HISSING.has(end) ? ["AH0", "Z"] : VOICELESS.has(end) ? ["S"] : ["Z"]
 const addEd = end => ["T", "D"].includes(end) ? ["AH0", "D"]
   : VOICELESS.has(end) || ["S", "SH", "CH"].includes(end) ? ["T"] : ["D"]
+const PREFIXES = [[/^un/, "AH2 N"], [/^re(?=[^aeiou]|[aeiou][^aeiou])/, "R IY0"], [/^mis/, "M IH2 S"], [/^out/, "AW2 T"], [/^o'er/, "AO2 R"], [/^over/, "OW2 V ER0"],
+  [/^under/, "AH2 N D ER0"], [/^dis/, "D IH0 S"], [/^fore/, "F AO2 R"]]
 // Endings that always sound the same, for words like "tearless" whose stem is listed
 const ENDINGS = [
   [/less$/, () => ["L", "AH0", "S"]],
   [/ness$/, () => ["N", "AH0", "S"]],
+  [/ful$/, () => ["F", "AH0", "L"]],
+  [/ly$/, () => ["L", "IY0"]],
+  [/ment$/, () => ["M", "AH0", "N", "T"]],
   [/(?<=s|x|z|ch|sh)es$/, addS],
   [/'s$|(?<![su])s$/, addS],
   [/ed$/, addEd],
   [/ing$/, () => ["IH0", "NG"]],
+  // "makest", "feed'st", "giveth"
+  [/est$/, () => ["AH0", "S", "T"]],
+  [/'st$/, () => ["S", "T"]],
+  [/eth$/, () => ["AH0", "TH"]],
 ]
 const built = word => {
   // "wing'd" -> "winged", "dragonflies" -> "dragonflys", "vapour" -> "vapor"
-  const modern = word.replace(/'d$/, "ed").replace(/ies$/, "ys").replace(/our(?=$|s|ed|ing|less)/, "or")
+  // An accent means the ending is its own syllable: "wingèd"
+  if (/[èé]d$/.test(word)) {
+    const stem = word.slice(0, -2)
+    return [stem, `${stem}e`].map(listed).find(p => p.length)?.map(pron => [...pron, "AH0", "D"]) ?? []
+  }
+  const modern = word.replace(/'d$/, "ed").replace(/ies$/, "ys").replace(/our(?=$|s|ed|ing|less|ful)/, "or").replace(/ence(s?)$/, "ense$1").replace(/([ai]l)ful/, "$1lful")
   if (modern !== word && listed(modern).length) return listed(modern)
   for (const [ending, sounds] of ENDINGS) {
     const stem = modern.replace(ending, "")
@@ -69,6 +85,16 @@ const built = word => {
     // clatter-ed, wreath(e)-ing, trim(m)-ed
     const base = [stem, `${stem}e`, stem.replace(/(.)\1$/, "$1")].map(listed).find(p => p.length)
     if (base) return base.map(pron => [...pron, ...sounds(pron.at(-1))])
+    // heavi-ness -> heavy
+    if (stem.endsWith("i") && listed(`${stem.slice(0, -1)}y`).length)
+      return listed(`${stem.slice(0, -1)}y`).map(pron => [...pron, ...sounds(pron.at(-1))])
+  }
+  // "unthrifty", "o'ersnowed". The rest may have an ending of its own
+  for (const [prefix, sounds] of PREFIXES) {
+    const rest = modern.replace(prefix, "")
+    if (rest === modern || rest.length < 4) continue
+    const base = listed(rest).length ? listed(rest) : built(rest)
+    if (base.length) return base.map(pron => [...sounds.split(" "), ...pron])
   }
   return []
 }
