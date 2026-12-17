@@ -14,16 +14,16 @@ haiku`
 // error  Line 1 has 4 of 5 syllables  poetry/syllables
 ```
 
-## Poems Rule!
+## Poetry Rules!
 
-[Poems Rule!](https://zacharysnewman.github.io/poetry-linting-rules/) is a cozy web app for writing poems with these rules. It lives in `app/` and runs the same code as the plugin.
+[Poetry Rules!](https://zacharysnewman.github.io/poetry-rules/) is a cozy web app for writing poems with these rules. It lives in `app/` and runs the same code as the plugin.
 
 ## Setup
 
 Not on npm yet, so install it from GitHub. Needs ESLint 9 or later.
 
 ```sh
-npm i -D eslint github:zacharysnewman/poetry-linting-rules
+npm i -D eslint github:zacharysnewman/poetry-rules
 ```
 
 ```js
