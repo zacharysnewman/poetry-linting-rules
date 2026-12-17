@@ -6,10 +6,12 @@ testRule("no-eye-rhyme", {
     ...Object.entries({ ...limericks, ...classics }).filter(([name]) => name !== "niger")
       .map(([name, body]) => ({ name, code: `limerick\`${body}\`` })),
     { name: "words that look different are left to rhyme", code: limerick({ 4: "Or a line ran too short" }) },
+    { name: "old rhymes are left to no-old-rhymes", code: limerick({ 3: "It ended in love", 4: "Not easy to prove" }) },
   ],
   invalid: [
-    invalid(limerick({ 3: "It ended in love", 4: "Not easy to prove" }), [["prove", "\"prove\" and \"love\" look alike, but don't rhyme."]]),
-    { name: "old pronunciations", ...invalid(`limerick\`${classics.niger}\``,
+    // Made up
+    invalid(limerick({ 3: "It ended in cough", 4: "Or else in a bough" }), [["bough", "\"bough\" and \"cough\" look alike, but don't rhyme."]]),
+    { name: "Niger as it's said now", ...invalid(`limerick\`${classics.niger}\``,
       [["tiger;", "\"tiger\" and \"niger\" look alike, but don't rhyme."], ["tiger.", "\"tiger\" and \"niger\" look alike, but don't rhyme."]]) },
   ],
 })

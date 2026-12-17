@@ -86,7 +86,11 @@ export const rhymes = (a, b) => a.sounds.flatMap(x => b.sounds.flatMap(y =>
   x.key === y.key || (x.rhyme && x.rhyme === y.rhyme)
     ? [{ same: x.key === y.key, homophone: x.onset === y.onset, a: x.span, b: y.span }] : []))
 
-// Words that look like they rhyme but don't sound it: "love" / "prove"
+// The same sounds after the vowel, like "faith" / "death"
+const close = s => s.rhyme?.match(/^\S+ (.+)$/)?.[1]
+export const nearly = (a, b) => a.sounds.some(x => close(x) && b.sounds.some(y => close(y) === close(x)))
+
+// Words that look like they rhyme but don't sound it: "cough" / "bough"
 const tail = word => word.match(/[aeiouy]+[^aeiouy]+e?$|[aeiouy]+$/)?.[0]
 export const looksAlike = (a, b) => {
   const [x, y] = [a, b].map(end => tail(end.text.toLowerCase().split(" ").at(-1)))

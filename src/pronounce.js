@@ -1,5 +1,8 @@
 import { dictionary as cmu } from "cmu-pronouncing-dictionary"
-import { words } from "./additions.js"
+import { words as additions } from "./additions.js"
+import { old, words as oldWords } from "./old-words.js"
+
+const words = { ...additions, ...oldWords }
 
 const VOWELS = "AA AE AH AO AW AY EH ER EY IH IY OW OY UH UW".split(" ")
 export const SOUNDS = new Set([...VOWELS.flatMap(v => [`${v}0`, `${v}1`, `${v}2`]),
@@ -120,6 +123,18 @@ export const prons = word => {
   return cache.get(word)
 }
 export const known = word => prons(word).length > 0
+
+// Old words, and unlisted forms of them like "prayses", "giveth" and "feed'st".
+// Not "makest", which is built just like "greenest"
+export const isOld = word => {
+  if (old.has(word)) return true
+  if (listed(word).length || !known(word)) return false
+  return /(eth|'st)$/.test(word) || [/'?s$/, /'?e?d$/, /ing$/].some(end => {
+    if (!end.test(word)) return false
+    const stems = [word.replace(end, ""), word.replace(end, "e")]
+    return stems.some(w => old.has(w)) && !stems.some(w => !old.has(w) && listed(w).length)
+  })
+}
 
 // Vowel sounds end in a stress digit, and each one is a syllable
 export const isVowel = sound => /\d$/.test(sound)

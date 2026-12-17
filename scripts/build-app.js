@@ -8,7 +8,7 @@ const from = path => new URL(`../${path}`, import.meta.url), to = path => from(`
 rmSync(to(""), { recursive: true, force: true })
 mkdirSync(to("rules/"), { recursive: true })
 for (const file of ["index.html", "app.js", "lint.js", "poems.js"]) cpSync(from(`app/${file}`), to(file))
-for (const file of ["additions", "forms", "iambic", "index", "meter", "numbers", "parse", "pronounce", "rhyme", "words"])
+for (const file of ["additions", "forms", "iambic", "index", "meter", "numbers", "old-rhymes", "old-words", "parse", "pronounce", "rhyme", "words"])
   cpSync(from(`src/${file}.js`), to(`rules/${file}.js`))
 cpSync(from("app/cmu.js"), to("rules/cmu.js"))
 writeFileSync(to("rules/cmu.csv"), Object.entries(cmu).map(([word, pron]) => `${word},${pron}`).join("\n"))

@@ -5894,6 +5894,7 @@ export interface Known {
 "assort":1
 "assorted":1
 "assortment":1
+"assoyle":1
 "assuage":1
 "assuaged":1
 "assubel":1
@@ -29387,6 +29388,7 @@ export interface Known {
 "destructiveness":1
 "destructs":1
 "desultory":1
+"desynd":1
 "detach":1
 "detachable":1
 "detached":1
@@ -35436,6 +35438,7 @@ export interface Known {
 "enders":1
 "enderson":1
 "endevco":1
+"endevour":1
 "endgame":1
 "endgames":1
 "endicott":1
@@ -47606,6 +47609,7 @@ export interface Known {
 "guidry":1
 "guier":1
 "guiffre":1
+"guifts":1
 "guilbault":1
 "guilbeau":1
 "guilbeault":1
@@ -48835,6 +48839,7 @@ export interface Known {
 "handlooms":1
 "handly":1
 "handmade":1
+"handmayd":1
 "handout":1
 "handouts":1
 "handover":1
@@ -72131,6 +72136,7 @@ export interface Known {
 "meandered":1
 "meandering":1
 "meanders":1
+"meane":1
 "meaner":1
 "meanest":1
 "meaney":1
@@ -88779,6 +88785,7 @@ export interface Known {
 "prayers":1
 "praying":1
 "prays":1
+"prayse":1
 "praytor":1
 "prazak":1
 "prchal":1
@@ -91048,6 +91055,7 @@ export interface Known {
 "queen's":1
 "queena":1
 "queenan":1
+"queene":1
 "queener":1
 "queenfish":1
 "queenfish's":1
@@ -92348,6 +92356,7 @@ export interface Known {
 "rayovac":1
 "rayrock":1
 "rays":1
+"rayse":1
 "rayson":1
 "raysor":1
 "raytech":1
@@ -95459,6 +95468,7 @@ export interface Known {
 "riches":1
 "richesin":1
 "richeson":1
+"richesse":1
 "richest":1
 "richey":1
 "richfield":1
@@ -101497,6 +101507,7 @@ export interface Known {
 "self-sufficient":1
 "self-torment":1
 "self-torments":1
+"selfe":1
 "selfie":1
 "selfies":1
 "selfish":1
@@ -104488,6 +104499,7 @@ export interface Known {
 "skiffs":1
 "skiing":1
 "skiles":1
+"skilfull":1
 "skill":1
 "skilled":1
 "skillen":1
@@ -106306,6 +106318,7 @@ export interface Known {
 "souzas":1
 "sova":1
 "sovereign":1
+"sovereigne":1
 "sovereigns":1
 "sovereignty":1
 "sovetskaya":1
@@ -113683,6 +113696,7 @@ export interface Known {
 "thrilling":1
 "thrills":1
 "thrips":1
+"thrise":1
 "thristing":1
 "thrive":1
 "thrived":1
@@ -115038,6 +115052,7 @@ export interface Known {
 "toyed":1
 "toying":1
 "toyko":1
+"toyle":1
 "toymaker":1
 "toymakers":1
 "toyo":1
@@ -124504,6 +124519,7 @@ export interface Known {
 "wreaks":1
 "wreath":1
 "wreathe":1
+"wreathing":1
 "wreaths":1
 "wreck":1
 "wreckage":1

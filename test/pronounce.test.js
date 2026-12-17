@@ -1,9 +1,11 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { dictionary as cmu } from "cmu-pronouncing-dictionary"
-import { words } from "../src/additions.js"
+import { words as additions } from "../src/additions.js"
+import { words as oldWords } from "../src/old-words.js"
 import { prons, syllables } from "../src/pronounce.js"
 
+const words = { ...additions, ...oldWords }
 const say = word => prons(word).map(p => p.join(" "))
 const counts = word => [...new Set(prons(word).map(syllables))].sort()
 

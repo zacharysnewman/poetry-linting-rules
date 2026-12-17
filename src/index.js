@@ -1,8 +1,9 @@
 import { forms, layout } from "./forms.js"
 import { meterProblem, syllableProblem } from "./meter.js"
+import { oldRhyme } from "./old-rhymes.js"
 import { parse } from "./parse.js"
-import { useWords } from "./pronounce.js"
-import { ending, looksAlike, rhymes } from "./rhyme.js"
+import { isOld, useWords } from "./pronounce.js"
+import { ending, looksAlike, nearly, rhymes } from "./rhyme.js"
 
 const readable = line => line.words.length > 0 && line.words.every(w => w.readings.length)
 
@@ -48,12 +49,23 @@ const unrhymed = (a, b) => a && b && a !== b && a.readable && b.readable && !rhy
 // The line each line should rhyme with, under whichever of the form's schemes fits best
 const partners = (form, ends) => {
   const tries = form.schemes.map(groups => groups.map(g => groups.indexOf(g)))
-  const misses = tries.map(first => ends.filter((a, i) => unrhymed(a, ends[first[i]])).length)
+  // A near rhyme is likelier to be what the poet meant than no rhyme at all
+  const miss = (a, b) => !unrhymed(a, b) ? 0 : oldRhyme(a, b) || nearly(a, b) ? 0.4 : 1
+  const misses = tries.map(first => ends.reduce((sum, a, i) => sum + miss(a, ends[first[i]]), 0))
   return tries[misses.indexOf(Math.min(...misses))]
 }
 
 // The rhyme group of each line, for showing the scheme
 export const rhymeGroups = (form, lines) => form.schemes && partners(form, endings(form, lines))
+
+// How each line that doesn't rhyme with its partner falls short: an old rhyme, one for the eye, or none
+const eachMiss = (kind, messageId) => ({ form, lines, report }) => {
+  const ends = endings(form, lines), first = partners(form, ends)
+  ends.forEach((a, i) => {
+    const b = ends[first[i]]
+    if (unrhymed(a, b) && kind === (oldRhyme(a, b) ? "old" : looksAlike(a, b) ? "eye" : "none")) report(a, messageId, { a: a.text, b: b.text })
+  })
+}
 
 // For each line, find the first earlier line it should rhyme with where `test` picks out a bad rhyme
 const eachClash = (messageId, test) => ({ form, lines, options, report }) => {
@@ -145,26 +157,25 @@ const rules = {
     description: "Require the form's rhyme scheme",
     needs: "rhyme",
     messages: { rhyme: "\"{{a}}\" doesn't rhyme with \"{{b}}\"." },
-  }, ({ form, lines, report }) => {
-    const ends = endings(form, lines), first = partners(form, ends)
-    ends.forEach((a, i) => {
-      const b = ends[first[i]]
-      // Words that only look alike are for no-eye-rhyme
-      if (unrhymed(a, b) && !looksAlike(a, b)) report(a, "rhyme", { a: a.text, b: b.text })
-    })
-  }),
+  }, eachMiss("none", "rhyme")),
 
   "no-eye-rhyme": defineRule({
     description: "Disallow rhymes that only work on the page",
     needs: "rhyme",
     messages: { eye: "\"{{a}}\" and \"{{b}}\" look alike, but don't rhyme." },
-  }, ({ form, lines, report }) => {
-    const ends = endings(form, lines), first = partners(form, ends)
-    ends.forEach((a, i) => {
-      const b = ends[first[i]]
-      if (unrhymed(a, b) && looksAlike(a, b)) report(a, "eye", { a: a.text, b: b.text })
-    })
-  }),
+  }, eachMiss("eye", "eye")),
+
+  "no-old-rhymes": defineRule({
+    description: "Disallow rhymes that older poets used, but that don't rhyme now",
+    needs: "rhyme",
+    messages: { oldRhyme: "\"{{a}}\" and \"{{b}}\" were rhymed in older poems, but don't rhyme now." },
+  }, eachMiss("old", "oldRhyme")),
+
+  "no-old-words": defineRule({
+    description: "Disallow words and spellings that are out of use",
+    messages: { old: "\"{{word}}\" is an old word." },
+  }, ({ lines, report }) => lines.flatMap(line => line.words).filter(w => isOld(w.text))
+    .forEach(w => report(w, "old", { word: w.text }))),
 
   "no-repeat": defineRule({
     description: "Disallow rhyming a word with itself",
@@ -188,7 +199,7 @@ const rules = {
 }
 
 // Matters of style, where good poets differ
-const STYLE = new Set(["meter", "no-repeat", "no-homophones", "no-eye-rhyme"])
+const STYLE = new Set(["meter", "no-repeat", "no-homophones", "no-eye-rhyme", "no-old-rhymes", "no-old-words"])
 
 const plugin = { meta: { name: "poetry-linting-rules", version: "0.1.0" }, rules }
 plugin.configs = {
