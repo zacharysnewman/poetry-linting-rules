@@ -5,13 +5,15 @@ import { Linter } from "eslint"
 import plugin from "../src/index.js"
 import { forms } from "../src/forms.js"
 import * as tags from "../src/tags.js"
-import { haiku, classics, limericks } from "./poems.js"
+import { classics, haiku, limericks, others } from "./poems.js"
 
 const linter = new Linter()
 const lint = code => linter.verify(code, [plugin.configs.recommended])
 const poems = [
   ...Object.entries(haiku).map(([name, body]) => [name, `haiku\`${body}\``]),
   ...Object.entries({ ...limericks, ...classics }).map(([name, body]) => [name, `limerick\`${body}\``]),
+  ...Object.entries(others).flatMap(([form, poems]) =>
+    Object.entries(poems).map(([name, body]) => [`${form}: ${name}`, `${form}\`${body}\``])),
 ]
 
 for (const [name, code] of poems) {
@@ -39,7 +41,12 @@ test("every rule is recommended, documented and tested", () => {
     assert.ok(tests.includes(`testRule("${rule}"`), `${rule} has no tests`)
   }
 })
-test("every form has a tag", () => {
+test("every form has a good poem", () => {
+  for (const form of Object.keys(forms)) assert.ok(poems.some(([, code]) => code.startsWith(`${form}\``)), form)
+})
+test("every form has a tag and is in the README", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8")
+  for (const form of Object.keys(forms)) assert.ok(readme.includes(`| \`${form}\` |`), form)
   assert.deepEqual(Object.keys(tags).sort(), Object.keys(forms).sort())
 })
 test("tags strip indentation", () => {

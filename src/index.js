@@ -27,10 +27,11 @@ const defineRule = ({ description, needs, messages, ...meta }, check) => ({
   }),
 })
 
-// The last line is probably still being typed if its meter isn't used up yet,
-// so its last word isn't judged as a rhyme until then
-const unfinished = (form, lines, i) => i === lines.length - 1 && form.meter && readable(lines[i]) &&
-  meterProblem(lines[i].words, form.meter[i])?.kind === "short"
+// The last line is probably still being typed if its meter isn't used up yet, or in a form
+// without meter, if more lines are due. Its last word isn't judged as a rhyme until then
+const unfinished = (form, lines, i) => i === lines.length - 1 && (form.meter
+  ? readable(lines[i]) && meterProblem(lines[i].words, form.meter[i])?.kind === "short"
+  : lines.length < form.lines)
 // The rhyming end of each line that is ready to be checked
 const endings = (form, lines) => lines.slice(0, form.lines).map((line, i) =>
   line.words.length && !unfinished(form, lines, i) ? ending(line.words, form.meter?.[i]) : undefined)
@@ -73,14 +74,16 @@ const rules = {
     description: "Require the form's number of lines, and words that can be pronounced",
     needs: "lines",
     messages: {
-      count: "A {{name}} has {{expected}} lines, got {{n}}.",
+      count: "{{name}} has {{expected}} lines, got {{n}}.",
       blank: "Line {{n}} is blank.",
       unknown: "Can't pronounce \"{{word}}\".",
     },
   }, ({ name, form, lines, report }) => {
-    if (lines.length !== form.lines) report(null, "count", { name, expected: form.lines, n: lines.length })
+    if (lines.length !== form.lines) report(null, "count", { name: `${/^[aeiou]/.test(name) ? "An" : "A"} ${name}`, expected: form.lines, n: lines.length })
     lines.forEach((line, i) => { if (!line.words.length) report(null, "blank", { n: i + 1 }) })
-    lines.flatMap(line => line.words).filter(w => !w.readings.length)
+    // Without syllables or meter to check, only the rhyming words need a pronunciation
+    const spoken = line => form.syllables || form.meter ? line.words : line.words.slice(-1)
+    lines.flatMap(spoken).filter(w => !w.readings.length)
       .forEach(w => report(w, "unknown", { word: w.text }))
   }),
 

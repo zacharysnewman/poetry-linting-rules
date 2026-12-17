@@ -1,6 +1,6 @@
 # poetry-linting-rules
 
-ESLint rules that check the poems in your code. Limericks have to scan and rhyme, and haiku have to be 5-7-5.
+ESLint rules that check the poems in your code. Limericks have to scan and rhyme, haiku have to be 5-7-5, and [eight other forms](#forms) have rules of their own.
 
 ```js
 import { haiku, limerick } from "poetry-linting-rules/tags"
@@ -40,7 +40,24 @@ export default [
 ]
 ```
 
-The rules go by the tag's name, so you can also define your own `limerick` and `haiku` tags. If your code runs in production with the tags from this package, install it as a regular dependency instead of with `-D`.
+The rules go by the tag's name, so you can also define your own tags. If your code runs in production with the tags from this package, install it as a regular dependency instead of with `-D`.
+
+## Forms
+
+| Tag | Lines | Checks |
+|---|---|---|
+| `limerick` | 5 | Limerick meter, AABBA |
+| `clerihew` | 4 | AABB |
+| `haiku` | 3 | 5-7-5 |
+| `senryu` | 3 | 5-7-5 |
+| `lune` | 3 | 5-3-5 |
+| `tanka` | 5 | 5-7-5-7-7 |
+| `cinquain` | 5 | 2-4-6-8-2 |
+| `fib` | 6 | 1-1-2-3-5-8 |
+| `nonet` | 9 | 9 syllables down to 1 |
+| `etheree` | 10 | 1 syllable up to 10 |
+
+More are planned in the [roadmap](ROADMAP.md).
 
 ## Rules
 
@@ -52,11 +69,11 @@ The rules go by the tag's name, so you can also define your own `limerick` and `
 | `poetry/spell-out-percentages` 🔧 💡 | error | all | "5%", "3.5%" |
 | `poetry/spell-out-money` 🔧 💡 | error | all | "$5", "$3.50", "$5 million" (also £ and €) |
 | `poetry/spell-out-times` 🔧 💡 | error | all | "10:30" |
-| `poetry/syllables` | error | haiku | Lines with the wrong syllable count |
+| `poetry/syllables` | error | syllable forms | Lines with the wrong syllable count |
 | `poetry/meter` | warn | limerick | Lines that don't scan |
-| `poetry/rhyme` | error | limerick | Lines that break the rhyme scheme |
-| `poetry/no-repeat` ⚙️ | warn | limerick | A word rhymed with itself |
-| `poetry/no-homophones` | warn | limerick | Rhymes whose last stressed syllables sound identical, like "night" / "knight" or "time" / "bedtime" |
+| `poetry/rhyme` | error | limerick, clerihew | Lines that break the rhyme scheme |
+| `poetry/no-repeat` ⚙️ | warn | limerick, clerihew | A word rhymed with itself |
+| `poetry/no-homophones` | warn | limerick, clerihew | Rhymes whose last stressed syllables sound identical, like "night" / "knight" or "time" / "bedtime" |
 
 🔧 Autofixable with `eslint --fix`, your editor's quick fix, or fix on save. 💡 Offers choices in your editor. ⚙️ Has options.
 
@@ -112,10 +129,10 @@ Limits:
 Forms are data in [`src/forms.js`](src/forms.js):
 
 ```js
-tanka: { lines: 5, syllables: [5, 7, 5, 7, 7] },
+katauta: { lines: 3, syllables: [5, 7, 7] },
 ```
 
-Add a matching tag in `src/tags.js` and `src/tags.d.ts`, and the rules pick it up.
+Add a matching tag in `src/tags.js` and `src/tags.d.ts`, a good poem in `test/poems.js`, and a row in the table above.
 
 ## Development
 

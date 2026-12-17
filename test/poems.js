@@ -151,3 +151,93 @@ export const haiku = {
   under the new ice.
 `,
 }
+
+// Forms with only a poem or two each. Our own unless noted.
+export const others = {
+  // Edmund Clerihew Bentley, who invented the form, from Biography for Beginners (1905)
+  clerihew: {
+    wren: `
+  Sir Christopher Wren
+  Said, "I am going to dine with some men.
+  If anyone calls
+  Say I am designing St. Paul's."
+`,
+  },
+  // Adelaide Crapsey, who invented the form, from Verse (1915)
+  cinquain: {
+    warning: `
+  Just now,
+  Out of the strange
+  Still dusk... as strange, as still...
+  A white moth flew. Why am I grown
+  So cold?
+`,
+    triad: `
+  These be
+  Three silent things:
+  The falling snow... the hour
+  Before the dawn... the mouth of one
+  Just dead.
+`,
+  },
+  senryu: {
+    guidebook: `
+  He skips the guidebook,
+  then asks the whole group chat where
+  the best lunch spot is.
+`,
+  },
+  lune: {
+    rain: `
+  Rain taps on the roof
+  all night long
+  until it is snow.
+`,
+  },
+  tanka: {
+    window: `
+  Steam on the window.
+  I draw a small house in it
+  with a crooked door.
+  By the time the tea is cool
+  nobody lives there but me.
+`,
+  },
+  fib: {
+    deploy: `
+  Code
+  runs
+  at last
+  on the ninth
+  attempt of the night
+  and nobody is there to see.
+`,
+  },
+  nonet: {
+    moving: `
+  We packed the whole house in one long day,
+  the plates in towels, lamps in sheets,
+  and left one chair by the door
+  for the last cup of tea.
+  The rooms echoed back
+  all that we said
+  until there
+  was just
+  light.
+`,
+  },
+  etheree: {
+    ducks: `
+  Snow
+  falling
+  on the pond
+  makes no sound but
+  the ducks look at it
+  as if it had spoken
+  and they were too polite to
+  ask it to say that once again
+  a little louder, so they float on
+  nodding, and the snow keeps talking all night.
+`,
+  },
+}
