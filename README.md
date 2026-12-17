@@ -55,10 +55,20 @@ The rules go by the tag's name, so you can also define your own `limerick` and `
 | `poetry/syllables` | error | haiku | Lines with the wrong syllable count |
 | `poetry/meter` | warn | limerick | Lines that don't scan |
 | `poetry/rhyme` | error | limerick | Lines that break the rhyme scheme |
-| `poetry/no-repeat` | error | limerick | A word rhymed with itself |
-| `poetry/no-homophones` | error | limerick | Rhymes whose last stressed syllables sound identical, like "night" / "knight" or "time" / "bedtime" |
+| `poetry/no-repeat` ⚙️ | warn | limerick | A word rhymed with itself |
+| `poetry/no-homophones` | warn | limerick | Rhymes whose last stressed syllables sound identical, like "night" / "knight" or "time" / "bedtime" |
 
-🔧 Autofixable with `eslint --fix`, your editor's quick fix, or fix on save. 💡 Offers choices in your editor.
+🔧 Autofixable with `eslint --fix`, your editor's quick fix, or fix on save. 💡 Offers choices in your editor. ⚙️ Has options.
+
+The warnings are matters of style, where good poets differ. The errors mean the poem doesn't fit its form, or has something the linter can't read or wants spelled out.
+
+### Repeated words
+
+Edward Lear often ended a limerick on a word he had already rhymed. To allow that in the last line only:
+
+```js
+rules: { "poetry/no-repeat": ["warn", { allowInLastLine: true }] }
+```
 
 ### Numbers
 
@@ -94,7 +104,7 @@ Words are looked up in the [CMU Pronouncing Dictionary](https://www.npmjs.com/pa
 Limits:
 
 - Modern American English only, and only words in the dictionary.
-- Rhymes that span words, like "needed" / "she did", aren't recognized.
+- Two-word rhymes work when the last word is one soft syllable ("needed" / "she did"). Three-word rhymes aren't recognized.
 - A last line that stops short isn't checked for rhyme, so you don't get rhyme errors while typing it. `poetry/meter` still reports the line.
 
 ## Adding a form
