@@ -1,8 +1,11 @@
 import { dictionary as cmu } from "cmu-pronouncing-dictionary"
+import { words } from "./words.js"
 
-// Pronunciations straight from the dictionary, as arrays of sounds
-const listed = word => [word, `${word}(2)`, `${word}(3)`, `${word}(4)`]
-  .filter(k => Object.hasOwn(cmu, k)).map(k => cmu[k].split(" "))
+// Pronunciations from the dictionary and our additions to it, as arrays of sounds
+const listed = word => [
+  ...[word, `${word}(2)`, `${word}(3)`, `${word}(4)`].filter(k => Object.hasOwn(cmu, k)).map(k => cmu[k]),
+  ...(Object.hasOwn(words, word) ? words[word].split(" | ") : []),
+].map(pron => pron.split(" "))
 
 const VOICELESS = new Set(["P", "T", "K", "F", "TH"]), HISSING = new Set(["S", "Z", "SH", "ZH", "CH", "JH"])
 const addS = end => HISSING.has(end) ? ["AH0", "Z"] : VOICELESS.has(end) ? ["S"] : ["Z"]
@@ -12,13 +15,14 @@ const addEd = end => ["T", "D"].includes(end) ? ["AH0", "D"]
 const ENDINGS = [
   [/less$/, () => ["L", "AH0", "S"]],
   [/ness$/, () => ["N", "AH0", "S"]],
+  [/(?<=s|x|z|ch|sh)es$/, addS],
   [/'s$|(?<![su])s$/, addS],
   [/ed$/, addEd],
   [/ing$/, () => ["IH0", "NG"]],
 ]
 const built = word => {
-  // "wing'd" -> "winged", "vapour" -> "vapor"
-  const modern = word.replace(/'d$/, "ed").replace(/our(?=$|s|ed|ing|less)/, "or")
+  // "wing'd" -> "winged", "dragonflies" -> "dragonflys", "vapour" -> "vapor"
+  const modern = word.replace(/'d$/, "ed").replace(/ies$/, "ys").replace(/our(?=$|s|ed|ing|less)/, "or")
   if (modern !== word && listed(modern).length) return listed(modern)
   for (const [ending, sounds] of ENDINGS) {
     const stem = modern.replace(ending, "")

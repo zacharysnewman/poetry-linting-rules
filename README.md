@@ -120,9 +120,19 @@ Words are looked up in the [CMU Pronouncing Dictionary](https://www.npmjs.com/pa
 
 Limits:
 
-- Modern American English only, and only words in the dictionary, or built from one with a simple ending ("tearless", "clattered", "wing'd").
+- Modern American English only, and only words in the dictionary or [our additions](src/words.js), with or without a simple ending ("tearless", "wing'd").
 - Two-word rhymes work when the last word is one soft syllable ("needed" / "she did"). Three-word rhymes aren't recognized.
 - A last line that stops short isn't checked for rhyme, so you don't get rhyme errors while typing it. `poetry/meter` still reports the line.
+
+## Adding a word
+
+If `poetry/structure` says it can't pronounce a real word, add it to [`src/words.js`](src/words.js):
+
+```js
+dragonfly: "D R AE1 G AH0 N F L AY2",
+```
+
+Vowels end in a number: 1 for the main stress, 2 for a lighter one, 0 for none. To find the sounds, look up words that rhyme with it in the [CMU dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict). Endings like -s, -ed, -ing and -less are worked out for you.
 
 ## Adding a form
 
