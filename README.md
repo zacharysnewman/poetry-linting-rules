@@ -5,13 +5,18 @@ ESLint rules that check the poems in your code. Limericks have to scan and rhyme
 ```js
 import { haiku, limerick } from "poetry-linting-rules/tags"
 
+// Amy Lowell, "Twenty-four Hokku on a Modern Theme", XVI (1921)
 haiku`
-  Red lines fade to green.
-  The compiler holds.
-  The build passes now.
+  Last night it rained.
+  Now, in the desolate dawn,
+  Crying of blue jays.
 `
-// error  Line 2 has 5 of 7 syllables  poetry/syllables
+// error  Line 1 has 4 of 5 syllables  poetry/syllables
 ```
+
+## Poems Rule!
+
+[Poems Rule!](https://zacharysnewman.github.io/poetry-linting-rules/) is a cozy web app for writing poems with these rules. It lives in `app/` and runs the same code as the plugin.
 
 ## Setup
 
@@ -172,7 +177,13 @@ Forms are data in [`src/forms.js`](src/forms.js):
 katauta: { lines: 3, syllables: [5, 7, 7] },
 ```
 
-Add a matching tag in `src/tags.js` and `src/tags.d.ts`, a good poem in `test/poems.js`, and a row in the table above.
+Add a matching tag in `src/tags.js` and `src/tags.d.ts`, a good poem in `test/poems.js`, a description in `app/app.js`, and a row in the table above.
+
+## The app
+
+`npm run build-app` puts the app, the rules and the dictionary together in `site/`. Serve that folder to try it, for example with `npx serve site`. Every push to `main` deploys it to GitHub Pages, once Pages is set to deploy from GitHub Actions in the repo settings.
+
+Every poem in the app is a real one in the public domain, credited to its author. [CLAUDE.md](CLAUDE.md) has the rule, and `app/poems.js` has the poems.
 
 ## Development
 

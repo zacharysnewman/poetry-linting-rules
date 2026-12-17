@@ -24,7 +24,8 @@
     "test": "node --test test/*.test.js test/rules/*.test.js",
     "lint": "eslint .",
     "update-classics": "node test/flagged.js --update",
-    "update-known": "node scripts/known.js"
+    "update-known": "node scripts/known.js",
+    "build-app": "node scripts/build-app.js"
   },
   "keywords": [
     "eslint",
@@ -43,9 +44,13 @@
   },
   "devDependencies": {
     "eslint": "^9.39.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wordlist-english": "^1.2.1"
   },
   "peerDependencies": {
     "eslint": ">=9"
+  },
+  "imports": {
+    "#rules/*": "./src/*"
   }
 }
