@@ -5,22 +5,43 @@ const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.cr
 const button = (text, onclick, className = "") => make("button", { type: "button", textContent: text, onclick, className })
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`
 
+// form: [its lines to start with, name, what to call several, about, and for any-length forms, what to add]
 const FORMS = {
-  limerick: [5, "AABBA", "Five bouncy lines. Long stitches get the beat, and lines 1, 2 and 5 rhyme, as do 3 and 4."],
-  haiku: [3, "", "Three lines of 5, 7 and 5 syllables. One stitch is one syllable."],
-  clerihew: [4, "AABB", "Four lines poking fun at someone famous, with any rhythm you like. Their name ends line 1."],
-  tanka: [5, "", "A haiku with two more lines to stretch out in: 5, 7, 5, 7, 7 syllables."],
-  senryu: [3, "", "Shaped like a haiku, 5-7-5, but about people and their funny ways."],
-  cinquain: [5, "", "Five lines that swell and shrink: 2, 4, 6, 8, then 2 syllables."],
-  lune: [3, "", "A pocket-sized poem of 5, 3 and 5 syllables."],
-  fib: [6, "", "Each line adds up the two before it: 1, 1, 2, 3, 5, 8 syllables."],
-  nonet: [9, "", "Nine syllables, then eight, then seven, all the way down to one."],
-  etheree: [10, "", "One syllable, then two, then three, growing to ten."],
+  limerick: [5, "Limerick", "limericks", "Five bouncy lines. Long stitches get the beat, and lines with the same letter rhyme."],
+  clerihew: [4, "Clerihew", "clerihews", "Four lines poking fun at someone famous, with any rhythm you like. Their name ends line 1."],
+  haiku: [3, "Haiku", "haiku", "Three lines of 5, 7 and 5 syllables. One stitch is one syllable."],
+  senryu: [3, "Senryu", "senryu", "Shaped like a haiku, 5-7-5, but about people and their funny ways."],
+  tanka: [5, "Tanka", "tanka", "A haiku with two more lines to stretch out in: 5, 7, 5, 7, 7 syllables."],
+  cinquain: [5, "Cinquain", "cinquains", "Five lines that swell and shrink: 2, 4, 6, 8, then 2 syllables."],
+  lune: [3, "Lune", "lunes", "A pocket-sized poem of 5, 3 and 5 syllables."],
+  fib: [6, "Fib", "fibs", "Each line adds up the two before it: 1, 1, 2, 3, 5, 8 syllables."],
+  nonet: [9, "Nonet", "nonets", "Nine syllables, then eight, then seven, all the way down to one."],
+  etheree: [10, "Etheree", "etherees", "One syllable, then two, then three, growing to ten."],
+  shakespeareanSonnet: [14, "Shakespearean", "Shakespearean sonnets", "Three verses of four lines, then two that rhyme to land the thought. Each line goes da-DUM five times."],
+  petrarchanSonnet: [14, "Petrarchan", "Petrarchan sonnets", "Eight lines set up a thought, and six answer it. The last six can rhyme a few ways, so the letters shift to match yours."],
+  spenserianSonnet: [14, "Spenserian", "Spenserian sonnets", "Like Shakespeare’s, but each verse passes a rhyme along to the next."],
+  ballad: [4, "Ballad", "ballads", "Storytelling verses that swing between four beats and three. Only lines 2 and 4 of each have to rhyme.", "verse"],
+  rubaiyat: [4, "Rubaiyat", "rubaiyat", "Four-line verses where the third line wanders off from the rhyme.", "verse"],
+  heroicCouplets: [4, "Heroic couplets", "heroic couplets", "Pairs of rhyming lines, as many as you like. Each line goes da-DUM five times.", "couplet"],
+  terzaRima: [4, "Terza rima", "terza rima", "Threes that lock together: the middle line of each sets up the next. Finish on one line or two.", "three"],
+  ottavaRima: [8, "Ottava rima", "ottava rima", "Eight-line verses: six lines trading two rhymes, then a couplet that’s good for a joke.", "verse"],
+  rhymeRoyal: [7, "Rhyme royal", "rhyme royal", "Seven-line verses, rhymed ABABBCC.", "verse"],
 }
+const FAMILIES = {
+  "Light verse": ["limerick", "clerihew"],
+  "By syllable": ["haiku", "senryu", "tanka", "cinquain", "lune", "fib", "nonet", "etheree"],
+  "Sonnets": ["shakespeareanSonnet", "petrarchanSonnet", "spenserianSonnet"],
+  "Verses": ["ballad", "rubaiyat", "heroicCouplets", "terzaRima", "ottavaRima", "rhymeRoyal"],
+}
+const formName = form => form.endsWith("Sonnet") ? `${FORMS[form][1]} sonnet` : FORMS[form][1]
+// How many lines each "Add a verse" adds
+const STEP = { ballad: 4, rubaiyat: 4, heroicCouplets: 2, terzaRima: 3, ottavaRima: 8, rhymeRoyal: 7 }
+const RHYMED = form => !FAMILIES["By syllable"].includes(form)
 const RULES = [
-  ["syllables", "Count syllables", "Each line keeps to its number"], ["meter", "Keep the beat", "Limericks bounce da-DUM-da-da-DUM"],
+  ["syllables", "Count syllables", "Each line keeps to its number"], ["meter", "Keep the beat", "Limericks bounce, and sonnets march"],
   ["rhyme", "Rhyme where it should", ""], ["no-repeat", "No rhyming a word with itself", ""],
   ["lear", "Except in the last line", "Edward Lear did it all the time", false],
+  ["no-eye-rhyme", "No rhymes that only look right", "Such as love and prove"],
   ["no-homophones", "No sound-alike rhymes", "Such as night and knight"],
   ["numbers", "Spell out numbers", "Digits are still counted if this is off"], ["structure", "Point out unknown words", ""],
 ]
@@ -29,35 +50,48 @@ const STARTS = ["b","bl","br","ch","d","dr","f","fl","fr","g","gl","gr","h","j",
 // ---- State, kept in this browser as you type
 const KEY = "poems-rule"
 // A poem by someone else keeps its credit, even once it's been changed
-const fromExample = ({ title, author, year, source, lines }) => ({ title, lines: [...lines], credit: { title, author, year, source, lines: [...lines] } })
+const fromExample = ({ title, author, year, source, lines }) => ({ title, lines: lines.filter(Boolean), credit: { title, author, year, source, lines: lines.filter(Boolean) } })
 const starter = fromExample(examples.limerick[0])
 let state = { form: "limerick", drafts: { limerick: starter }, off: {}, words: {} }
 const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {} }
 const draft = () => state.drafts[state.form] ??= { title: "", lines: [] }
-const size = () => FORMS[state.form][0]
+// Any-length forms show whole verses, with room for what's written
+const size = () => {
+  const start = FORMS[state.form][0], step = STEP[state.form], extra = draft().room ?? 0
+  if (!step) return start
+  const base = state.form === "terzaRima" ? 1 : 0, filled = draft().lines.findLastIndex(Boolean) + 1
+  return Math.max(start, Math.ceil((filled - base) / step) * step + base) + extra * step
+}
 
 // ---- Writing
-let tools, at = 0, typing = -1, timer, teaching = null, undo = null, wasDone = null
+let partners = null, tools, at = 0, typing = -1, timer, teaching = null, undo = null, wasDone = null
 const rows = []
 
 const say = (text, action, run) => {
   $("say").replaceChildren(text, ...(action ? [" ", button(action, () => { $("say").textContent = ""; run() }, "plain")] : []))
 }
 const drawForms = () => {
-  $("forms").replaceChildren(...Object.keys(FORMS).map(f => {
-    const b = button(f[0].toUpperCase() + f.slice(1), () => { state.form = f; open() }); b.ariaPressed = f === state.form; return b
+  const family = Object.keys(FAMILIES).find(f => FAMILIES[f].includes(state.form))
+  $("families").replaceChildren(...Object.keys(FAMILIES).map(f => {
+    const b = button(f, () => { state.form = (state.last ??= {})[f] ?? FAMILIES[f][0]; open() }); b.ariaPressed = f === family; return b
   }))
-  $("forms").querySelector("[aria-pressed=true]").scrollIntoView({ block: "nearest", inline: "center" })
-  $("about").textContent = FORMS[state.form][2]
+  ;(state.last ??= {})[family] = state.form
+  $("forms").replaceChildren(...FAMILIES[family].map(f => {
+    const b = button(FORMS[f][1], () => { state.form = f; open() }); b.ariaPressed = f === state.form; return b
+  }))
+  for (const row of ["families", "forms"]) $(row).querySelector("[aria-pressed=true]").scrollIntoView({ block: "nearest", inline: "center" })
+  $("about").textContent = FORMS[state.form][3]
 }
 const open = () => {
   at = 0; typing = -1; teaching = null; wasDone = null; rows.length = 0
   drawForms()
   $("title").value = draft().title
-  $("lines").replaceChildren(...Array.from({ length: size() }, (_, i) => {
+  const count = size(), more = FORMS[state.form][4]
+  $("grow").hidden = !more; $("grow").textContent = `Add a ${more}`
+  $("lines").replaceChildren(...Array.from({ length: count }, (_, i) => {
     const under = make("div", { ariaHidden: "true" }), pen = make("textarea", { id: `line-${i}`, rows: 1, value: draft().lines[i] ?? "", spellcheck: true,
-      ariaLabel: `Line ${i + 1}`, placeholder: draft().lines.some(Boolean) || i ? "" : "Start here", enterKeyHint: i < size() - 1 ? "next" : "done" })
+      ariaLabel: `Line ${i + 1}`, placeholder: draft().lines.some(Boolean) || i ? "" : "Start here", enterKeyHint: i < count - 1 || more ? "next" : "done" })
     const knit = make("div", { className: "knit" }), notes = make("div")
     pen.setAttribute("aria-describedby", `notes-${i}`); notes.id = `notes-${i}`
     pen.onfocus = () => { at = i; if (tools) suggest() }
@@ -65,7 +99,7 @@ const open = () => {
     pen.onkeydown = e => {
       if (e.isComposing) return
       const go = (to, end) => { const p = rows[to]?.pen; if (!p) return; e.preventDefault(); p.focus(); const c = end ? p.value.length : 0; p.setSelectionRange(c, c) }
-      if (e.key === "Enter") { e.preventDefault(); go(i + 1, true); if (i === size() - 1) pen.blur() }
+      if (e.key === "Enter") { e.preventDefault(); if (i < count - 1) go(i + 1, true); else if (more && pen.value.trim()) addVerse(); else pen.blur() }
       if (e.key === "Backspace" && !pen.value) go(i - 1, true)
       if (e.key === "ArrowDown" && pen.selectionStart === pen.value.length) go(i + 1, true)
       if (e.key === "ArrowUp" && pen.selectionStart === 0) go(i - 1, true)
@@ -74,7 +108,8 @@ const open = () => {
       const lines = e.clipboardData.getData("text").trim().split(/\r?\n/).map(l => l.trim()).filter(Boolean)
       if (lines.length < 2) return
       e.preventDefault(); remember("Pasted")
-      lines.slice(0, size() - i).forEach((l, n) => { rows[i + n].pen.value = l }); changed()
+      const all = rows.map(r => r.pen.value); all.splice(i, lines.length, ...lines)
+      draft().lines = more ? all : all.slice(0, count); open()
     }
     pen.oninput = () => {
       if (pen.value.includes("\n")) pen.value = pen.value.replace(/\s*\n\s*/g, " ")
@@ -82,12 +117,17 @@ const open = () => {
       changed()
     }
     rows.push({ pen, under, knit, notes })
-    const letter = make("b", { textContent: FORMS[state.form][1][i] ?? "", title: FORMS[state.form][1] ? "Lines with the same letter rhyme" : "" })
+    const letter = make("b", RHYMED(state.form) ? { title: "Lines with the same letter rhyme" } : {})
+    rows[i].letter = letter
     return make("div", { className: "line" }, letter, make("div", {}, make("div", { className: "pen" }, under, pen), knit, notes))
   }))
   changed(); if (tools) suggest()
   drawShelf()
 }
+const addVerse = () => {
+  const at = rows.length; draft().room = (draft().room ?? 0) + 1; open(); rows[at].pen.focus()
+}
+$("grow").onclick = addVerse
 const grow = () => [$("title"), ...rows.map(r => r.pen)].forEach(pen => { pen.style.height = "auto"; pen.style.height = `${pen.scrollHeight}px` })
 const changed = () => {
   const d = draft(), lines = rows.map(r => r.pen.value)
@@ -111,10 +151,11 @@ const WORDING = {
   breaks: (d, t, w) => `The beat trips at “${w}”. Aim for ${d.expected}.`, short: d => `A little more to go. Aim for ${d.expected}.`,
   long: (d, t, w) => `It runs on at “${w}”. Aim for ${d.expected}.`,
   rhyme: d => `“${d.a}” doesn’t rhyme with “${d.b}”.`, repeat: d => `“${d.a}” is rhymed with itself in line ${d.first}.`,
+  eye: d => `“${d.a}” and “${d.b}” look alike, but don’t rhyme.`,
   homophone: d => `“${d.a}” and “${d.b}” sound the same where they rhyme. Try a new first sound.`,
   spell: (d, t) => `Write “${t}” in words?`, choose: (d, t) => `Write “${t}” in words?`,
 }
-const MEH = new Set(["few", "short", "breaks", "long", "repeat", "homophone", "spell", "choose", "unknown"])
+const MEH = new Set(["few", "short", "breaks", "long", "repeat", "homophone", "eye", "spell", "choose", "unknown"])
 
 // The rules work in lowercase; show words the way they were written
 const written = (word, lines) => word && (lines.join("\n").match(new RegExp(`(?<![\\p{L}'’])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]").replace(/ /g, "[^\\p{L}\\n]+")}(?![\\p{L}'’])`, "iu"))?.[0] ?? word)
@@ -122,7 +163,7 @@ const written = (word, lines) => word && (lines.join("\n").match(new RegExp(`(?<
 const check = () => {
   if (!tools) { rows.forEach(r => r.knit.replaceChildren()); return }
   const lines = rows.map(r => r.pen.value)
-  const { problems, progress } = tools.lint(state.form, lines, { words: state.words, off: off(), lastLineMayRepeat: Boolean(state.off.lear) })
+  const { problems, progress, missing, groups, starts } = tools.lint(state.form, lines, { words: state.words, off: off(), lastLineMayRepeat: Boolean(state.off.lear) })
   rows.forEach((row, i) => {
     const text = lines[i], here = document.activeElement === row.pen
     let mine = problems.filter(p => p.line === i)
@@ -132,9 +173,17 @@ const check = () => {
     paint(row, text, mine); stitches(row, progress[i], i)
     note(row, mine, text, i, lines)
   })
-  const all = progress.every(p => p.done) && !problems.some(p => !["repeat", "homophone"].includes(p.kind))
-  const full = lines.every(l => l.trim())
-  finish(all && full && typing < 0)
+  // Letter the rhyme scheme in order: A, B, C...
+  const seen = []
+  rows.forEach((row, i) => {
+    if (groups && !seen.includes(groups[i])) seen.push(groups[i])
+    row.letter.textContent = groups ? String.fromCharCode(65 + seen.indexOf(groups[i]) % 26) : ""
+    row.letter.parentElement.classList.toggle("gap", starts[i] && state.form !== "heroicCouplets")
+  })
+  partners = groups
+  const written = lines.slice(0, lines.findLastIndex(l => l.trim()) + 1), holds = written.every((l, i) => l.trim() && progress[i].done)
+  $("left").textContent = STEP[state.form] && missing > 0 ? `${plural(missing, "more line")} to finish.` : ""
+  finish(written.length > 0 && missing === 0 && holds && typing < 0 && !problems.some(p => !["repeat", "homophone", "eye"].includes(p.kind)))
 }
 const paint = (row, text, mine) => {
   const parts = []; let done = 0
@@ -147,7 +196,7 @@ const paint = (row, text, mine) => {
 }
 const stitches = (row, p, i) => {
   if (!p.stitches.length) { row.knit.replaceChildren(); return }
-  const meter = state.form === "limerick"
+  const meter = p.stitches[0].strong !== undefined
   row.knit.innerHTML = p.stitches.map(s => `<i class="${s.state}${meter ? s.strong ? " strong" : " weak" : ""}"></i>`).join("")
   row.knit.append(make("span", { textContent: p.done ? "" : `${p.have} of ${p.want}` }))
   row.knit.role = "img"; row.knit.ariaLabel = p.done ? "All stitches in" : `${p.have} of ${p.want} syllables`
@@ -161,7 +210,7 @@ const note = (row, mine, text, i, lines) => {
       make("span", { textContent: WORDING[p.kind]({ ...p.data, a: written(p.data.a, lines), b: written(p.data.b, lines) }, part, written(p.data.word, [text])) }))
     const swap = words => { row.pen.value = text.slice(0, p.start) + words + text.slice(p.end); changed(); row.pen.focus() }
     if (p.fixes.length) box.append(...p.fixes.map(f => button(f, () => swap(f))))
-    if (p.kind === "rhyme" || p.kind === "repeat" || p.kind === "homophone") box.append(button("Find a rhyme", () => {
+    if (["rhyme", "repeat", "homophone", "eye"].includes(p.kind)) box.append(button("Find a rhyme", () => {
       at = i; look(written(p.data.b, lines).split(" ").at(-1)); $("rh").scrollIntoView({ behavior: "smooth", block: "center" })
     }))
     if (p.kind === "unknown") box.append(button("Teach it", () => teach(box, p.data.word, i)))
@@ -222,14 +271,14 @@ const look = async word => {
 const endWord = line => line?.match(/[\p{L}'’]+(?=[^\p{L}]*$)/u)?.[0]
 // Offer rhymes for the line this one should match
 const suggest = () => {
-  const scheme = FORMS[state.form][1], first = scheme.indexOf(scheme[at])
-  const target = scheme && first < at ? endWord(rows[first].pen.value) : null
+  const first = partners?.[at]
+  const target = first < at ? endWord(rows[first].pen.value) : null
   if (target && target !== $("word").value) look(target)
 }
 const place = word => {
   const { pen } = rows[at], text = pen.value, last = endWord(text)
-  const scheme = FORMS[state.form][1], bad = tools.lint(state.form, rows.map(r => r.pen.value), { words: state.words }).problems
-    .some(p => p.line === at && ["rhyme", "repeat", "homophone"].includes(p.kind))
+  const scheme = partners, bad = tools.lint(state.form, rows.map(r => r.pen.value), { words: state.words }).problems
+    .some(p => p.line === at && ["rhyme", "repeat", "homophone", "eye"].includes(p.kind))
   const offered = scheme && last && tools.findRhymes($("word").value)?.some(r => r.word === last.toLowerCase())
   remember(`Added “${word}”`)
   // Swap a last word that doesn't work, or an earlier pick from the basket
@@ -242,6 +291,11 @@ const place = word => {
 $("seek").onsubmit = e => { e.preventDefault(); look($("word").value.trim()) }
 
 // ---- Buttons
+// Poems keep just their lines; the gaps between verses are put back for reading and copying
+const spaced = (form, lines) => {
+  const step = form === "heroicCouplets" ? 0 : STEP[form]
+  return step ? lines.flatMap((l, i) => i && i % step === 0 ? ["", l] : [l]) : lines
+}
 const remember = what => {
   const form = state.form, before = structuredClone(draft())
   say(`${what}.`, "Undo", () => { state.form = form; state.drafts[form] = before; keep(); open() })
@@ -250,7 +304,7 @@ const load = d => { state.drafts[state.form] = d; keep(); open() }
 $("example").onclick = () => $("shelf").scrollIntoView({ behavior: "smooth" })
 $("clear").onclick = () => { remember("Cleared"); load({ title: "", lines: [] }); rows[0].pen.focus() }
 $("copy").onclick = async () => {
-  const text = [draft().title, draft().lines.join("\n").trim(), creditText(draft()).replace(/^./, c => c.toUpperCase())].filter(Boolean).join("\n\n")
+  const text = [draft().title, spaced(state.form, draft().lines).join("\n").trim(), creditText(draft()).replace(/^./, c => c.toUpperCase())].filter(Boolean).join("\n\n")
   try { await navigator.clipboard.writeText(text); say("Copied.") } catch { say("Copying was blocked. Select the lines to copy them.") }
 }
 
@@ -283,7 +337,7 @@ const openIn = id => [...$(id).children].find(d => d.open)?.dataset.key
 const toEditor = (name, d) => { remember(`Opened “${name}”`); load(d); scrollTo({ top: 0, behavior: "smooth" }) }
 
 const drawShelf = () => {
-  const poems = examples[state.form], name = ["haiku", "tanka", "senryu"].includes(state.form) ? state.form : `${state.form}s`
+  const poems = examples[state.form], name = FORMS[state.form][2]
   $("example").hidden = !poems; $("sh").textContent = `Real ${name}`
   $("kind").textContent = poems ? "Published, in the public domain, and free to borrow from." : "We haven’t found any in the public domain yet, so there are none to show."
   drawList("list", (poems ?? []).map(p => ({ key: p.title, title: p.title, by: `${p.author}, ${p.year}`, lines: p.lines, actions: [
@@ -296,7 +350,7 @@ const markShelf = () => {
   if (!tools) return
   examples[state.form]?.forEach((p, i) => {
     const small = $("list").children[i]?.querySelector("small"); if (!small) return
-    const bends = tools.lint(state.form, p.lines).problems.some(x => x.kind !== "repeat")
+    const bends = tools.lint(state.form, p.lines.filter(Boolean)).problems.some(x => x.kind !== "repeat" && x.kind !== "gap")
     small.textContent = `${p.author}, ${p.year}${bends ? ". Bends the rules" : ""}`
   })
 }
@@ -315,7 +369,7 @@ const drawSaved = () => {
   $("where").textContent = poems.length ? (mine ? "Only you can see these." : "Kept in this browser only.") : "Poems you save will be kept here."
   drawList("saved", poems.filter(p => FORMS[p.form]).map(p => {
     const name = p.title || p.lines.find(Boolean)
-    return { key: p.id, title: name, by: `${p.form[0].toUpperCase()}${p.form.slice(1)}${p.credit ? ` ${creditText(p).replace(/^After/, "after")}` : ""}. Saved ${day(p.at)}`, lines: p.lines, actions: [
+    return { key: p.id, title: name, by: `${formName(p.form)}${p.credit ? ` ${creditText(p).replace(/^After/, "after")}` : ""}. Saved ${day(p.at)}`, lines: spaced(p.form, p.lines.slice(0, p.lines.findLastIndex(Boolean) + 1)), actions: [
       button("Edit", () => { state.form = p.form; toEditor(name, { title: p.title, lines: [...p.lines], id: p.id, ...(p.credit ? { credit: p.credit } : {}) }) }),
       button("Delete", () => drop(p), "plain")] }
   }), open, all)

@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 import { Linter } from "eslint"
 import plugin from "../src/index.js"
+import { examples } from "../app/poems.js"
 import { forms } from "../src/forms.js"
 import * as tags from "../src/tags.js"
 import { classics, haiku, limericks, others } from "./poems.js"
@@ -20,7 +21,7 @@ for (const [name, code] of poems) {
   test(`recommended config is happy with "${name}"`, () => {
     // Classics repeat words freely, and one hits a known limit covered in rhyme.test.js
     const allowed = name in classics ? ["poetry/no-repeat"] : []
-    if (name === "niger") allowed.push("poetry/rhyme")
+    if (name === "niger") allowed.push("poetry/no-eye-rhyme")
     assert.deepEqual(lint(code).filter(m => !allowed.includes(m.ruleId)).map(m => m.message), [])
   })
 }
@@ -42,7 +43,7 @@ test("every rule is recommended, documented and tested", () => {
   }
 })
 test("every form has a good poem", () => {
-  for (const form of Object.keys(forms)) assert.ok(poems.some(([, code]) => code.startsWith(`${form}\``)), form)
+  for (const form of Object.keys(forms)) assert.ok(examples[form] || poems.some(([, code]) => code.startsWith(`${form}\``)), form)
 })
 test("every form has a tag and is in the README", () => {
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8")
@@ -57,5 +58,5 @@ test("tags strip indentation", () => {
 })
 test("only matters of style are warnings", () => {
   const warnings = Object.entries(plugin.configs.recommended.rules).filter(([, level]) => level === "warn")
-  assert.deepEqual(warnings.map(([rule]) => rule).sort(), ["poetry/meter", "poetry/no-homophones", "poetry/no-repeat"])
+  assert.deepEqual(warnings.map(([rule]) => rule).sort(), ["poetry/meter", "poetry/no-eye-rhyme", "poetry/no-homophones", "poetry/no-repeat"])
 })

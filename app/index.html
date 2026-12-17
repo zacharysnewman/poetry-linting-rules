@@ -31,8 +31,11 @@ h2{font:700 22px/1.2 var(--serif);margin:0 0 8px}p{margin:0}
 <header><h1 class="sr">Poems Rule!</h1><canvas id="knit" aria-hidden="true"></canvas></header>
 
 <style>
-#forms{display:flex;gap:6px;overflow-x:auto;padding:16px 0 8px;scrollbar-width:thin}
-#forms button{flex:none;border-color:transparent;font:700 18px var(--serif);padding-inline:14px}
+.pick{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(16px,3vw));padding:3px max(16px,3vw)}
+.pick button{flex:none}
+#families{padding-top:14px;gap:18px}#families button{border:0;border-radius:4px;padding:6px 0;font:700 19px var(--serif);color:var(--soft);background:none}
+#families [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--in)}
+#forms{padding-block:10px;gap:6px}#forms button{border-color:transparent;font-size:17px;padding-inline:14px;background:light-dark(#fbe3e3,#3c1525)}
 #forms [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #about{font-size:17px;margin-bottom:14px;max-width:62ch}
 main{display:grid;gap:28px 24px;grid-template-columns:minmax(0,1fr);padding-bottom:56px}
@@ -44,7 +47,8 @@ main{display:grid;gap:28px 24px;grid-template-columns:minmax(0,1fr);padding-bott
 #title::placeholder,.line textarea::placeholder{color:var(--soft);opacity:.75}
 </style>
 <div class="wrap">
-  <div id="forms" role="group" aria-label="Kind of poem"></div>
+  <div id="families" class="pick" role="group" aria-label="Family of poem"></div>
+  <div id="forms" class="pick" role="group" aria-label="Kind of poem"></div>
   <p id="about"></p>
 </div>
 <main class="wrap">
@@ -53,6 +57,8 @@ main{display:grid;gap:28px 24px;grid-template-columns:minmax(0,1fr);padding-bott
       <textarea id="title" rows="1" placeholder="Give it a title" aria-label="Title" maxlength="80" autocomplete="off"></textarea>
       <p id="credit"></p>
       <style>
+      #more{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-left:24px}#more:has(#grow:not([hidden])){padding-top:10px}#left{color:var(--soft);font-size:16px}
+      .line.gap{margin-top:18px}
       .line{display:grid;grid-template-columns:24px minmax(0,1fr);padding:7px 0 3px}
       .line>b{font:700 17px/34px var(--serif);color:var(--soft)}
       .pen{position:relative;font:21px/34px var(--serif)}
@@ -75,6 +81,7 @@ main{display:grid;gap:28px 24px;grid-template-columns:minmax(0,1fr);padding-bott
       .teach div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.teach input{flex:1 1 150px}
       </style>
       <div id="lines"></div>
+      <div id="more"><button id="grow" hidden></button><span id="left"></span></div>
       <style>
       #done{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s}#done.on{grid-template-rows:1fr}
       #done>div{overflow:hidden}#done canvas{display:block;width:100%;height:44px;margin-top:12px;border-radius:3px}

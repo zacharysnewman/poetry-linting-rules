@@ -1,9 +1,25 @@
-import { haiku, invalid, limerick, testRule } from "../helpers.js"
+import { haiku, invalid, limerick, poem, testRule } from "../helpers.js"
+import { examples } from "../../app/poems.js"
 import { classics, limericks } from "../poems.js"
 
 const LONG = "da-DUM-da-da-DUM-da-da-DUM"
+const SONNET = examples.shakespeareanSonnet[0].lines, IAMBIC = "da-DUM-da-DUM-da-DUM-da-DUM-da-DUM"
+const couplet = line => poem("heroicCouplets", [line, "A little learning is a dangerous thing"])
 testRule("meter", {
   valid: [
+    { name: "Shakespeare", code: poem("shakespeareanSonnet", SONNET) },
+    { name: "Dickinson", code: poem("ballad", examples.ballad[0].lines) },
+    // Each of these is a real line of verse, showing one freedom poets take
+    ...Object.entries({
+      "opens DUM-da": "Nature’s bequest gives nothing but doth lend,",
+      "soft ending": "To be, or not to be, that is the question:",
+      "DUM-da after a pause": "Then can I drown an eye, unused to flow,",
+      "small word said softly": "When I do count the clock that tells the time,",
+      "vowels run together": "The expense of spirit in a waste of shame",
+      "heaven as one syllable": "Sometime too hot the eye of heaven shines,",
+      "lov’st": "Thou that art now the world’s fresh ornament",
+    }).map(([name, line]) => ({ name, code: couplet(line) })),
+    { name: "extra weak syllables in a ballad", code: poem("ballad", examples.ballad[2].lines) },
     ...Object.entries({ ...limericks, ...classics }).map(([name, body]) => ({ name, code: `limerick\`${body}\`` })),
     { name: "extra weak opening syllable", code: limerick({ 1: "It's a coder who wanted to rhyme" }) },
     { name: "soft ending", code: limerick({ 1: "A coder who wanted a kettle" }) },
@@ -15,6 +31,12 @@ testRule("meter", {
     { name: "forms without meter", code: haiku() },
   ],
   invalid: [
+    { name: "iambic, too short", ...invalid(couplet("Nature’s bequest gives nothing"),
+      [["Nature’s bequest gives nothing", `Line stops short after "nothing" (expected ${IAMBIC}).`]]) },
+    { name: "iambic, too long", ...invalid(couplet("When I do count the clock that tells the time of day again"),
+      [["When I do count the clock that tells the time of day again", `Line runs long at "day" (expected ${IAMBIC}).`]]) },
+    { name: "iambic, stress off the beat", ...invalid(couplet("The garden seemed golden under morning skies"),
+      [["The garden seemed golden under morning skies", `Meter breaks at "morning" (expected ${IAMBIC}).`]]) },
     invalid(limerick({ 2: "Had linters checking all the time" }),
       [["Had linters checking all the time", `Meter breaks at "checking" (expected ${LONG}).`]]),
     { name: "most words don't soften", ...invalid(limerick({ 1: "The green coder wanted to rhyme" }),

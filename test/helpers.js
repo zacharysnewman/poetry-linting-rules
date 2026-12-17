@@ -6,7 +6,7 @@ RuleTester.describe = describe
 RuleTester.it = it
 
 // Builds `limerick`...`` from lines, indented the way people write them
-const poem = (tag, lines) => `${tag}\`\n  ${lines.join("\n  ")}\n\``
+export const poem = (tag, lines) => `${tag}\`\n  ${lines.join("\n  ")}\n\``
 const LIMERICK = [
   "A coder who wanted to rhyme", "Had types check the beat all the time",
   "When one foot was wrong", "Or a line ran too long", "The build would go red on a dime",

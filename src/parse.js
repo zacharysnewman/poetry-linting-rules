@@ -39,7 +39,7 @@ export const parse = (quasi, source) => {
   })
   let offset = base
   const lines = text.split("\n").map(line => {
-    const words = [...line.matchAll(TOKEN)].map(m => toWord(m, offset))
+    const words = [...line.matchAll(TOKEN)].map(m => ({ ...toWord(m, offset), pause: /[,.;:!?—–)(]\s*[“"‘']?$/.test(line.slice(0, m.index)) }))
     offset += line.length + 1
     return { words, start: words[0]?.start, end: words.at(-1)?.end, capital: /^\P{L}*\p{Lu}/u.test(line) }
   })

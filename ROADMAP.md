@@ -20,21 +20,19 @@ Poem forms to support, grouped by what they need. Check them off as they land.
 
 ## 2. Iambic meter
 
-Needs a meter check that accepts common variations, such as opening a line with DUM-da.
-
-- [ ] Shakespearean sonnet: ABAB CDCD EFEF GG
-- [ ] Petrarchan sonnet: ABBAABBA, then usually CDECDE or CDCDCD
-- [ ] Spenserian sonnet: ABAB BCBC CDCD EE
-- [ ] Ballad stanza: alternating 4 and 3 beats, ABCB
-- [ ] Rubaiyat: AABA
-- [ ] Rhyme royal: ABABBCC
-- [ ] Ottava rima: ABABABCC
-- [ ] Heroic couplets: AA BB CC, any length
-- [ ] Terza rima: ABA BCB CDC, any length (also needs stanzas)
+- [x] Shakespearean sonnet: ABAB CDCD EFEF GG
+- [x] Petrarchan sonnet: ABBAABBA, then usually CDECDE or CDCDCD
+- [x] Spenserian sonnet: ABAB BCBC CDCD EE
+- [x] Ballad stanza: alternating 4 and 3 beats, ABCB
+- [x] Rubaiyat: AABA
+- [x] Rhyme royal: ABABBCC
+- [x] Ottava rima: ABABABCC
+- [x] Heroic couplets: AA BB CC, any length
+- [x] Terza rima: ABA BCB CDC, any length (also needs stanzas)
 
 ## 3. Stanzas and refrains
 
-Needs blank lines between stanzas, and a rule that checks repeated lines or words. A repeated line that doesn't match could be autofixed.
+Needs a rule that checks repeated lines or words. A repeated line that doesn't match could be autofixed.
 
 - [ ] Triolet: 8 lines, two of them repeated
 - [ ] Villanelle: 19 lines, two refrains

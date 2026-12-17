@@ -1,6 +1,6 @@
 # poetry-linting-rules
 
-ESLint rules that check the poems in your code. Limericks have to scan and rhyme, haiku have to be 5-7-5, and [eight other forms](#forms) have rules of their own.
+ESLint rules that check the poems in your code. Limericks have to scan and rhyme, haiku have to be 5-7-5, and [17 other forms](#forms) have rules of their own.
 
 ```js
 import { haiku, limerick } from "poetry-linting-rules/tags"
@@ -61,6 +61,15 @@ The rules go by the tag's name, so you can also define your own tags. If your co
 | `fib` | 6 | 1-1-2-3-5-8 |
 | `nonet` | 9 | 9 syllables down to 1 |
 | `etheree` | 10 | 1 syllable up to 10 |
+| `shakespeareanSonnet` | 14 | Iambic pentameter, ABAB CDCD EFEF GG |
+| `petrarchanSonnet` | 14 | Iambic pentameter, ABBAABBA, then CDECDE, CDCDCD or a close relative |
+| `spenserianSonnet` | 14 | Iambic pentameter, ABAB BCBC CDCD EE |
+| `ballad` | 4, 8, 12… | Lines of 4 and 3 beats in turn, ABCB |
+| `rubaiyat` | 4, 8, 12… | Iambic pentameter, AABA |
+| `rhymeRoyal` | 7, 14, 21… | Iambic pentameter, ABABBCC |
+| `ottavaRima` | 8, 16, 24… | Iambic pentameter, ABABABCC |
+| `heroicCouplets` | 2, 4, 6… | Iambic pentameter, AA BB CC |
+| `terzaRima` | 4 or more | Iambic pentameter, ABA BCB CDC, closing on a line or couplet |
 
 More are planned in the [roadmap](ROADMAP.md).
 
@@ -75,14 +84,27 @@ More are planned in the [roadmap](ROADMAP.md).
 | `poetry/spell-out-money` 🔧 💡 | error | all | "$5", "$3.50", "$5 million" (also £ and €) |
 | `poetry/spell-out-times` 🔧 💡 | error | all | "10:30" |
 | `poetry/syllables` | error | syllable forms | Lines with the wrong syllable count |
-| `poetry/meter` | warn | limerick | Lines that don't scan |
-| `poetry/rhyme` | error | limerick, clerihew | Lines that break the rhyme scheme |
-| `poetry/no-repeat` ⚙️ | warn | limerick, clerihew | A word rhymed with itself |
-| `poetry/no-homophones` | warn | limerick, clerihew | Rhymes whose last stressed syllables sound identical, like "night" / "knight" or "time" / "bedtime" |
+| `poetry/meter` | warn | limerick, iambic forms | Lines that don't scan |
+| `poetry/rhyme` | error | forms that rhyme | Lines that break the rhyme scheme |
+| `poetry/no-repeat` ⚙️ | warn | forms that rhyme | A word rhymed with itself |
+| `poetry/no-eye-rhyme` | warn | forms that rhyme | Words that look alike but don't rhyme, like "love" / "prove" |
+| `poetry/no-homophones` | warn | forms that rhyme | Rhymes whose last stressed syllables sound identical, like "night" / "knight" or "time" / "bedtime" |
 
 🔧 Autofixable with `eslint --fix`, your editor's quick fix, or fix on save. 💡 Offers choices in your editor. ⚙️ Has options.
 
 The warnings are matters of style, where good poets differ. The errors mean the poem doesn't fit its form, or has something the linter can't read or wants spelled out.
+
+### Iambic meter
+
+Iambic lines go da-DUM-da-DUM, but good ones vary. Any one-syllable word can fall anywhere, and the strong syllable of a longer word should land on a beat. A line can also:
+
+- open with DUM-da, or do it after a pause or once elsewhere
+- end on an extra soft syllable
+- run vowels together ("the expense", "many a") or shorten a word ("heav'n", "lov'st")
+
+Ballads can also add a weak syllable between beats. In Shakespeare's sonnets, about 3 lines in 100 get a warning, mostly over older pronunciations.
+
+Forms with stanzas can have blank lines between them.
 
 ### Repeated words
 
@@ -175,6 +197,8 @@ Forms are data in [`src/forms.js`](src/forms.js):
 
 ```js
 katauta: { lines: 3, syllables: [5, 7, 7] },
+// or a stanza that can repeat
+staveOfSix: { stanza: 6, rhyme: "ABABCC", meter: Array(6).fill(PENTAMETER) },
 ```
 
 Add a matching tag in `src/tags.js` and `src/tags.d.ts`, a good poem in `test/poems.js`, a description in `app/app.js`, and a row in the table above.
