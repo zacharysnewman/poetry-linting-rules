@@ -1,3 +1,5 @@
+import { lettersIn } from "./letters.js"
+
 // Each poem form is data. The key is the template tag that uses it.
 //   label      what messages call it, if not the key
 //   lines      number of lines, or...
@@ -13,6 +15,11 @@
 //   steady     lines should keep to one length: "rhyme" compares those that rhyme together, "poem" all of them
 //   name       who it should name: "someone" in line 1 (clerihew), or the "poet" in the last couplet (ghazal)
 //   beats      da-DUMs per line, for a beat some poets keep (cinquain)
+//   takes      "word" if the tag is given one, as in acrostic("ROSE")`...`
+//   starts     what its lines start with: the letters of that "word", or of the "alphabet"
+//   avoids     letters it does without: those of that "word", or all "vowels" but one
+//   everyLetter  true if it uses the whole alphabet
+//   spelling   true for letter games, where it doesn't matter how words sound
 //   min        the fewest lines, for forms that can be any length
 //   verse      true to let a light ending rhyme, as in "bounteously" / "free", in forms without a meter
 
@@ -71,6 +78,11 @@ export const forms = {
   pantoum: { stanza: 4, steady: "poem", min: 8, verse: true, chain: true, rhyme: true, repeats: true },
   ghazal: { stanza: 2, steady: "poem", name: "poet", min: 10, verse: true, ghazal: true, rhyme: true, repeats: true },
   sestina: { lines: 39, steady: "poem", breaks: [6, 12, 18, 24, 30, 36], repeats: sestina() },
+  acrostic: { takes: "word", starts: "word", spelling: true },
+  abecedarian: { lines: 26, breaks: Array.from({ length: 25 }, (_, i) => i + 1), starts: "alphabet", spelling: true },
+  lipogram: { takes: "word", avoids: "word", spelling: true },
+  univocalic: { avoids: "vowels", spelling: true },
+  pangram: { everyLetter: true, spelling: true },
   terzaRima: { label: "poem in terza rima", terza: true, rhyme: true, meter: [PENTAMETER] },
 }
 
@@ -80,8 +92,14 @@ export const forms = {
 //   repeats  what each line brings back, if the form has a refrain
 //   near(i, j)   whether lines i and j are close enough that different rhymes there should sound different
 //   mayBreak(i)  whether a blank line may come before line i
-export const layout = (form, count) => {
+//   word     what the tag was given
+export const layout = (form, count, word) => {
   const { stanza, terza, verse } = form
+  if (form.spelling) {
+    // As many lines as the word has letters, or any number. They can be parted anywhere
+    const letters = form.starts === "word" ? lettersIn(word ?? "").length : 0
+    return { ...form, word, ...(form.lines || letters ? { lines: form.lines ?? letters } : { lines: Math.max(count, 1), missing: count ? 0 : 1 }), free: true, mayBreak: () => true }
+  }
   if (form.chain || form.ghazal) {
     const lines = Math.max(form.min, Math.ceil(count / stanza) * stanza), at = Array.from({ length: lines }, (_, i) => i)
     const stanzaOf = i => Math.floor(i / stanza)

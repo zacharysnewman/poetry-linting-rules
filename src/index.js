@@ -1,4 +1,5 @@
 import { forms, layout } from "./forms.js"
+import { lettersIn, strayLetters, unused, wrongStarts } from "./letters.js"
 import { meterProblem, syllableProblem } from "./meter.js"
 import { oldRhyme } from "./old-rhymes.js"
 import { parse } from "./parse.js"
@@ -15,13 +16,23 @@ const capitalized = (lines, line) => {
   return others.length > 0 && others.every(l => l.capital)
 }
 
+// The form a tag names, and the word it's given: `haiku` or `acrostic("ROSE")`.
+// The word is null if it can't be read from the code, such as a variable
+const readTag = tag => {
+  if (tag.type !== "CallExpression") return { name: tag.name }
+  const { name } = tag.callee, [given] = tag.arguments
+  if (!name || !Object.hasOwn(forms, name) || !forms[name].takes) return {}
+  return { name, word: !given ? undefined : given.type === "Literal" ? String(given.value)
+    : given.type === "TemplateLiteral" && !given.expressions.length ? given.quasis[0].value.cooked : null }
+}
+
 // `needs` is the part of a form the rule checks, if it's only for some; forms without it are skipped
 const defineRule = ({ description, needs, messages, only = () => true, ...meta }, check) => ({
   // docs.forms: the forms it checks
   meta: { type: "problem", docs: { description, forms: Object.keys(forms).filter(f => (!needs || forms[f][needs]) && only(forms[f])) }, schema: [], messages, ...meta },
   create: ctx => ({
     TaggedTemplateExpression(node) {
-      const name = node.tag.name
+      const { name, word } = readTag(node.tag)
       if (!name || !Object.hasOwn(forms, name) || (needs && !forms[name][needs]) || !only(forms[name])) return
       useWords(ctx.settings.poetry?.words)
       const at = i => ctx.sourceCode.getLocFromIndex(i)
@@ -37,7 +48,7 @@ const defineRule = ({ description, needs, messages, only = () => true, ...meta }
       // The app fills empty lines with a placeholder word, so they keep their place
       const placeholder = ctx.settings.poetry?.placeholder
       if (placeholder) for (const line of lines) line.empty = line.words[0]?.text === placeholder
-      check({ name: form.label ?? name, form: layout(form, lines.length), lines, options: ctx.options[0] ?? {}, report, text: ctx.sourceCode.text })
+      check({ name: form.label ?? name, form: layout(form, lines.length, word), lines, options: ctx.options[0] ?? {}, report, text: ctx.sourceCode.text })
     },
   }),
 })
@@ -129,10 +140,11 @@ const rules = {
   }, ({ name, form, lines, report }) => {
     if (form.missing) report(null, "more", { name, n: form.missing, lines: form.missing === 1 ? "line" : "lines" })
     lines.forEach((line, i) => { if (line.afterBlank && !form.mayBreak(i)) report(line, "gap") })
-    if (form.missing === undefined && lines.length !== form.lines) report(null, "count", { name: `${/^[aeiou]/.test(name) ? "An" : "A"} ${name}`, expected: form.lines, n: lines.length })
+    // A word that can't be read can't be counted
+    if (form.missing === undefined && form.word !== null && lines.length !== form.lines) report(null, "count", { name: `${/^[aeiou]/.test(name) ? "An" : "A"} ${name}`, expected: form.lines, n: lines.length })
     lines.forEach((line, i) => { if (!line.words.length) report(null, "blank", { n: i + 1 }) })
     // Without syllables or meter to check, only the rhyming words need a pronunciation
-    const spoken = line => form.syllables || form.meter ? line.words : line.words.slice(-1)
+    const spoken = line => form.spelling ? [] : form.syllables || form.meter ? line.words : line.words.slice(-1)
     lines.flatMap(spoken).filter(w => !w.readings.length)
       .forEach(w => report(w, "unknown", { word: w.text }))
   }),
@@ -188,6 +200,39 @@ const rules = {
     const words = swap && text.slice(swap[1].start, swap[2].end)
     report(where, messageId, data, swap && { suggest: [{ messageId: "replace", data: { words }, fix: fixer => fixer.replaceTextRange([swap[0].start, swap[0].end], words) }] })
   })),
+
+  "first-letters": defineRule({
+    description: "Require lines to start with the letters of a word, or of the alphabet",
+    needs: "starts",
+    messages: {
+      starts: "Line {{n}} should start with {{letter}}.",
+      extra: "The last letter has been used, so this line is one too many.",
+      word: "Say what it should spell, like {{name}}(\"ROSE\").",
+    },
+  }, ({ name, form, lines, report, text }) => {
+    if (form.word === null) return
+    if (form.starts === "word" && !lettersIn(form.word ?? "").length) return report(null, "word", { name })
+    for (const { first, n, letter } of wrongStarts(form, lines, text)) report(first, letter ? "starts" : "extra", { n, letter })
+  }),
+
+  "allowed-letters": defineRule({
+    description: "Disallow the letters a lipogram leaves out, or all vowels but one in a univocalic",
+    needs: "avoids",
+    messages: { has: "\"{{word}}\" has {{letters}}.", letter: "Say which letter to leave out, like {{name}}(\"e\")." },
+  }, ({ name, form, lines, report, text }) => {
+    if (form.word === null) return
+    if (form.avoids === "word" && !lettersIn(form.word ?? "").length) return report(null, "letter", { name })
+    for (const { word, letters } of strayLetters(form, lines, text)) report(word, "has", { word: word.text, letters })
+  }),
+
+  "every-letter": defineRule({
+    description: "Require every letter of the alphabet",
+    needs: "everyLetter",
+    messages: { unused: "Still to use: {{letters}}." },
+  }, ({ lines, report, text }) => {
+    const left = unused(lines, text)
+    if (left.length) report(null, "unused", { letters: left.join(", ") })
+  }),
 
   rhyme: defineRule({
     description: "Require the form's rhyme scheme",

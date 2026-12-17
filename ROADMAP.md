@@ -43,13 +43,13 @@ Checked by `poetry/refrain`.
 
 ## 4. Letters instead of sounds
 
-Needs rules that look at spelling, and a way to pass in a word or letter.
+Checked by `poetry/first-letters`, `poetry/allowed-letters` and `poetry/every-letter`. The word or letter goes in brackets: `acrostic("ROSE")`.
 
-- [ ] Acrostic: first letters spell a word
-- [ ] Abecedarian: lines start A, B, C
-- [ ] Lipogram: avoids a chosen letter
-- [ ] Univocalic: uses only one vowel
-- [ ] Pangram: uses every letter
+- [x] Acrostic: first letters spell a word
+- [x] Abecedarian: lines start A, B, C
+- [x] Lipogram: avoids a chosen letter
+- [x] Univocalic: uses only one vowel
+- [x] Pangram: uses every letter
 
 ## 5. One-off
 

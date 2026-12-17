@@ -56,9 +56,11 @@ main{display:grid;gap:28px 24px;grid-template-columns:minmax(0,1fr);padding-bott
     <section id="label" aria-label="Your poem">
       <textarea id="title" rows="1" placeholder="Give it a title" aria-label="Title" maxlength="80" autocomplete="off"></textarea>
       <p id="credit"></p>
+      <div id="ask" hidden><label id="ask-label" for="key"></label><input id="key" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
       <style>
       #more{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-left:24px}#more:has(#grow:not([hidden])){padding-top:10px}#left{color:var(--soft);font-size:16px}
       .line.gap{margin-top:18px}
+      #ask:not([hidden]){display:flex;align-items:center;gap:12px;padding:4px 0 10px}#ask label{flex:none;color:var(--soft)}#ask input{flex:1;min-width:0;text-transform:uppercase;padding-inline:10px}
       .line{display:grid;grid-template-columns:24px minmax(0,1fr);padding:7px 0 3px}
       .line>b{font:700 17px/34px var(--serif);color:var(--soft)}
       .pen{position:relative;font:21px/34px var(--serif)}
