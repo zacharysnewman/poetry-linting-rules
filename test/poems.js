@@ -1,46 +1,30 @@
-// Good poems that should lint cleanly, to catch false alarms
+// Good poems that should lint cleanly, to catch false alarms. All are public domain,
+// except where a comment says they're made up
+
+// Limericks that never repeat a rhyming word
 export const limericks = {
-  coder: `
-  A coder who wanted to rhyme
-  Had types check the beat all the time.
-  When one foot was wrong,
-  Or a line ran too long,
-  The build would go red on a dime!
+  // William Bellamy, collected in 1903
+  kalamazoo: `
+  There's a lady in Kalamazoo
+  Who bites all her oysters in two;
+  For she feels a misgiving,
+  Should any be living,
+  They'd kick up a hullabaloo.
 `,
-  baker: `
-  A baker who lived by the sea
-  Made bread for the gulls, and for free.
-  They ate every crumb,
-  And each brought a chum;
-  Now there's nothing left over for me.
+  // Edward Lear, A Book of Nonsense (1846)
+  eyes: `
+  There was a Young Lady whose eyes,
+  Were unique as to colour and size;
+  When she opened them wide,
+  People all turned aside,
+  And started away in surprise.
 `,
-  cat: `
-  There once was a cat from Peru
-  Who slept in the heel of a shoe.
-  He dreamed of a mouse
-  In a tiny red house,
-  And woke when the cobbler came through.
-`,
-  garden: `
-  My grandmother's garden was vast,
-  With flowers she planted too fast.
-  The roses grew tall,
-  And they swallowed the wall,
-  And the gate was discovered at last.
-`,
-  engineer: `
-  An engineer working at night
-  Kept hoping the tests would come right.
-  She added one space
-  In a curious place,
-  And the whole of the screen filled with light.
-`,
-  kettle: `
-  A gardener dug up a kettle,
-  All dented and rusty old metal.
-  He gave it a shine,
-  And he filled it with wine,
-  And he dropped in a single red petal.
+  supposed: `
+  There was an Old Man who supposed,
+  That the street door was partially closed;
+  But some very large rats,
+  Ate his coats and his hats,
+  While that futile old gentleman dozed.
 `,
 }
 
@@ -114,45 +98,39 @@ export const classics = {
   A microscope, she did,
   To fit this Young Lady of Lynn.
 `,
-  // William Bellamy, collected in 1903
-  kalamazoo: `
-  There's a lady in Kalamazoo
-  Who bites all her oysters in two;
-  For she feels a misgiving,
-  Should any be living,
-  They'd kick up a hullabaloo.
-`,
 }
 
 export const haiku = {
-  compiler: `
-  Red lines fade to green.
-  The compiler holds its breath.
-  The build passes now.
+  // Sadakichi Hartmann, Tanka and Haikai (1916)
+  petals: `
+  White petals afloat
+  On a winding woodland stream—
+  What else is life’s dream!
 `,
-  mailbox: `
-  Snow on the mailbox.
-  Nobody has come today
-  except the brown wren.
+  butterflies: `
+  Butterflies a-wing—
+  Are you flowers returning
+  To your branch in Spring?
 `,
-  fireEscape: `
-  An old fire escape,
-  two pigeons and a green plant
-  watching the rain stop.
+  // Amy Lowell, "Twenty-four Hokku on a Modern Theme" (1921)
+  dawn: `
+  In the ghostly dawn
+  I write new words for your ears—
+  Even now you sleep.
 `,
-  coffee: `
-  Frost on the window.
-  My coffee is getting cold
-  while I look for words.
+  willows: `
+  Love is a game—yes?
+  I think it is a drowning:
+  Black willows and stars.
 `,
-  river: `
-  Every branch is bare.
-  The river keeps its own time
-  under the new ice.
+  crows: `
+  Turning from the page,
+  Blind with a night of labor,
+  I hear morning crows.
 `,
 }
 
-// Forms with only a poem or two each. Our own unless noted.
+// Forms with only a poem or two each
 export const others = {
   // Edmund Clerihew Bentley, who invented the form, from Biography for Beginners (1905)
   clerihew: {
@@ -180,6 +158,18 @@ export const others = {
   Just dead.
 `,
   },
+  // Sadakichi Hartmann, Tanka and Haikai (1916)
+  tanka: {
+    grown: `
+  Though love has grown cold
+  The woods are bright with flowers,
+  Why not as of old
+  Go to the wildwood bowers
+  And dream of—bygone hours!
+`,
+  },
+
+  // Made up for these tests: we haven't found public domain poems in these forms
   senryu: {
     guidebook: `
   He skips the guidebook,
@@ -192,15 +182,6 @@ export const others = {
   Rain taps on the roof
   all night long
   until it is snow.
-`,
-  },
-  tanka: {
-    window: `
-  Steam on the window.
-  I draw a small house in it
-  with a crooked door.
-  By the time the tea is cool
-  nobody lives there but me.
 `,
   },
   fib: {

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Poems Rule!</title>
+<meta name="claude:search" content="Poems Rule! is a cozy poem builder. A person picks a form such as a limerick, haiku, tanka or fib and writes line by line, while a running stitch counts syllables and beats, and friendly notes point out lines that don't scan or rhyme. It includes a rhyme finder, a list of credited public domain poems to read, house rules to switch on or off, and a drawer for saved poems. It looks like a label sewn onto a Fair Isle sweater.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Sans+Libre:wght@400;700&family=Averia+Serif+Libre:ital,wght@0,400;0,700;1,400&display=swap">
+<script type="importmap">{"imports":{"cmu-pronouncing-dictionary":"./rules/cmu.js","#rules/":"./rules/"}}</script>
+<style>
+:root{color-scheme:light dark;--wool:light-dark(#7d1f3c,#5c142b);--bg:light-dark(#f6cfcf,#2a0b17);--card:light-dark(#fffafa,#3c1525);--ink:light-dark(#3a0f1e,#fde6e6);--soft:light-dark(#7a4654,#d9a6b1);--line:light-dark(#e9bcc0,#6b3346);--in:light-dark(#a32a50,#f08aa2);--blue:light-dark(#215f8b,#9ccbea);--pale:light-dark(#c3deee,#1d4058);--gold:#eba91f;--bad:light-dark(#b3122f,#ff9c9c);--meh:light-dark(#7d5200,#f3c569);--sans:"Averia Sans Libre",Verdana,sans-serif;--serif:"Averia Serif Libre",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sans);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:6px 16px;border:2px solid var(--in);border-radius:22px;background:none;cursor:pointer}
+button:hover{background:light-dark(#fde4e4,#54203a)}
+button.main,.note button.main{background:light-dark(#7d1f3c,#a8315a);border-color:light-dark(#7d1f3c,#a8315a);color:#fff}
+button.plain{border-color:transparent;padding-inline:10px;text-decoration:underline;text-underline-offset:3px}
+input,select{min-height:44px;font-size:16px;padding:6px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);max-width:100%}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h2{font:700 22px/1.2 var(--serif);margin:0 0 8px}p{margin:0}
+.wrap{max-width:1120px;margin:auto;padding-inline:max(16px,3vw)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>header{background:var(--wool);height:clamp(150px,22vw,216px)}header canvas{display:block;width:100%;height:100%}@media(max-width:599px){header{height:212px}}</style>
+<header><h1 class="sr">Poems Rule!</h1><canvas id="knit" aria-hidden="true"></canvas></header>
+
+<style>
+#forms{display:flex;gap:6px;overflow-x:auto;padding:16px 0 8px;scrollbar-width:thin}
+#forms button{flex:none;border-color:transparent;font:700 18px var(--serif);padding-inline:14px}
+#forms [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#about{font-size:17px;margin-bottom:14px;max-width:62ch}
+main{display:grid;gap:28px 24px;grid-template-columns:minmax(0,1fr);padding-bottom:56px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}aside{grid-column:2;grid-row:1/3}#shelf{grid-column:1}}
+#label{background:var(--card);border-radius:5px;padding:24px 22px 18px;position:relative;box-shadow:0 5px 0 light-dark(#dfa9ad,#1b060e)}
+#label::before{content:"";position:absolute;inset:7px;border:2px dashed var(--line);border-radius:3px;pointer-events:none}
+#label>*{position:relative}
+#title{width:100%;border:0;background:none;font:700 26px/1.2 var(--serif);padding:4px 0;border-radius:3px;resize:none;overflow:hidden;display:block}
+#title::placeholder,.line textarea::placeholder{color:var(--soft);opacity:.75}
+</style>
+<div class="wrap">
+  <div id="forms" role="group" aria-label="Kind of poem"></div>
+  <p id="about"></p>
+</div>
+<main class="wrap">
+  <div>
+    <section id="label" aria-label="Your poem">
+      <textarea id="title" rows="1" placeholder="Give it a title" aria-label="Title" maxlength="80" autocomplete="off"></textarea>
+      <p id="credit"></p>
+      <style>
+      .line{display:grid;grid-template-columns:24px minmax(0,1fr);padding:7px 0 3px}
+      .line>b{font:700 17px/34px var(--serif);color:var(--soft)}
+      .pen{position:relative;font:21px/34px var(--serif)}
+      .pen textarea,.pen div{display:block;width:100%;margin:0;padding:0;border:0;font:inherit;white-space:pre-wrap;overflow-wrap:break-word;letter-spacing:0}
+      .pen textarea{background:none;resize:none;overflow:hidden;position:relative;outline:0}
+      .pen div{position:absolute;inset:0;color:transparent;pointer-events:none}
+      .pen{border-bottom:2px solid var(--line)}.pen:focus-within{border-color:var(--blue)}
+      .pen mark{background:none;color:transparent;text-decoration:underline wavy 2px var(--bad);text-underline-offset:5px;text-decoration-skip-ink:none}
+      .pen mark.meh{text-decoration-color:var(--meh)}
+      .knit{display:flex;flex-wrap:wrap;align-items:center;min-height:26px;padding-top:4px;font-size:14px;color:var(--soft)}
+      .knit i{flex:none;width:16px;height:6px;border-radius:3px;border:1.5px solid var(--line)}.knit{gap:6px}
+      .knit i.weak{width:9px;height:5px}.knit i.strong{width:24px;height:8px;border-radius:4px}
+      .knit .in{background:var(--in);border-color:var(--in)}.knit .extra{background:var(--gold);border-color:var(--gold)}
+      .knit span{margin-left:4px}
+      #credit{font-size:16px;color:var(--soft);padding-bottom:6px}#credit a{color:inherit}
+      .note{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:4px 0 6px;font-size:16px;color:var(--bad)}
+      .note.meh{color:var(--meh)}
+      .note button{min-height:44px;padding:3px 14px;font-size:15px;color:var(--ink)}
+      .teach{flex-basis:100%;display:grid;gap:8px;color:var(--ink);padding:12px;background:light-dark(#fdeaea,#4b1c30);border-radius:6px}
+      .teach div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.teach input{flex:1 1 150px}
+      </style>
+      <div id="lines"></div>
+      <style>
+      #done{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s}#done.on{grid-template-rows:1fr}
+      #done>div{overflow:hidden}#done canvas{display:block;width:100%;height:44px;margin-top:12px;border-radius:3px}
+      #done p{font:700 20px/1.3 var(--serif);padding-top:8px}
+      .tools{display:flex;flex-wrap:wrap;gap:8px;padding-top:16px}
+      #say{min-height:26px;font-size:15px;color:var(--soft);padding-top:8px}#say button{min-height:36px;padding-block:2px}
+      </style>
+      <div id="done"><div><canvas id="band" aria-hidden="true"></canvas><p id="cheer" role="status"></p></div></div>
+      <div class="tools">
+        <button id="save" class="main">Save poem</button>
+        <button id="copy">Copy</button>
+        <button id="example">Read real ones</button>
+        <button id="clear" class="plain">Clear</button>
+      </div>
+      <p id="say" role="status">Getting the dictionary…</p>
+    </section>
+  </div>
+  <style>
+  aside{display:grid;gap:26px}
+  #seek{display:flex;gap:8px;margin-top:10px}#seek input{flex:1}
+  #found{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#found button{background:var(--card);border-color:transparent;padding:4px 13px;font:17px var(--serif)}
+  #found button:hover{border-color:var(--in)}#found p,#where,aside small{color:var(--soft);font-size:15px}
+  #taught ul{list-style:none;margin:8px 0 0;padding:0}#taught li{display:flex;align-items:center;gap:6px;border-bottom:2px solid light-dark(#eab9bd,#5a2438)}
+  #taught li span{flex:1;padding:8px 0;overflow-wrap:anywhere}
+  details{border-top:2px solid light-dark(#eab9bd,#5a2438);padding-top:12px}summary{font:700 22px/1.2 var(--serif);cursor:pointer;min-height:44px}
+  .rule{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:12px;align-items:center;padding:8px 0;cursor:pointer}
+  .rule input{appearance:none;margin:0;width:52px;min-height:0;height:30px;padding:0;border:0;border-radius:15px;background:var(--soft);position:relative;cursor:pointer}
+  .rule input::after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:#fff;transition:left .15s}
+  .rule input:checked{background:var(--in)}.rule input:checked::after{left:25px;background:var(--card)}
+  .rule small{display:block}
+  </style>
+  <aside>
+    <section aria-labelledby="rh"><h2 id="rh">Rhyme basket</h2>
+      <p id="hint">Tap a word to add it to the line you’re on.</p>
+      <form id="seek"><input id="word" aria-label="Find rhymes for" placeholder="A word to rhyme" autocomplete="off" autocapitalize="off"><button>Find</button></form>
+      <div id="found"></div></section>
+    <section id="drawer" aria-labelledby="dr"><h2 id="dr">Poem drawer</h2><p id="where">Poems you save will be kept here.</p><div id="saved"></div><button id="saved-all" hidden></button></section>
+    <details><summary>House rules</summary><div id="rules"></div></details>
+    <details id="taught"><summary>Words you’ve taught it</summary><p id="none"><small>When a word isn’t in the dictionary, use “Teach it” beside the line.</small></p><ul id="words"></ul></details>
+  </aside>
+  <style>
+  #shelf h2{margin-bottom:2px}#shelf>p{color:var(--soft);margin-bottom:8px}
+  .poem{border-top:2px solid light-dark(#eab9bd,#5a2438);padding:0}.poem:last-of-type{border-bottom:2px solid light-dark(#eab9bd,#5a2438)}
+  .poem summary{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:2px 12px;align-items:center;list-style:none;padding:11px 0;font:700 18px/1.3 var(--serif);min-height:56px}
+  .poem summary::-webkit-details-marker{display:none}
+  .poem summary small{font:15px/1.4 var(--sans);color:var(--soft);grid-column:1}
+  .poem summary::after{content:"";grid-column:2;grid-row:1/3;width:10px;height:10px;border:solid var(--in);border-width:0 3px 3px 0;transform:rotate(45deg);justify-self:center;transition:transform .2s}
+  .poem[open] summary::after{transform:rotate(225deg)}
+  .poem>div{background:var(--card);border-radius:5px;padding:16px 18px 12px;margin-bottom:14px;box-shadow:0 4px 0 light-dark(#dfa9ad,#1b060e)}
+  .poem blockquote{margin:0;font:19px/1.6 var(--serif)}.poem blockquote p{padding-left:1.2em;text-indent:-1.2em}
+  .poem .more{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-top:12px;font-size:15px;color:var(--soft)}.poem .more a{color:inherit;padding-block:10px}
+  #list-all,#saved-all{margin-top:14px}#saved{margin-top:8px}
+  </style>
+  <section id="shelf" aria-labelledby="sh"><h2 id="sh"></h2><p id="kind"></p><div id="list"></div><button id="list-all"></button></section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

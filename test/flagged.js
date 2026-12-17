@@ -11,7 +11,7 @@ const NOTES = {
   rhyme: "British or older accents, rhymes by eye, and loose rhymes",
   "no-homophones": "Rhymes with the same sound before the stressed vowel",
 }
-export const flaggedFile = new URL("./classics/flagged.txt", import.meta.url)
+export const flaggedFile = new URL("./flagged.txt", import.meta.url)
 
 // no-repeat is left out, since repeating a word was the fashion
 export const flagged = () => {

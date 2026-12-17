@@ -2,9 +2,14 @@
 clerihew | I wonder if Labby | Can't pronounce "labby".
 
 # syllables: Lines where the poet left the form, or says a word differently
+haiku | Than ever grew on trees. | Line 3 has 6 syllables, expected 5.
+haiku | Last night it rained. | Line 1 has 4 of 5 syllables.
+tanka | And mingle with the snows. | Line 3 has 6 syllables, expected 5.
+tanka | What fickle mood of night | Line 3 has 6 syllables, expected 5.
+tanka | Perchance, she’ll hear the love-bird sing. | Line 5 has 8 syllables, expected 7.
 cinquain | Magnificent arm my pain | Line 3 has 7 syllables, expected 6.
 cinquain | Well? | Line 5 has 1 of 2 syllables.
-cinquain | Evil against her?" "For that | Line 3 has 7 syllables, expected 6.
+cinquain | Evil against her?” “For that | Line 3 has 7 syllables, expected 6.
 cinquain | Than petal of flower resting | Line 3 has 7 syllables, expected 6.
 cinquain | On grass, oh still too heavy it were, | Line 4 has 9 syllables, expected 8.
 cinquain | Too heavy! | Line 5 has 3 syllables, expected 2.
@@ -12,43 +17,40 @@ cinquain | On red rose, | Line 2 has 3 of 4 syllables.
 cinquain | And thistle and thorn…of these, | Line 3 has 7 syllables, expected 6.
 cinquain | Were tissue of silver | Line 2 has 6 syllables, expected 4.
 cinquain | Like the moon. | Line 5 has 3 syllables, expected 2.
-cinquain | And coral! Oh, I'll | Line 2 has 5 syllables, expected 4.
+cinquain | And coral! Oh, I’ll | Line 2 has 5 syllables, expected 4.
 cinquain | To the eldest dead! Titans, | Line 3 has 7 syllables, expected 6.
 cinquain | And thence so elvish it rings,—mocking | Line 4 has 9 syllables, expected 8.
 cinquain | Curled petals what ghosts | Line 2 has 5 syllables, expected 4.
 cinquain | What perfumed immortal breath sighing | Line 4 has 9 syllables, expected 8.
-haiku | Than ever grew on trees. | Line 3 has 6 syllables, expected 5.
-haiku | Last night it rained. | Line 1 has 4 of 5 syllables.
-tanka | And mingle with the snows. | Line 3 has 6 syllables, expected 5.
-tanka | What fickle mood of night | Line 3 has 6 syllables, expected 5.
-tanka | Perchance, she’ll hear the love-bird sing. | Line 5 has 8 syllables, expected 7.
 
 # meter: Names with an unusual stress, and describing words said softly
 limerick | Who wore a pale plum-coloured vest; | Line stops short after "vest" (expected da-da-DUM-da-da-DUM-da-da-DUM).
 limerick | There was an Old Person of Cadiz, | Meter breaks at "cadiz" (expected da-DUM-da-da-DUM-da-da-DUM).
 limerick | Which drowned that Old Person of Cadiz. | Meter breaks at "cadiz" (expected da-DUM-da-da-DUM-da-da-DUM).
 limerick | There was an Old Man of Melrose, | Meter breaks at "melrose" (expected da-DUM-da-da-DUM-da-da-DUM).
-limerick | You stupid Old Man of Melrose." | Meter breaks at "melrose" (expected da-DUM-da-da-DUM-da-da-DUM).
+limerick | You stupid Old Man of Melrose.” | Meter breaks at "melrose" (expected da-DUM-da-da-DUM-da-da-DUM).
 limerick | She quickly became melancholy. | Meter breaks at "melancholy" (expected da-DUM-da-da-DUM-da-da-DUM).
 limerick | And called for some hot buttered toast. | Line stops short after "toast" (expected da-da-DUM-da-da-DUM-da-da-DUM).
 
 # rhyme: British or older accents, rhymes by eye, and loose rhymes
-clerihew | Equal to half-a-dozen Dantes: | "dantes" doesn't rhyme with "cervantes".
-clerihew | By the people of Italy. | "italy" doesn't rhyme with "bitterly".
-clerihew | Was just setting out for the war, | "war" doesn't rhyme with "shaw".
-clerihew | His opinion of Leviathan. | "leviathan" doesn't rhyme with "than".
-clerihew | When he left off using a fork. | "fork" doesn't rhyme with "talk".
-clerihew | I would lend her "The Pilgrim's Progress." | "progress" doesn't rhyme with "ogress".
-clerihew | Bickered down the valley. | "valley" doesn't rhyme with "raleigh".
-limerick | You're a horrid old bore!" | "bore" doesn't rhyme with "law".
+limerick | Who smiled as she rode on a tiger; | "tiger" doesn't rhyme with "niger".
+limerick | And the smile on the face of the tiger. | "tiger" doesn't rhyme with "niger".
+limerick | You’re a horrid old bore!” | "bore" doesn't rhyme with "law".
 limerick | Who was always polite to all ladies; | "ladies" doesn't rhyme with "cadiz".
 limerick | Whose presence of mind was amazing; | "amazing" doesn't rhyme with "basing".
 limerick | Whose conduct was steady, | "steady" doesn't rhyme with "lady".
 limerick | Who was suddenly seized with the plague; | "plague" doesn't rhyme with "prague".
 limerick | Who was chased by a virulent Bull; | "bull" doesn't rhyme with "hull".
 limerick | Which distracted that virulent Bull. | "bull" doesn't rhyme with "hull".
-limerick | I perceive a young bird in this bush!" | "bush" doesn't rhyme with "hush".
-limerick | It is four times as big as the bush!" | "bush" doesn't rhyme with "hush".
+limerick | I perceive a young bird in this bush!” | "bush" doesn't rhyme with "hush".
+limerick | It is four times as big as the bush!” | "bush" doesn't rhyme with "hush".
+clerihew | Equal to half-a-dozen Dantes: | "dantes" doesn't rhyme with "cervantes".
+clerihew | By the people of Italy. | "italy" doesn't rhyme with "bitterly".
+clerihew | Was just setting out for the war, | "war" doesn't rhyme with "shaw".
+clerihew | His opinion of Leviathan. | "leviathan" doesn't rhyme with "than".
+clerihew | When he left off using a fork. | "fork" doesn't rhyme with "talk".
+clerihew | I would lend her “The Pilgrim’s Progress.” | "progress" doesn't rhyme with "ogress".
+clerihew | Bickered down the valley. | "valley" doesn't rhyme with "raleigh".
 
 # no-homophones: Rhymes with the same sound before the stressed vowel
 clerihew | Is different from Geography. | "geography" sounds the same as "biography" (line 1) from the rhyming syllable on.

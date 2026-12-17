@@ -5,13 +5,18 @@ ESLint rules that check the poems in your code. Limericks have to scan and rhyme
 ```js
 import { haiku, limerick } from "poetry-linting-rules/tags"
 
+// Amy Lowell, "Twenty-four Hokku on a Modern Theme", XVI (1921)
 haiku`
-  Red lines fade to green.
-  The compiler holds.
-  The build passes now.
+  Last night it rained.
+  Now, in the desolate dawn,
+  Crying of blue jays.
 `
-// error  Line 2 has 5 of 7 syllables  poetry/syllables
+// error  Line 1 has 4 of 5 syllables  poetry/syllables
 ```
+
+## Poems Rule!
+
+[Poems Rule!](https://zacharysnewman.github.io/poetry-linting-rules/) is a cozy web app for writing poems with these rules. It lives in `app/` and runs the same code as the plugin.
 
 ## Setup
 
@@ -120,42 +125,49 @@ Words are looked up in the [CMU Pronouncing Dictionary](https://www.npmjs.com/pa
 
 Limits:
 
-- Modern American English only, and only words in the dictionary or [our additions](src/words.js), with or without a simple ending ("tearless", "wing'd").
+- Modern American English only, and only words in the dictionary or [our additions](src/additions.js), with or without a simple ending ("tearless", "wing'd").
 - Two-word rhymes work when the last word is one soft syllable ("needed" / "she did"). Three-word rhymes aren't recognized.
 - A last line that stops short isn't checked for rhyme, so you don't get rhyme errors while typing it. `poetry/meter` still reports the line.
 
 ## Your own words
 
-For names and terms only your project uses, add them in your ESLint config. Every rule then knows them:
+For names and terms only your project uses, describe how they sound in your ESLint config. Every rule then knows them:
 
 ```js
+// eslint.config.js or eslint.config.ts
+import poetry from "poetry-linting-rules"
+import { defineWords, like, rhymes } from "poetry-linting-rules/words"
+
 export default [
   poetry.configs.recommended,
-  {
-    settings: {
-      poetry: {
-        words: {
-          kubectl: "K UW1 B K AH0 T AH0 L",
-          zod: "Z AA1 D",
-          gif: "G IH1 F | JH IH1 F",
-        },
-      },
-    },
-  },
+  defineWords({
+    kubectl: like("cube control"),
+    supabase: like("super BASE"),
+    zod: rhymes("nod", { start: "z" }),
+    gif: [rhymes("if", { start: "g" }), rhymes("if", { start: "j" })],
+  }),
 ]
 ```
 
-Use `|` between pronunciations. Your entry replaces the built-in one, so you can also correct a word. [Adding a word](#adding-a-word) explains the sounds.
+- **`like(words)`** runs words together. The first gets the main stress, unless you put another in capitals.
+- **`rhymes(word, { start })`** swaps the sound before the rhyme. Use `start: ""` for none.
+- **`sounds(...codes)`** takes exact [sound codes](#adding-a-word), for when nothing else fits.
+
+Give a list if a word can be said several ways. Endings like -s and -ed are worked out for you. Your entry replaces the built-in one, so you can also correct a word.
+
+In TypeScript, or JavaScript with `// @ts-check`, your editor suggests starting sounds and underlines words the linter doesn't know. That adds about a second to type checking, only in projects that import `poetry-linting-rules/words`.
+
+The helpers return sound codes, so you can also write them yourself under `settings.poetry.words`.
 
 ## Adding a word
 
-If `poetry/structure` says it can't pronounce a word other people would use too, add it to [`src/words.js`](src/words.js):
+If `poetry/structure` says it can't pronounce a word other people would use too, add it to [`src/additions.js`](src/additions.js):
 
 ```js
 dragonfly: "D R AE1 G AH0 N F L AY2",
 ```
 
-Vowels end in a number: 1 for the main stress, 2 for a lighter one, 0 for none. To find the sounds, look up words that rhyme with it in the [CMU dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict). Endings like -s, -ed, -ing and -less are worked out for you.
+Vowels end in a number: 1 for the main stress, 2 for a lighter one, 0 for none. To find the sounds, use the [helpers](#your-own-words): `like("dragon fly")` returns them. Then run `npm run update-known`. Endings like -s, -ed, -ing and -less are worked out for you.
 
 ## Adding a form
 
@@ -165,7 +177,13 @@ Forms are data in [`src/forms.js`](src/forms.js):
 katauta: { lines: 3, syllables: [5, 7, 7] },
 ```
 
-Add a matching tag in `src/tags.js` and `src/tags.d.ts`, a good poem in `test/poems.js`, and a row in the table above.
+Add a matching tag in `src/tags.js` and `src/tags.d.ts`, a good poem in `test/poems.js`, a description in `app/app.js`, and a row in the table above.
+
+## The app
+
+`npm run build-app` puts the app, the rules and the dictionary together in `site/`. Serve that folder to try it, for example with `npx serve site`. Every push to `main` deploys it to GitHub Pages, once Pages is set to deploy from GitHub Actions in the repo settings.
+
+Every poem in the app is a real one in the public domain, credited to its author. [CLAUDE.md](CLAUDE.md) has the rule, and `app/poems.js` has the poems.
 
 ## Development
 
@@ -177,4 +195,4 @@ npm run lint
 
 Each rule's valid and invalid examples are in `test/rules/`. `test/poems.js` has good poems, including public domain classics, that guard against false alarms. If a good poem gets flagged, add it there.
 
-`test/classics/` has over 100 public domain poems with their sources. Some get flagged, because poets bend the rules and accents change. `flagged.txt` lists each one, and the tests fail if that list changes. After checking that a change is an improvement, update it with `npm run update-classics`.
+The tests also run on every poem in `app/poems.js`, over 100 of them. Some get flagged, because poets bend the rules and accents change. `test/flagged.txt` lists each one, and the tests fail if that list changes. After checking that a change is an improvement, update it with `npm run update-classics`.
