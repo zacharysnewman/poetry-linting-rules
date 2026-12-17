@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { dictionary as cmu } from "cmu-pronouncing-dictionary"
-import { words } from "../src/words.js"
+import { words } from "../src/additions.js"
 import { prons, syllables } from "../src/pronounce.js"
 
 const say = word => prons(word).map(p => p.join(" "))

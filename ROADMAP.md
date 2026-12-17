@@ -62,6 +62,9 @@ Needs rules that look at spelling, and a way to pass in a word or letter.
 - [ ] Suggest words that rhyme and fit the meter
 - [ ] Suggest close spellings for unknown words
 - [x] Let users add their own pronunciations
+- [x] Typed helpers for describing words: `like("cube control")`
+- [ ] Describe words by how they're said: `"KOOB-kuh-tul"`
+- [ ] A command that shows how a word will be read
 - [ ] Read "10:30am" and "10:30 am" as "ten thirty a.m."
 - [ ] Rhymes across three words
 

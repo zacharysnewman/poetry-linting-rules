@@ -4,7 +4,14 @@
   "description": "ESLint rules that check the meter, rhyme and syllables of poems in your code",
   "type": "module",
   "exports": {
-    ".": "./src/index.js",
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./words": {
+      "types": "./src/words.d.ts",
+      "default": "./src/words.js"
+    },
     "./tags": {
       "types": "./src/tags.d.ts",
       "default": "./src/tags.js"
@@ -16,7 +23,8 @@
   "scripts": {
     "test": "node --test test/*.test.js test/rules/*.test.js",
     "lint": "eslint .",
-    "update-classics": "node test/flagged.js --update"
+    "update-classics": "node test/flagged.js --update",
+    "update-known": "node scripts/known.js"
   },
   "keywords": [
     "eslint",
@@ -34,7 +42,8 @@
     "cmu-pronouncing-dictionary": "^3.0.0"
   },
   "devDependencies": {
-    "eslint": "^9.39.5"
+    "eslint": "^9.39.5",
+    "typescript": "^5.9.3"
   },
   "peerDependencies": {
     "eslint": ">=9"

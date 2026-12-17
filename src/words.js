@@ -1,144 +1,57 @@
-// Words the CMU dictionary lacks, or lacks a pronunciation for. Added on top of it, never instead.
-// Same format as CMU: sounds separated by spaces, vowels numbered 1 (main stress), 2 (lighter) or 0 (none).
-// Use " | " between pronunciations. Simple endings (-s, -ed, -ing, -less, -ness, 's) are worked out for you.
-export const words = {
-  // Old and poetic
-  "'twere": "T W ER1",
-  "'twill": "T W IH1 L",
-  "'twould": "T W UH1 D",
-  alack: "AH0 L AE1 K",
-  athirst: "AH0 TH ER1 S T",
-  begone: "B IH0 G AO1 N",
-  beseem: "B IH0 S IY1 M",
-  besmirch: "B IH0 S M ER1 CH",
-  bethink: "B IH0 TH IH1 NG K",
-  betroth: "B IH0 T R OW1 DH",
-  bewail: "B IH0 W EY1 L",
-  bleaken: "B L IY1 K AH0 N",
-  canst: "K AE1 N S T",
-  casement: "K EY1 S M AH0 N T",
-  churl: "CH ER1 L",
-  confessor: "K AH0 N F EH1 S ER0",
-  couldst: "K UH1 D S T",
-  dawnlit: "D AO1 N L IH2 T",
-  didst: "D IH1 D S T",
-  dolorous: "D OW1 L ER0 AH0 S",
-  dryad: "D R AY1 AE2 D",
-  "e'en": "IY1 N",
-  "e'er": "EH1 R",
-  elvish: "EH1 L V IH0 SH",
-  elysian: "IH0 L IH1 ZH AH0 N",
-  eventide: "IY1 V AH0 N T AY2 D",
-  forsooth: "F ER0 S UW1 TH",
-  hadst: "HH AE1 D S T",
-  immoderate: "IH0 M AA1 D ER0 AH0 T",
-  lamplight: "L AE1 M P L AY2 T",
-  lissome: "L IH1 S AH0 M",
-  lorn: "L AO1 R N",
-  mayhap: "M EY1 HH AE2 P",
-  mayst: "M EY1 S T",
-  methinks: "M IY0 TH IH1 NG K S",
-  mistily: "M IH1 S T AH0 L IY0",
-  naiad: "N AY1 AE2 D",
-  "o'er": "AO1 R | OW1 ER0",
-  prithee: "P R IH1 DH IY0",
-  raiment: "R EY1 M AH0 N T",
-  repine: "R IH0 P AY1 N",
-  rivulet: "R IH1 V Y AH0 L AH0 T",
-  scepter: "S EH1 P T ER0",
-  sepulcher: "S EH1 P AH0 L K ER0",
-  sepulchre: "S EH1 P AH0 L K ER0",
-  shouldst: "SH UH1 D S T",
-  smite: "S M AY1 T",
-  smote: "S M OW1 T",
-  "thou'dst": "DH AW1 D S T",
-  "thou'lt": "DH AW1 L T",
-  "thou'rt": "DH AW1 R T",
-  varlet: "V AA1 R L AH0 T",
-  verily: "V EH1 R AH0 L IY0",
-  vesture: "V EH1 S CH ER0",
-  whereat: "W EH0 R AE1 T",
-  whereon: "W EH0 R AA1 N",
-  wouldst: "W UH1 D S T",
-  wraith: "R EY1 TH",
-  wreathe: "R IY1 DH",
+import { isVowel, listedWord, readProjectWords, SOUNDS } from "./pronounce.js"
 
-  // Nature and weather
-  aconite: "AE1 K AH0 N AY2 T",
-  burdock: "B ER1 D AA2 K",
-  camellia: "K AH0 M IY1 L Y AH0",
-  cattail: "K AE1 T EY2 L",
-  creeper: "K R IY1 P ER0",
-  dewdrop: "D UW1 D R AA2 P",
-  dragonfly: "D R AE1 G AH0 N F L AY2",
-  ginkgo: "G IH1 NG K OW0",
-  headland: "HH EH1 D L AH0 N D",
-  hoarfrost: "HH AO1 R F R AO2 S T",
-  hydrangea: "HH AY0 D R EY1 N JH AH0",
-  koi: "K OY1",
-  moonrise: "M UW1 N R AY2 Z",
-  moonset: "M UW1 N S EH2 T",
-  owlet: "AW1 L AH0 T",
-  persimmon: "P ER0 S IH1 M AH0 N",
-  pinecone: "P AY1 N K OW2 N",
-  plumtree: "P L AH1 M T R IY2",
-  shrew: "SH R UW1",
-  snowdrop: "S N OW1 D R AA2 P",
-  snowmelt: "S N OW1 M EH2 L T",
-  spiderweb: "S P AY1 D ER0 W EH2 B",
-  stamen: "S T EY1 M AH0 N",
-  thunderclap: "TH AH1 N D ER0 K L AE2 P",
-  vole: "V OW1 L",
-  windowsill: "W IH1 N D OW0 S IH2 L",
-  wisteria: "W IH0 S T IH1 R IY0 AH0",
+const fail = (call, message) => { throw new Error(`poetry-linting-rules: ${call}: ${message}`) }
+const lookUp = (word, call) => listedWord(word.toLowerCase().replaceAll("’", "'"))[0] ??
+  fail(call, `"${word}" isn't a word we know. Try another word that sounds like it.`)
 
-  // Programming
-  async: "EY1 S IH2 NG K",
-  breakpoint: "B R EY1 K P OY2 N T",
-  changelog: "CH EY1 N JH L AO2 G",
-  chatbot: "CH AE1 T B AA2 T",
-  cli: "S IY2 EH2 L AY1",
-  config: "K AH0 N F IH1 G | K AA1 N F IH0 G",
-  css: "S IY2 EH2 S EH1 S",
-  debounce: "D IY0 B AW1 N S",
-  debugger: "D IY0 B AH1 G ER0",
-  devops: "D EH1 V AA2 P S",
-  emoji: "IH0 M OW1 JH IY0",
-  enum: "IY1 N AH2 M",
-  eslint: "IY2 EH2 S L IH1 N T",
-  frontend: "F R AH1 N T EH2 N D",
-  hotfix: "HH AA1 T F IH2 K S",
-  ide: "AY2 D IY2 IY1",
-  iterate: "IH1 T ER0 EY2 T",
-  iterator: "IH1 T ER0 EY2 T ER0",
-  jira: "JH IH1 R AH0",
-  json: "JH EY1 S AH0 N | JH EY1 S AA2 N",
-  kotlin: "K AA1 T L IH0 N",
-  kubernetes: "K UW2 B ER0 N EH1 T IY0 Z",
-  linter: "L IH1 N T ER0",
-  localhost: "L OW1 K AH0 L HH OW2 S T",
-  mutex: "M Y UW1 T EH2 K S",
-  npm: "EH2 N P IY2 EH1 M",
-  polyfill: "P AA1 L IY0 F IH2 L",
-  readme: "R IY1 D M IY2",
-  rebase: "R IY0 B EY1 S",
-  recursion: "R IH0 K ER1 ZH AH0 N",
-  refactor: "R IY0 F AE1 K T ER0",
-  regex: "R EH1 G EH2 K S | R EH1 JH EH2 K S",
-  runtime: "R AH1 N T AY2 M",
-  segfault: "S EH1 G F AO2 L T",
-  semicolon: "S EH1 M IY0 K OW2 L AH0 N",
-  stacktrace: "S T AE1 K T R EY2 S",
-  tuple: "T UW1 P AH0 L | T AH1 P AH0 L",
-  typescript: "T AY1 P S K R IH2 P T",
-  webpack: "W EH1 B P AE2 K",
+// Gives a pronunciation its main stress if it has none, like "the"
+const stressed = pron => pron.some(s => s.endsWith("1")) ? pron
+  : pron.map((s, i) => i === pron.findIndex(isVowel) ? s.replace(/\d/, "1") : s)
 
-  // Names and other words
-  bonhomie: "B AA2 N AH0 M IY1 | B AA1 N AH0 M IY0",
-  ems: "EH1 M Z", // the German town, not the ambulance
-  eyck: "AY1 K",
-  odium: "OW1 D IY0 AH0 M",
-  row: "R AW1", // a quarrel
-  skellington: "S K EH1 L IH0 NG T AH0 N",
-  ume: "UW1 M EY0",
+// Said like these words run together: like("cube control"). The first word gets the main
+// stress, unless another is in capitals: like("super BASE")
+export const like = text => {
+  const call = `like(${JSON.stringify(text)})`
+  const words = typeof text === "string" ? text.trim().split(/\s+/) : []
+  if (!words[0]) fail(call, "needs some words, like \"cube control\"")
+  const loud = words.flatMap((w, i) => w.length > 1 && w === w.toUpperCase() && w !== w.toLowerCase() ? [i] : [])
+  if (loud.length > 1 && loud.length < words.length) fail(call, "put only one word in capitals, for the main stress")
+  const main = loud.length === 1 ? loud[0] : 0
+  return words.flatMap((word, i) => {
+    const pron = lookUp(word, call)
+    return i === main ? stressed(pron) : pron.map(s => s.replace("1", "2"))
+  }).join(" ")
+}
+
+const STARTS = {
+  "": "", b: "B", bl: "B L", br: "B R", ch: "CH", d: "D", dr: "D R", f: "F", fl: "F L", fr: "F R",
+  g: "G", gl: "G L", gr: "G R", h: "HH", j: "JH", k: "K", kl: "K L", kr: "K R", kw: "K W", l: "L", m: "M", n: "N",
+  p: "P", pl: "P L", pr: "P R", r: "R", s: "S", sh: "SH", shr: "SH R", sk: "S K", skr: "S K R", skw: "S K W",
+  sl: "S L", sm: "S M", sn: "S N", sp: "S P", spl: "S P L", spr: "S P R", st: "S T", str: "S T R", sv: "S V", sw: "S W",
+  t: "T", th: "TH", thr: "TH R", tr: "T R", tw: "T W", v: "V", w: "W", y: "Y", z: "Z", zh: "ZH",
+}
+
+// Rhymes with a word, after a different start: rhymes("nod", { start: "z" })
+export const rhymes = (word, { start } = {}) => {
+  const call = `rhymes(${JSON.stringify(word)}, { start: ${JSON.stringify(start)} })`
+  if (typeof word !== "string" || !word || /\s/.test(word)) fail(call, "needs one word to rhyme with")
+  if (typeof start !== "string" || !Object.hasOwn(STARTS, start))
+    fail(call, `start must be one of these sounds: ${Object.keys(STARTS).filter(Boolean).join(", ")}, or "" for none`)
+  const pron = stressed(lookUp(word, call))
+  return [STARTS[start], ...pron.slice(pron.findLastIndex(s => s.endsWith("1")))].filter(Boolean).join(" ")
+}
+
+// Exact sounds, for when nothing else fits: sounds("D", "IY1", "N", "OW0")
+export const sounds = (...codes) => {
+  for (const code of codes) if (!SOUNDS.has(code)) fail("sounds()", `"${code}" isn't a sound code`)
+  return codes.join(" ")
+}
+
+// An ESLint config that teaches the rules your words: { name: pronunciation, or a list of them }
+export const defineWords = words => {
+  const isObject = words !== null && typeof words === "object" && !Array.isArray(words)
+  const settings = isObject ? Object.fromEntries(Object.entries(words).map(([name, said]) =>
+    [name, Array.isArray(said) ? said.join(" | ") : said])) : words
+  readProjectWords(settings, "defineWords")
+  return { name: "poetry/words", settings: { poetry: { words: settings } } }
 }

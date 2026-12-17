@@ -1,13 +1,13 @@
 import { dictionary as cmu } from "cmu-pronouncing-dictionary"
-import { words } from "./words.js"
+import { words } from "./additions.js"
 
 const VOWELS = "AA AE AH AO AW AY EH ER EY IH IY OW OY UH UW".split(" ")
-const SOUNDS = new Set([...VOWELS.flatMap(v => [`${v}0`, `${v}1`, `${v}2`]),
+export const SOUNDS = new Set([...VOWELS.flatMap(v => [`${v}0`, `${v}1`, `${v}2`]),
   ..."B CH D DH F G HH JH K L M N NG P R S SH T TH V W Y Z ZH".split(" ")])
 
 // Checks words from a project's ESLint settings: { kubectl: "K UW1 B K AH0 T AH0 L" }
-const readProjectWords = settings => {
-  const fail = message => { throw new Error(`poetry-linting-rules: settings.poetry.words ${message}`) }
+export const readProjectWords = (settings, from = "settings.poetry.words") => {
+  const fail = message => { throw new Error(`poetry-linting-rules: ${from} ${message}`) }
   if (settings === null || typeof settings !== "object" || Array.isArray(settings))
     fail("must be an object, like { kubectl: \"K UW1 B K AH0 T AH0 L\" }")
   return new Map(Object.entries(settings).map(([name, said]) => {
@@ -38,12 +38,13 @@ export const useWords = (settings = NONE) => {
   state = states.get(settings)
 }
 
-// Pronunciations as arrays of sounds: from the project if it has the word, or else from
-// the dictionary and our additions to it
-const listed = word => state.words.get(word) ?? [
+// Pronunciations from the dictionary and our additions to it, as arrays of sounds.
+// A project's own words come first
+export const listedWord = word => [
   ...[word, `${word}(2)`, `${word}(3)`, `${word}(4)`].filter(k => Object.hasOwn(cmu, k)).map(k => cmu[k]),
   ...(Object.hasOwn(words, word) ? words[word].split(" | ") : []),
 ].map(pron => pron.split(" "))
+const listed = word => state.words.get(word) ?? listedWord(word)
 
 const VOICELESS = new Set(["P", "T", "K", "F", "TH"]), HISSING = new Set(["S", "Z", "SH", "ZH", "CH", "JH"])
 const addS = end => HISSING.has(end) ? ["AH0", "Z"] : VOICELESS.has(end) ? ["S"] : ["Z"]

@@ -120,42 +120,49 @@ Words are looked up in the [CMU Pronouncing Dictionary](https://www.npmjs.com/pa
 
 Limits:
 
-- Modern American English only, and only words in the dictionary or [our additions](src/words.js), with or without a simple ending ("tearless", "wing'd").
+- Modern American English only, and only words in the dictionary or [our additions](src/additions.js), with or without a simple ending ("tearless", "wing'd").
 - Two-word rhymes work when the last word is one soft syllable ("needed" / "she did"). Three-word rhymes aren't recognized.
 - A last line that stops short isn't checked for rhyme, so you don't get rhyme errors while typing it. `poetry/meter` still reports the line.
 
 ## Your own words
 
-For names and terms only your project uses, add them in your ESLint config. Every rule then knows them:
+For names and terms only your project uses, describe how they sound in your ESLint config. Every rule then knows them:
 
 ```js
+// eslint.config.js or eslint.config.ts
+import poetry from "poetry-linting-rules"
+import { defineWords, like, rhymes } from "poetry-linting-rules/words"
+
 export default [
   poetry.configs.recommended,
-  {
-    settings: {
-      poetry: {
-        words: {
-          kubectl: "K UW1 B K AH0 T AH0 L",
-          zod: "Z AA1 D",
-          gif: "G IH1 F | JH IH1 F",
-        },
-      },
-    },
-  },
+  defineWords({
+    kubectl: like("cube control"),
+    supabase: like("super BASE"),
+    zod: rhymes("nod", { start: "z" }),
+    gif: [rhymes("if", { start: "g" }), rhymes("if", { start: "j" })],
+  }),
 ]
 ```
 
-Use `|` between pronunciations. Your entry replaces the built-in one, so you can also correct a word. [Adding a word](#adding-a-word) explains the sounds.
+- **`like(words)`** runs words together. The first gets the main stress, unless you put another in capitals.
+- **`rhymes(word, { start })`** swaps the sound before the rhyme. Use `start: ""` for none.
+- **`sounds(...codes)`** takes exact [sound codes](#adding-a-word), for when nothing else fits.
+
+Give a list if a word can be said several ways. Endings like -s and -ed are worked out for you. Your entry replaces the built-in one, so you can also correct a word.
+
+In TypeScript, or JavaScript with `// @ts-check`, your editor suggests starting sounds and underlines words the linter doesn't know. That adds about a second to type checking, only in projects that import `poetry-linting-rules/words`.
+
+The helpers return sound codes, so you can also write them yourself under `settings.poetry.words`.
 
 ## Adding a word
 
-If `poetry/structure` says it can't pronounce a word other people would use too, add it to [`src/words.js`](src/words.js):
+If `poetry/structure` says it can't pronounce a word other people would use too, add it to [`src/additions.js`](src/additions.js):
 
 ```js
 dragonfly: "D R AE1 G AH0 N F L AY2",
 ```
 
-Vowels end in a number: 1 for the main stress, 2 for a lighter one, 0 for none. To find the sounds, look up words that rhyme with it in the [CMU dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict). Endings like -s, -ed, -ing and -less are worked out for you.
+Vowels end in a number: 1 for the main stress, 2 for a lighter one, 0 for none. To find the sounds, use the [helpers](#your-own-words): `like("dragon fly")` returns them. Then run `npm run update-known`. Endings like -s, -ed, -ing and -less are worked out for you.
 
 ## Adding a form
 
