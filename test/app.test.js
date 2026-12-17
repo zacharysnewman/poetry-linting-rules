@@ -12,7 +12,7 @@ test("every example is credited to a real source", () => {
     assert.ok(Number(poem.year.match(/\d{4}/)[0]) < 1929, `${poem.title} may not be in the public domain`)
   }
 })
-test("the poem that starts open keeps its rules", () => {
+test("the first poem for each form keeps its rules", () => {
   // classics.test.js covers the rest
   for (const [form, [{ title, lines }]] of Object.entries(examples))
     assert.deepEqual(lint(form, lines).problems.filter(p => p.kind !== "repeat"), [], title)

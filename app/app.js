@@ -255,7 +255,7 @@ $("copy").onclick = async () => {
 }
 
 // ---- Lists of poems that open one at a time, for real poems and the drawer
-// items: [{ key, title, by, lines, actions }], open: the key of the one that starts open
+// items: [{ key, title, by, lines, actions }], open: the key of one to show open, if any
 const FIRST = 8
 const drawList = (id, items, open, all) => {
   const list = $(id), more = $(`${id}-all`)
@@ -288,7 +288,7 @@ const drawShelf = () => {
   $("kind").textContent = poems ? "Published, in the public domain, and free to borrow from." : "We haven’t found any in the public domain yet, so there are none to show."
   drawList("list", (poems ?? []).map(p => ({ key: p.title, title: p.title, by: `${p.author}, ${p.year}`, lines: p.lines, actions: [
     button("Write from this one", () => toEditor(p.title, fromExample(p))),
-    make("a", { href: p.source, target: "_blank", rel: "noopener", textContent: "Source" })] })), poems?.[0].title)
+    make("a", { href: p.source, target: "_blank", rel: "noopener", textContent: "Source" })] })))
   markShelf()
 }
 // Even the greats bend a rule now and then
@@ -309,19 +309,19 @@ const day = at => {
   const d = new Date(at), thisYear = d.getFullYear() === new Date().getFullYear()
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric", ...(thisYear ? {} : { year: "numeric" }) })
 }
-// Opens the poem named, or else keeps the same one open, or else the first
-const drawSaved = open => {
-  const was = openIn("saved"), first = !$("saved").children.length, all = $("saved").children.length > FIRST
+// Keeps the same poem open, if one was
+const drawSaved = () => {
+  const open = openIn("saved"), all = $("saved").children.length > FIRST
   $("where").textContent = poems.length ? (mine ? "Only you can see these." : "Kept in this browser only.") : "Poems you save will be kept here."
   drawList("saved", poems.filter(p => FORMS[p.form]).map(p => {
     const name = p.title || p.lines.find(Boolean)
     return { key: p.id, title: name, by: `${p.form[0].toUpperCase()}${p.form.slice(1)}${p.credit ? ` ${creditText(p).replace(/^After/, "after")}` : ""}. Saved ${day(p.at)}`, lines: p.lines, actions: [
       button("Edit", () => { state.form = p.form; toEditor(name, { title: p.title, lines: [...p.lines], id: p.id, ...(p.credit ? { credit: p.credit } : {}) }) }),
       button("Delete", () => drop(p), "plain")] }
-  }), open ?? was ?? (first ? poems[0]?.id : undefined), all)
+  }), open, all)
 }
 const put = async p => {
-  poems = [p, ...poems.filter(x => x.id !== p.id)].sort((a, b) => b.at - a.at); drawSaved(p.id)
+  poems = [p, ...poems.filter(x => x.id !== p.id)].sort((a, b) => b.at - a.at); drawSaved()
   if (mine) await mine.doc(p.id).set(p); else local(poems)
 }
 const drop = async p => {

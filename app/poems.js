@@ -1,6 +1,6 @@
 // Every poem in the app. Only real, published poems in the public domain, copied from the source.
 // Poems without a title of their own are named by their first line or their place in a sequence.
-// The first in each list starts open, and must keep all its form's rules. The tests run the rest
+// The first in each list is the one to show off, and must keep all its form's rules. The tests run the rest
 // too: test/flagged.txt lists the ones that bend a rule.
 export const examples = {
   limerick: [
