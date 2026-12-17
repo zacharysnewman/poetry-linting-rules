@@ -2,29 +2,30 @@ import { prons, stress, syllables } from "./pronounce.js"
 
 const spoken = meter => [...meter].map(c => c === "/" ? "DUM" : "da").join("-")
 // Small words that verse often says softly, as in "to feed upon rabbits"
-const SOFT_WORDS = new Set(("about above across after again against along among any around because before behind below " +
+const SOFT_WORDS = new Set(("about above across after again against along among any around because before behind being below " +
   "beneath beside between beyond every having into many never only other over under until unto upon very within without").split(" "))
 
 // A weak syllable can never carry the beat. A strong one can only miss it in a soft word,
-// or in a word with another strong syllable to carry it ("an ENgineer WORKing")
-const fits = (word, s, meter) => {
+// in a word with another strong syllable to carry it ("an ENgineer WORKing"), or in the word that
+// opens a line ("eating APples and PEARS")
+const fits = (word, s, meter, opens) => {
   if (meter.length < s.length) return false
   const strong = [...s].filter(c => c === "/").length
-  const canSoften = SOFT_WORDS.has(word) || (strong > 1 && meter.slice(0, s.length).includes("/"))
+  const canSoften = opens || SOFT_WORDS.has(word) || (strong > 1 && meter.slice(0, s.length).includes("/"))
   return [...s].every((c, i) => c === "." || c === meter[i] || (c === "/" && canSoften))
 }
 
 // What can be left of the meter after saying a word, over all its readings and pronunciations
-const remainders = (word, meter) => word.readings.flatMap(reading =>
-  reading.reduce((lefts, w) => lefts.flatMap(left =>
-    prons(w).map(stress).filter(s => fits(w, s, left)).map(s => left.slice(s.length))), [meter]))
+const remainders = (word, meter, opens) => word.readings.flatMap(reading =>
+  reading.reduce((lefts, w, i) => lefts.flatMap(left =>
+    prons(w).map(stress).filter(s => fits(w, s, left, opens && i === 0)).map(s => left.slice(s.length))), [meter]))
 
 // Read as far into the meter as any reading allows.
 // at = index of the word that breaks it (or the word count), left = meter still unused there
 const furthest = (words, meter, at = 0) => {
   let best = { at, left: meter }
   if (at === words.length) return best
-  for (const left of new Set(remainders(words[at], meter))) {
+  for (const left of new Set(remainders(words[at], meter, at === 0))) {
     const next = furthest(words, left, at + 1)
     if (next.at > best.at || (next.at === best.at && next.left.length < best.left.length)) best = next
   }

@@ -9,6 +9,7 @@ testRule("meter", {
     { name: "soft ending", code: limerick({ 1: "A coder who wanted a kettle" }) },
     { name: "soft small word", code: limerick({ 1: "He lived upon nothing but rhyme" }) },
     { name: "two strong syllables", code: limerick({ 1: "An engineer working on rhyme" }) },
+    { name: "strong opening word", code: limerick({ 3: "Eating apples and pears" }) },
     { name: "numbers", code: limerick({ 1: "A coder who wanted 11" }) },
     { name: "unreadable words are left to structure", code: limerick({ 1: "A blorptypes" }) },
     { name: "forms without meter", code: haiku() },

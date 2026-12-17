@@ -50,14 +50,14 @@ export const classics = {
   // Edward Lear, A Book of Nonsense (1846)
   beard: `
   There was an Old Man with a beard,
-  Who said, "It is just as I feared!
+  Who said, "It is just as I feared!--
   Two Owls and a Hen,
   Four Larks and a Wren,
   Have all built their nests in my beard!"
 `,
   chin: `
-  There was a Young Lady whose chin
-  Resembled the point of a pin;
+  There was a Young Lady whose chin,
+  Resembled the point of a pin:
   So she had it made sharp,
   And purchased a harp,
   And played several tunes with her chin.
@@ -67,10 +67,10 @@ export const classics = {
   Who was horribly bored by a Bee;
   When they said, "Does it buzz?"
   He replied, "Yes, it does!
-  It's a regular brute of a Bee!"
+  "It's a regular brute of a Bee!"
 `,
   habits: `
-  There was an Old Person whose habits
+  There was an Old Person whose habits,
   Induced him to feed upon Rabbits;
   When he'd eaten eighteen,
   He turned perfectly green,
@@ -78,7 +78,7 @@ export const classics = {
 `,
   nose: `
   There was an Old Man with a nose,
-  Who said, "If you choose to suppose
+  Who said, "If you choose to suppose,
   That my nose is too long,
   You are certainly wrong!"
   That remarkable Man with a nose.
@@ -159,8 +159,8 @@ export const others = {
     wren: `
   Sir Christopher Wren
   Said, "I am going to dine with some men.
-  If anyone calls
-  Say I am designing St. Paul's."
+  "If anybody calls
+  "Say I am designing St. Paul's."
 `,
   },
   // Adelaide Crapsey, who invented the form, from Verse (1915)

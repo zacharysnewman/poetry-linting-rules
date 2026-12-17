@@ -116,13 +116,23 @@ Any four digits from 1001 to 2099 without a comma are treated as a possible year
 
 ## How it works
 
-Words are looked up in the [CMU Pronouncing Dictionary](https://www.npmjs.com/package/cmu-pronouncing-dictionary), so syllables and rhymes come from sounds, not spelling. If a word has several pronunciations ("fire" can be one syllable or two), a line passes if any of them fit.
+Words are looked up in the [CMU Pronouncing Dictionary](https://www.npmjs.com/package/cmu-pronouncing-dictionary), so syllables and rhymes come from sounds, not spelling. If a word has several pronunciations ("fire" can be one syllable or two), a line passes if any of them fit. It also allows common squeezes from verse, like "flower" or "heav'nly" losing a syllable.
 
 Limits:
 
-- Modern American English only, and only words in the dictionary.
+- Modern American English only, and only words in the dictionary or [our additions](src/words.js), with or without a simple ending ("tearless", "wing'd").
 - Two-word rhymes work when the last word is one soft syllable ("needed" / "she did"). Three-word rhymes aren't recognized.
 - A last line that stops short isn't checked for rhyme, so you don't get rhyme errors while typing it. `poetry/meter` still reports the line.
+
+## Adding a word
+
+If `poetry/structure` says it can't pronounce a real word, add it to [`src/words.js`](src/words.js):
+
+```js
+dragonfly: "D R AE1 G AH0 N F L AY2",
+```
+
+Vowels end in a number: 1 for the main stress, 2 for a lighter one, 0 for none. To find the sounds, look up words that rhyme with it in the [CMU dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict). Endings like -s, -ed, -ing and -less are worked out for you.
 
 ## Adding a form
 
@@ -143,3 +153,5 @@ npm run lint
 ```
 
 Each rule's valid and invalid examples are in `test/rules/`. `test/poems.js` has good poems, including public domain classics, that guard against false alarms. If a good poem gets flagged, add it there.
+
+`test/classics/` has over 100 public domain poems with their sources. Some get flagged, because poets bend the rules and accents change. `flagged.txt` lists each one, and the tests fail if that list changes. After checking that a change is an improvement, update it with `npm run update-classics`.

@@ -64,6 +64,9 @@ export const ending = (words, meters = []) => {
       : (before?.readings ?? []).flatMap(b => twoWords(b.at(-1), word)).map(s => ({ ...s, span: both }))
   })
   if (!two.length || (hard && !soft)) return { ...last, readable: true, sounds: one }
+  const light = last.readings.some(r => LIGHT.has(r.at(-1)))
+  // A weighty last word may carry the rhyme even if the meter says otherwise: "swallowing a dish"
+  if (!light) return { ...last, readable: true, sounds: [...one, ...two] }
   return { ...two[0].span, readable: true, sounds: hard === soft ? [...two, ...one] : two }
 }
 

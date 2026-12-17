@@ -11,6 +11,7 @@ testRule("rhyme", {
       ["He went to the cellar", "And tried hard to tell her"],
       ["He started to do it", "And then he went through it"],
     ].map(([a, b]) => ({ name: `two words: ${a} / ${b}`, code: limerick({ 3: a, 4: b }) })),
+    { name: "weighty last word", code: limerick({ 3: "But in swallowing a dish", 4: "That was quite full of fish" }) },
     { name: "repeats are left to no-repeat", code: limerick({ 5: "The build would go red all the time" }) },
     { name: "any reading of a number", code: limerick({ 3: "We set off again", 4: "At a time like 10:30, or ten" }) },
     { name: "unfinished last line", code: limerickOf("A coder who wanted to rhyme", "Had types") },
