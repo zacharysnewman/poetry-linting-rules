@@ -188,7 +188,28 @@ export const words = {
   typescript: "T AY1 P S K R IH2 P T",
   webpack: "W EH1 B P AE2 K",
 
+  // Forms of poem, and words from them
+  adorer: "AH0 D AO1 R ER0",
+  bashan: "B EY1 SH AH0 N",
+  bying: "B AY1 IH0 NG",
+  candahar: "K AE2 N D AH0 HH AA1 R",
+  coquette: "K OW0 K EH1 T",
+  ghazal: "G AH1 Z AH0 L",
+  hecate: "HH EH1 K AH0 T IY0",
+  mignonette: "M IH2 N Y AH0 N EH1 T",
+  pantoum: "P AE0 N T UW1 M",
+  persephone: "P ER0 S EH1 F AH0 N IY0",
+  rondeau: "R AA1 N D OW0",
+  scimitar: "S IH1 M AH0 T ER0 | S IH1 M AH0 T AA2 R",
+  sestina: "S EH0 S T IY1 N AH0",
+  triolet: "T R IY1 AH0 L EH2 T",
+  vexation: "V EH0 K S EY1 SH AH0 N",
+  villanelle: "V IH2 L AH0 N EH1 L",
+
   // Words whose other pronunciation the dictionary lacks
+  arise: "AH0 R AY1 Z",
+  forehead: "F AO1 R IH0 D", // to rhyme with "horrid"
+  proffer: "P R AO1 F ER0",
   been: "B IY1 N", // British
   cadiz: "K EY1 D IH0 Z | K EY1 D IY0 Z", // as the English once said it
   cortez: "K AO1 R T EH2 Z",

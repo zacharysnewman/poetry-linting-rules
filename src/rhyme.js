@@ -55,7 +55,7 @@ const LIGHT = new Set(("a am an are at be been by can could did do does for from
 
 // Where a line's rhyme starts, and every way it can sound:
 // { start, end, text, readable, sounds: [{ key, onset, rhyme, span: { start, end, text } }] }
-export const ending = (words, meters = []) => {
+export const ending = (words, meters = [], light = false) => {
   const last = words.at(-1), before = words.at(-2)
   // A word we can't pronounce can still be compared by spelling
   if (!last.readings.length) return { ...last, readable: false, sounds: [{ key: last.text, span: last }] }
@@ -64,7 +64,7 @@ export const ending = (words, meters = []) => {
     return patterns.length > 0 && words.every(w => w.readings.length) && !meterProblem(words, patterns)
   }
   const hard = scans(false), soft = scans(true)
-  const verse = meters.some(m => typeof m !== "string")
+  const verse = light || meters.some(m => typeof m !== "string")
   const one = last.readings.flatMap(r => [...oneWord(r.at(-1)), ...(verse ? lightEnding(r.at(-1)) : [])]).map(s => ({ ...s, span: last }))
   const both = before && { start: before.start, end: last.end, text: `${before.text} ${last.text}` }
   const two = last.readings.flatMap(r => {
@@ -75,9 +75,9 @@ export const ending = (words, meters = []) => {
       : (before?.readings ?? []).flatMap(b => twoWords(b.at(-1), word)).map(s => ({ ...s, span: both }))
   })
   if (!two.length || (hard && !soft)) return { ...last, readable: true, sounds: one }
-  const light = last.readings.some(r => LIGHT.has(r.at(-1)))
+  const small = last.readings.some(r => LIGHT.has(r.at(-1)))
   // A weighty last word may carry the rhyme even if the meter says otherwise: "swallowing a dish"
-  if (!light) return { ...last, readable: true, sounds: [...one, ...two] }
+  if (!small) return { ...last, readable: true, sounds: [...one, ...two] }
   return { ...two[0].span, readable: true, sounds: hard === soft || verse ? [...two, ...one] : two }
 }
 

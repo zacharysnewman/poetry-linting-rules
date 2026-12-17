@@ -70,6 +70,12 @@ The rules go by the tag's name, so you can also define your own tags. If your co
 | `ottavaRima` | 8, 16, 24… | Iambic pentameter, ABABABCC |
 | `heroicCouplets` | 2, 4, 6… | Iambic pentameter, AA BB CC |
 | `terzaRima` | 4 or more | Iambic pentameter, ABA BCB CDC, closing on a line or couplet |
+| `triolet` | 8 | ABAAABAB; line 1 returns as lines 4 and 7, line 2 as line 8 |
+| `rondeau` | 15 | AABBA AAB AABBA, with the opening words of line 1 as lines 9 and 15 |
+| `villanelle` | 19 | ABA five times, then ABAA; lines 1 and 3 take turns returning |
+| `pantoum` | 8, 12, 16… | ABAB; lines 2 and 4 return as lines 1 and 3 of the next stanza |
+| `ghazal` | 10, 12, 14… | Couplets that end on the same words, with a rhyme just before them |
+| `sestina` | 39 | Six end words in a set rotation, all six in the last three lines |
 
 More are planned in the [roadmap](ROADMAP.md).
 
@@ -86,6 +92,7 @@ More are planned in the [roadmap](ROADMAP.md).
 | `poetry/syllables` | error | syllable forms | Lines with the wrong syllable count |
 | `poetry/meter` | warn | limerick, iambic forms | Lines that don't scan |
 | `poetry/rhyme` | error | forms that rhyme | Lines that break the rhyme scheme |
+| `poetry/refrain` 💡 | warn | triolet, rondeau, villanelle, pantoum, ghazal, sestina | Lines and words that should come back but don't |
 | `poetry/no-repeat` ⚙️ | warn | forms that rhyme | A word rhymed with itself |
 | `poetry/no-eye-rhyme` | warn | forms that rhyme | Words that look alike but don't rhyme, like "cough" / "bough" |
 | `poetry/no-old-rhymes` | warn | forms that rhyme | Words that older poets rhymed but that don't rhyme now, like "love" / "prove" or "memory" / "die" |
@@ -126,6 +133,16 @@ limerick`
   That angry Old Man of Quebec.${/* eslint-disable-line poetry/no-repeat */""}
 `
 ```
+
+### Refrains
+
+`poetry/refrain` compares words, not punctuation or capitals, so a line can come back as a question. Where a line is different, your editor offers to bring the first one back. It isn't autofixed, since many poets change a refrain on purpose.
+
+- **Rondeau:** line 9 can be any opening words of line 1. Line 15 then has to match it.
+- **Ghazal:** the refrain is whatever line 2 shares with most of the lines that should end alike. The rhyme is checked on the word before it.
+- **Triolet, villanelle and pantoum:** a returning line isn't reported as a word rhymed with itself.
+
+These forms have no set meter, and a pantoum doesn't have to end on its first line.
 
 ### Repeated words
 
@@ -240,4 +257,4 @@ npm run lint
 
 Each rule's valid and invalid examples are in `test/rules/`. `test/poems.js` has good poems, including public domain classics, that guard against false alarms. If a good poem gets flagged, add it there.
 
-The tests also run on every poem in `app/poems.js`, over 250 of them, and every one has to pass. Where a poet really does break a rule, the poem's `bends` lists the exact line, rule and words.
+The tests also run on every poem in `app/poems.js`, over 300 of them, and every one has to pass. Where a poet really does break a rule, the poem's `bends` lists the exact line, rule and words.

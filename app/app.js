@@ -26,20 +26,29 @@ const FORMS = {
   terzaRima: [4, "Terza rima", "terza rima", "Threes that lock together: the middle line of each sets up the next. Finish on one line or two.", "three"],
   ottavaRima: [8, "Ottava rima", "ottava rima", "Eight-line verses: six lines trading two rhymes, then a couplet that’s good for a joke.", "verse"],
   rhymeRoyal: [7, "Rhyme royal", "rhyme royal", "Seven-line verses, rhymed ABABBCC.", "verse"],
+  triolet: [8, "Triolet", "triolets", "Eight short lines, and you only write five. Line 1 comes back twice, and line 2 ends the poem."],
+  rondeau: [15, "Rondeau", "rondeaus", "Two rhymes all the way through. The opening words of line 1 come back on their own, twice."],
+  villanelle: [19, "Villanelle", "villanelles", "Lines 1 and 3 take turns coming back, then meet at the end."],
+  pantoum: [8, "Pantoum", "pantoums", "Lines 2 and 4 of each verse come back as lines 1 and 3 of the next. Many end on the line they began with.", "verse"],
+  ghazal: [10, "Ghazal", "ghazals", "At least five couplets, each a thought of its own. Lines 1 and 2, then every second line, end on the same words, with a rhyme just before them.", "couplet"],
+  sestina: [39, "Sestina", "sestinas", "No rhymes. Six words take turns ending the lines, in a new order each verse, and the last three lines fit in all six."],
 }
 const FAMILIES = {
   "Light verse": ["limerick", "clerihew"],
   "By syllable": ["haiku", "senryu", "tanka", "cinquain", "lune", "fib", "nonet", "etheree"],
   "Sonnets": ["shakespeareanSonnet", "petrarchanSonnet", "spenserianSonnet"],
   "Verses": ["ballad", "rubaiyat", "heroicCouplets", "terzaRima", "ottavaRima", "rhymeRoyal"],
+  "Refrains": ["triolet", "rondeau", "villanelle", "pantoum", "ghazal", "sestina"],
 }
 const formName = form => form.endsWith("Sonnet") ? `${FORMS[form][1]} sonnet` : FORMS[form][1]
 // How many lines each "Add a verse" adds
-const STEP = { ballad: 4, rubaiyat: 4, heroicCouplets: 2, terzaRima: 3, ottavaRima: 8, rhymeRoyal: 7 }
+const STEP = { ballad: 4, rubaiyat: 4, heroicCouplets: 2, terzaRima: 3, ottavaRima: 8, rhymeRoyal: 7, pantoum: 4, ghazal: 2 }
+// Where the verses start in forms of a set length, for copying and reading
+const VERSES = { shakespeareanSonnet: [4, 8, 12], petrarchanSonnet: [8], spenserianSonnet: [4, 8, 12], rondeau: [5, 9], villanelle: [3, 6, 9, 12, 15], sestina: [6, 12, 18, 24, 30, 36] }
 const RHYMED = form => !FAMILIES["By syllable"].includes(form)
 const RULES = [
   ["syllables", "Count syllables", "Each line keeps to its number"], ["meter", "Keep the beat", "Limericks bounce, and sonnets march"],
-  ["rhyme", "Rhyme where it should", ""], ["no-repeat", "No rhyming a word with itself", ""],
+  ["refrain", "Bring lines back", "For triolets, villanelles and others that repeat"], ["rhyme", "Rhyme where it should", ""], ["no-repeat", "No rhyming a word with itself", ""],
   ["lear", "Except in the last line", "Edward Lear did it all the time", false],
   ["no-eye-rhyme", "No rhymes that only look right", "Such as cough and bough"],
   ["no-old-rhymes", "No old rhymes", "Such as love and prove, which poets once rhymed"], ["no-old-words", "Point out old words", "Such as hath and o’er"],
@@ -58,7 +67,8 @@ const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catc
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {} }
 // The real poem a draft started as, if it did
 const realOf = (form, credit) => credit && examples[form]?.find(p => p.title === credit.title && p.author === credit.author)
-const draft = () => state.drafts[state.form] ??= { title: "", lines: [] }
+// Each form opens with a real poem, if we have one, until it's cleared or written over
+const draft = () => state.drafts[state.form] ??= examples[state.form] ? fromExample(examples[state.form][0]) : { title: "", lines: [] }
 // Any-length forms show whole verses, with room for what's written
 const size = () => {
   const start = FORMS[state.form][0], step = STEP[state.form], extra = draft().room ?? 0
@@ -76,6 +86,7 @@ const rows = []
 const say = (text, action, run) => {
   $("say").replaceChildren(text, ...(action ? [" ", button(action, () => { $("say").textContent = ""; run() }, "plain")] : []))
 }
+const STARTED = "A real one to start you off. Clear it to write your own."
 const drawForms = () => {
   const family = Object.keys(FAMILIES).find(f => FAMILIES[f].includes(state.form))
   $("families").replaceChildren(...Object.keys(FAMILIES).map(f => {
@@ -91,12 +102,13 @@ const drawForms = () => {
 const open = () => {
   at = 0; typing = -1; teaching = null; wasDone = null; rows.length = 0
   drawForms()
+  if (!state.drafts[state.form] && tools) say(examples[state.form] ? STARTED : "")
   $("title").value = draft().title
   const count = size(), more = FORMS[state.form][4]
   $("grow").hidden = !more; $("grow").textContent = `Add a ${more}`
   $("lines").replaceChildren(...Array.from({ length: count }, (_, i) => {
     const under = make("div", { ariaHidden: "true" }), pen = make("textarea", { id: `line-${i}`, rows: 1, value: draft().lines[i] ?? "", spellcheck: true,
-      ariaLabel: `Line ${i + 1}`, placeholder: draft().lines.some(Boolean) || i ? "" : "Start here", enterKeyHint: i < count - 1 || more ? "next" : "done" })
+      ariaLabel: `Line ${i + 1}`, enterKeyHint: i < count - 1 || more ? "next" : "done" })
     const knit = make("div", { className: "knit" }), notes = make("div")
     pen.setAttribute("aria-describedby", `notes-${i}`); notes.id = `notes-${i}`
     pen.onfocus = () => { at = i; if (tools) suggest() }
@@ -136,6 +148,8 @@ $("grow").onclick = addVerse
 const grow = () => [$("title"), ...rows.map(r => r.pen)].forEach(pen => { pen.style.height = "auto"; pen.style.height = `${pen.scrollHeight}px` })
 const changed = () => {
   const d = draft(), lines = rows.map(r => r.pen.value)
+  // An empty page someone chose stays empty
+  d.cleared = !lines.some(l => l.trim()) && Boolean(examples[state.form])
   d.lines = lines; d.title = $("title").value
   if (d.credit && !lines.some(l => l.trim())) delete d.credit
   grow(); drawCredit(); keep(); check()
@@ -159,9 +173,13 @@ const WORDING = {
   eye: d => `“${d.a}” and “${d.b}” look alike, but don’t rhyme.`,
   oldRhyme: d => `“${d.a}” and “${d.b}” rhymed in older poems, but they don’t now.`, old: (d, t) => `“${t}” is an old word.`,
   homophone: d => `“${d.a}” and “${d.b}” sound the same where they rhyme. Try a new first sound.`,
+  line: d => `Line ${d.from} comes back here.`, opening: d => `Use just the first few words of line ${d.from} here.`,
+  ending: d => `This line should end with “${d.words}”.`, none: () => "End the first two lines on the same words.",
+  closing: d => `The last three lines still need ${d.words.split(", ").map(w => `“${w}”`).join(", ")}.`,
   spell: (d, t) => `Write “${t}” in words?`, choose: (d, t) => `Write “${t}” in words?`,
 }
-const MEH = new Set(["few", "short", "breaks", "long", "repeat", "homophone", "eye", "oldRhyme", "old", "spell", "choose", "unknown"])
+const MEH = new Set(["few", "short", "breaks", "long", "repeat", "homophone", "eye", "oldRhyme", "old", "line", "opening", "ending", "none", "closing", "spell", "choose", "unknown"])
+const WHOLE = ["few", "many", "short", "breaks", "long", "line", "opening", "closing"]
 
 // The rules work in lowercase; show words the way they were written
 const written = (word, lines) => word && (lines.join("\n").match(new RegExp(`(?<![\\p{L}'’])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]").replace(/ /g, "[^\\p{L}\\n]+")}(?![\\p{L}'’])`, "iu"))?.[0] ?? word)
@@ -178,21 +196,25 @@ const check = () => {
   if (pressing) { waiting = true; return }
   if (!tools) { rows.forEach(r => r.knit.replaceChildren()); return }
   const lines = rows.map(r => r.pen.value)
-  const { problems, progress, missing, groups, starts } = tools.lint(state.form, lines, { words: state.words, off: off(), lastLineMayRepeat: Boolean(state.off.lear), real: realOf(state.form, draft().credit) })
+  const { problems, progress, missing, groups, endWords, cues, starts } = tools.lint(state.form, lines, { words: state.words, off: off(), lastLineMayRepeat: Boolean(state.off.lear), real: realOf(state.form, draft().credit) })
   rows.forEach((row, i) => {
     const text = lines[i], here = document.activeElement === row.pen
     let mine = problems.filter(p => p.line === i)
     // Don't nag about a line or word that's still being typed
     if (here) mine = mine.filter(p => p.kind !== "few" && p.kind !== "short")
     if (typing === i) mine = mine.filter(p => p.end < text.trimEnd().length || /\s$/.test(text) && p.kind === "unknown")
-    paint(row, text, mine); stitches(row, progress[i], i)
+    paint(row, text, mine); stitches(row, progress[i], i); bringBack(row, cues[i], text, i)
     note(row, mine, text, i, lines)
   })
-  // Letter the rhyme scheme in order: A, B, C...
-  const seen = []
+  // Letter the rhyme scheme in order: A, B, C... A line with no partner gets none in a ghazal
+  const seen = [], marks = groups ?? (endWords || null), alone = g => g === -1 || state.form === "ghazal" && marks.filter(x => x === g).length < 2
   rows.forEach((row, i) => {
-    if (groups && !seen.includes(groups[i])) seen.push(groups[i])
-    row.letter.textContent = groups ? String.fromCharCode(65 + seen.indexOf(groups[i]) % 26) : ""
+    const letter = marks && !alone(marks[i])
+    if (letter && !seen.includes(marks[i])) seen.push(marks[i])
+    // A rondeau's refrain stands outside its rhymes
+    const refrain = state.form === "rondeau" && (i === 8 || i === 14)
+    row.letter.textContent = refrain ? "R" : letter ? String.fromCharCode(65 + seen.indexOf(marks[i]) % 26) : ""
+    row.letter.title = refrain ? "The refrain" : !letter ? "" : endWords ? "Lines with the same letter end on the same word" : "Lines with the same letter rhyme"
     row.letter.parentElement.classList.toggle("gap", starts[i] && state.form !== "heroicCouplets")
   })
   partners = groups
@@ -203,7 +225,7 @@ const check = () => {
 const paint = (row, text, mine) => {
   const parts = []; let done = 0
   // The whole-line notes have stitches of their own, so only words get a wavy line
-  for (const p of mine.filter(p => !["few", "many", "short", "breaks", "long"].includes(p.kind)).sort((a, b) => a.start - b.start)) {
+  for (const p of mine.filter(p => !WHOLE.includes(p.kind)).sort((a, b) => a.start - b.start)) {
     if (p.start < done) continue
     parts.push(text.slice(done, p.start), make("mark", { textContent: text.slice(p.start, p.end), className: MEH.has(p.kind) ? "meh" : "" })); done = p.end
   }
@@ -216,6 +238,16 @@ const stitches = (row, p, i) => {
   row.knit.append(make("span", { textContent: p.done ? "" : `${p.have} of ${p.want}` }))
   row.knit.role = "img"; row.knit.ariaLabel = p.done ? "All stitches in" : `${p.have} of ${p.want} syllables`
 }
+// Shows what a line should bring back while there's still room for it
+const bringBack = (row, cue, text, i) => {
+  const empty = !text.trim(), ends = cue && ["word", "ending"].includes(cue.kind), has = ends && cue.words.join(" ") === words(text).slice(-cue.words.length).join(" ")
+  row.pen.placeholder = empty && cue?.text ? cue.text : i === 0 && !rows.some(r => r.pen.value) ? "Start here" : ""
+  if (!cue || (!empty && (!ends || has) && cue.kind !== "closing")) return
+  if (cue.text) row.knit.append(button(`Bring back line ${cue.from}`, () => { row.pen.value = cue.text; changed(); (rows[i + 1]?.pen ?? row.pen).focus() }, "back"))
+  else row.knit.append(make("span", { textContent: cue.kind === "opening" ? `The first few words of line ${cue.from}` : cue.kind === "closing" ? `Still to fit in: ${cue.words.join(", ")}`
+    : `Ends with “${cue.words.join(" ")}”` }))
+}
+const words = text => (text.toLowerCase().replaceAll("’", "'").match(/[\p{L}\p{N}']+/gu) ?? []).map(w => w.replace(/^'+|'+$/g, ""))
 const note = (row, mine, text, i, lines) => {
   // Keep the open teaching box, so typing in it isn't interrupted
   if (teaching?.line === i && mine.some(p => p.kind === "unknown" && p.data.word === teaching.word)) return
@@ -224,7 +256,7 @@ const note = (row, mine, text, i, lines) => {
     const part = text.slice(p.start, p.end), box = make("div", { className: `note${MEH.has(p.kind) ? " meh" : ""}` },
       make("span", { textContent: WORDING[p.kind]({ ...p.data, a: written(p.data.a, lines), b: written(p.data.b, lines) }, part, written(p.data.word, [text])) }))
     const swap = words => { row.pen.value = text.slice(0, p.start) + words + text.slice(p.end); changed(); row.pen.focus() }
-    if (p.fixes.length) box.append(...p.fixes.map(f => button(f, () => swap(f))))
+    if (p.fixes.length) box.append(...p.fixes.map(f => button(p.kind === "line" ? `Use line ${p.data.from}` : f, () => swap(f))))
     if (["rhyme", "repeat", "homophone", "eye", "oldRhyme"].includes(p.kind)) box.append(button("Find a rhyme", () => {
       at = i; look(written(p.data.b, lines).split(" ").at(-1)); $("rh").scrollIntoView({ behavior: "smooth", block: "center" })
     }))
@@ -309,7 +341,7 @@ $("seek").onsubmit = e => { e.preventDefault(); look($("word").value.trim()) }
 // Poems keep just their lines; the gaps between verses are put back for reading and copying
 const spaced = (form, lines) => {
   const step = form === "heroicCouplets" ? 0 : STEP[form]
-  return step ? lines.flatMap((l, i) => i && i % step === 0 ? ["", l] : [l]) : lines
+  return lines.flatMap((l, i) => i && (step ? i % step === 0 : VERSES[form]?.includes(i)) ? ["", l] : [l])
 }
 const remember = what => {
   const form = state.form, before = structuredClone(draft())
@@ -364,8 +396,8 @@ const drawShelf = () => {
 const markShelf = () => {
   examples[state.form]?.forEach((p, i) => {
     const small = $("list").children[i]?.querySelector("small"); if (!small) return
-    // Rhyming a word with itself was the fashion, and an old rhyme rhymed at the time
-    const bends = p.bends?.some(b => !/ no-(repeat|old-rhymes) /.test(b))
+    // Rhyming a word with itself was the fashion, refrains vary, and an old rhyme rhymed at the time
+    const bends = p.bends?.some(b => !/ (no-repeat|no-old-rhymes|refrain)\b/.test(b))
     small.textContent = `${p.author}, ${p.year}${bends ? ". Bends the rules" : ""}`
   })
 }
@@ -476,6 +508,8 @@ const start = data => {
   if (was?.drafts && FORMS[was.form]) state = { ...state, ...was }
   // Earlier versions started with an example of our own
   if (state.drafts.limerick?.example) state.drafts.limerick = starter
+  // Earlier versions left the other forms blank
+  for (const [form, d] of Object.entries(state.drafts)) if (!d.cleared && !d.title && !d.lines?.some(l => l.trim())) delete state.drafts[form]
   open(); drawRules(); drawWords(); connect()
 }
 window.claude?.hot?.snapshot?.(() => state)
@@ -486,7 +520,7 @@ addEventListener("dictionary", e => { if (!tools) $("say").textContent = `Gettin
 try {
   const [engine, helpers] = await Promise.all([import("./lint.js"), import("./rules/words.js")])
   tools = { ...engine, like: helpers.like, rhymes: helpers.rhymes }
-  say(draft().credit ? "A real one to start you off. Clear it to write your own." : "")
+  say(draft().credit ? STARTED : "")
   check(); markShelf(); await tools.buildRhymes()
   // Open the basket on the first line that needs a rhyme, or else the last one
   if (!rows.some(r => r.pen === document.activeElement)) {

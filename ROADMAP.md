@@ -32,14 +32,14 @@ Poem forms to support, grouped by what they need. Check them off as they land.
 
 ## 3. Stanzas and refrains
 
-Needs a rule that checks repeated lines or words. A repeated line that doesn't match could be autofixed.
+Checked by `poetry/refrain`.
 
-- [ ] Triolet: 8 lines, two of them repeated
-- [ ] Villanelle: 19 lines, two refrains
-- [ ] Rondeau: the opening words return as a refrain
-- [ ] Pantoum: lines carry into the next stanza, any length
-- [ ] Ghazal: couplets ending on the same word or phrase, any length
-- [ ] Sestina: six end words in a fixed rotation
+- [x] Triolet: 8 lines, two of them repeated
+- [x] Villanelle: 19 lines, two refrains
+- [x] Rondeau: the opening words return as a refrain
+- [x] Pantoum: lines carry into the next stanza, any length
+- [x] Ghazal: couplets ending on the same word or phrase, any length
+- [x] Sestina: six end words in a fixed rotation
 
 ## 4. Letters instead of sounds
 

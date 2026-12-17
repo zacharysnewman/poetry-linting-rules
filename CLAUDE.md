@@ -10,5 +10,6 @@
 
 ## Pull requests
 
-- **Open a pull request automatically** when work on a branch is finished, tested and pushed. Don't ask first.
-- Opening one isn't approval to merge. Merging into `main` updates the live site, so ask before merging, and only merge once CI passes.
+- **Open a pull request and merge it automatically** when a change is finished, tested and pushed. Don't ask first.
+- Only merge once CI passes. If it fails, fix it first.
+- Merging into `main` updates the live site, so check afterwards that the deploy worked and the site loads.

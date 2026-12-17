@@ -4,13 +4,14 @@ import { forms, layout } from "#rules/forms.js"
 import { meterProblem, patternOf, spoken, syllableProblem } from "#rules/meter.js"
 import { parse } from "#rules/parse.js"
 import { prons, syllables, useWords } from "#rules/pronounce.js"
+import { cues } from "#rules/refrain.js"
 import { ending } from "#rules/rhyme.js"
 
 export { forms, layout, useWords }
 const BLANK = "zzq" // holds the place of an empty line, so later lines keep their numbers
 
 // A real poem in poems.js lists where it bends a rule, each as "line rule what", like "5 no-repeat lynn/lynn"
-export const bend = ({ rule, line, data }) => `${line + 1} ${rule} ${data.a ? `${data.a}/${data.b}` : data.word ?? data.count}`
+export const bend = ({ rule, line, data }) => `${line + 1} ${rule} ${data.a ? `${data.a}/${data.b}` : data.word ?? data.count ?? data.words ?? data.from ?? ""}`.trim()
 
 // `real` is the poem from poems.js these lines started as. Its bends are let through in lines that haven't been changed
 export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = false, real } = {}) => {
@@ -27,7 +28,7 @@ export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = fa
   if (last >= 0) for (const [name, rule] of Object.entries(plugin.rules)) {
     if (off[name] || name === "no-old-words" && real?.oldWords) continue
     rule.create({
-      sourceCode, settings: { poetry: { words } }, options: name === "no-repeat" ? [{ allowInLastLine: lastLineMayRepeat }] : [],
+      sourceCode, settings: { poetry: { words, placeholder: BLANK } }, options: name === "no-repeat" ? [{ allowInLastLine: lastLineMayRepeat }] : [],
       report({ loc, messageId, data, fix, suggest }) {
         if (!loc) return
         const line = starts.findLastIndex(s => s <= loc.start)
@@ -38,12 +39,19 @@ export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = fa
     }).TaggedTemplateExpression(node)
   }
   const original = real?.lines.filter(Boolean)
-  const allowed = p => lines[p.line] === original?.[p.line] && Boolean(real?.bends?.includes(bend(p)))
+  const same = i => lines[i] === original?.[i]
+  // A refrain is only let through while the line it comes from is unchanged too
+  const allowed = p => same(p.line) && (p.rule !== "refrain" || same((p.data.from ?? 1) - 1)) && Boolean(real?.bends?.includes(bend(p)))
   const bent = new Set(problems.filter(p => allowed(p) && ["meter", "syllables"].includes(p.rule)).map(p => p.line))
   // One plan for the lines written so far, and one for every line on show
   const now = layout(forms[form], last + 1), shown = layout(forms[form], Math.max(lines.length, 1))
-  const groups = rhymeGroups(shown, lines.map(l => read(l)).map(words => ({ words })))
-  return { problems: problems.filter(p => !allowed(p)), missing: last < 0 ? null : now.missing ?? now.lines - last - 1, groups,
+  const parsed = lines.map(l => ({ words: read(l) })), groups = rhymeGroups(shown, parsed)
+  // What each line should bring back: the text of a line to repeat, or the words to open, end or include
+  const back = cues(shown, parsed).map(c => c && { kind: c.kind, from: c.from + 1, text: c.line ? lines[c.from].trim() : "",
+    words: (c.words ?? []).map(w => w.text ?? w) })
+  // A sestina has end words instead of rhymes
+  const endWords = form === "sestina" && shown.repeats.map((r, i) => i < 6 ? i : r.kind === "word" ? r.from : -1)
+  return { problems: problems.filter(p => !allowed(p)), missing: last < 0 ? null : now.missing ?? now.lines - last - 1, groups, endWords, cues: back,
     starts: lines.map((_, i) => i > 0 && shown.mayBreak(i)), 
     progress: lines.map((l, i) => {
       const p = progress(shown, l, i)

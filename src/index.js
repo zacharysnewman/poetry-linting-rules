@@ -3,6 +3,7 @@ import { meterProblem, syllableProblem } from "./meter.js"
 import { oldRhyme } from "./old-rhymes.js"
 import { parse } from "./parse.js"
 import { isOld, useWords } from "./pronounce.js"
+import { beforeRefrain, checkRefrain, sameEnd } from "./refrain.js"
 import { ending, looksAlike, nearly, rhymes } from "./rhyme.js"
 
 const readable = line => line.words.length > 0 && line.words.every(w => w.readings.length)
@@ -31,7 +32,10 @@ const defineRule = ({ description, needs, messages, ...meta }, check) => ({
         if (line.words.length) line.afterBlank = i > 0 && !all[i - 1].words.length
         return line.words.length
       }) : all
-      check({ name: form.label ?? name, form: layout(form, lines.length), lines, options: ctx.options[0] ?? {}, report })
+      // The app fills empty lines with a placeholder word, so they keep their place
+      const placeholder = ctx.settings.poetry?.placeholder
+      if (placeholder) for (const line of lines) line.empty = line.words[0]?.text === placeholder
+      check({ name: form.label ?? name, form: layout(form, lines.length), lines, options: ctx.options[0] ?? {}, report, text: ctx.sourceCode.text })
     },
   }),
 })
@@ -42,8 +46,19 @@ const unfinished = (form, lines, i) => i === lines.length - 1 && (form.meter
   ? readable(lines[i]) && meterProblem(lines[i].words, form.meter[i])?.kind === "short"
   : lines.length < form.lines)
 // The rhyming end of each line that is ready to be checked
-const endings = (form, lines) => lines.slice(0, form.lines).map((line, i) =>
-  line.words.length && !unfinished(form, lines, i) ? ending(line.words, form.meter?.[i]) : undefined)
+const endings = (form, lines) => {
+  const rhyming = form.repeats?.[0]?.kind === "ending" ? beforeRefrain(form, lines) : line => line.words
+  return lines.slice(0, form.lines).map((line, i) => {
+    // A rondeau's refrain has no rhyme of its own
+    const words = form.repeats?.[i]?.kind === "opening" ? [] : rhyming(line)
+    return words.length && !unfinished(form, lines, i) ? ending(words, form.meter?.[i], form.verse) : undefined
+  })
+}
+// A line that comes back has already been checked where it first stood
+const returns = (form, lines, i) => {
+  const r = form.repeats?.[i]
+  return r?.kind === "line" && lines[i].words.length > 0 && lines[r.from].words.length > 0 && sameEnd(lines[i], lines[r.from])
+}
 
 const unrhymed = (a, b) => a && b && a !== b && a.readable && b.readable && !rhymes(a, b).length
 // The line each line should rhyme with, under whichever of the form's schemes fits best
@@ -63,7 +78,7 @@ const eachMiss = (kind, messageId) => ({ form, lines, report }) => {
   const ends = endings(form, lines), first = partners(form, ends)
   ends.forEach((a, i) => {
     const b = ends[first[i]]
-    if (unrhymed(a, b) && kind === (oldRhyme(a, b) ? "old" : looksAlike(a, b) ? "eye" : "none")) report(a, messageId, { a: a.text, b: b.text })
+    if (unrhymed(a, b) && !returns(form, lines, i) && kind === (oldRhyme(a, b) ? "old" : looksAlike(a, b) ? "eye" : "none")) report(a, messageId, { a: a.text, b: b.text })
   })
 }
 
@@ -71,7 +86,7 @@ const eachMiss = (kind, messageId) => ({ form, lines, report }) => {
 const eachClash = (messageId, test) => ({ form, lines, options, report }) => {
   const ends = endings(form, lines), first = partners(form, ends)
   ends.forEach((a, i) => {
-    if (!a || (options.allowInLastLine && i === form.lines - 1)) return
+    if (!a || returns(form, lines, i) || (options.allowInLastLine && i === form.lines - 1)) return
     for (let j = 0; j < i; j++) {
       const clash = ends[j] && first[j] === first[i] && test(rhymes(a, ends[j]))
       if (clash) return report(clash.a, messageId, { a: clash.a.text, b: clash.b.text, first: j + 1 })
@@ -153,6 +168,23 @@ const rules = {
     if (problem) report(line, problem.kind, { word: problem.word, expected: problem.expected })
   })),
 
+  refrain: defineRule({
+    description: "Require lines and words to come back where the form repeats them",
+    needs: "repeats",
+    hasSuggestions: true,
+    messages: {
+      line: "Line {{n}} should repeat line {{from}}.",
+      opening: "Line {{n}} should be the opening words of line {{from}}.",
+      ending: "Line {{n}} should end with \"{{words}}\", like line {{from}}.",
+      none: "The first two lines should end with the same words.",
+      closing: "The last three lines still need \"{{words}}\".",
+      replace: "Replace with \"{{words}}\".",
+    },
+  }, ({ form, lines, report, text }) => checkRefrain(form, lines, (where, messageId, data, swap) => {
+    const words = swap && text.slice(swap[1].start, swap[2].end)
+    report(where, messageId, data, swap && { suggest: [{ messageId: "replace", data: { words }, fix: fixer => fixer.replaceTextRange([swap[0].start, swap[0].end], words) }] })
+  })),
+
   rhyme: defineRule({
     description: "Require the form's rhyme scheme",
     needs: "rhyme",
@@ -199,7 +231,7 @@ const rules = {
 }
 
 // Matters of style, where good poets differ
-const STYLE = new Set(["meter", "no-repeat", "no-homophones", "no-eye-rhyme", "no-old-rhymes", "no-old-words"])
+const STYLE = new Set(["meter", "refrain", "no-repeat", "no-homophones", "no-eye-rhyme", "no-old-rhymes", "no-old-words"])
 
 const plugin = { meta: { name: "poetry-linting-rules", version: "0.1.0" }, rules }
 plugin.configs = {
