@@ -96,10 +96,9 @@ main{display:grid;gap:28px 24px;grid-template-columns:minmax(0,1fr);padding-bott
   aside{display:grid;gap:26px}
   #seek{display:flex;gap:8px;margin-top:10px}#seek input{flex:1}
   #found{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#found button{background:var(--card);border-color:transparent;padding:4px 13px;font:17px var(--serif)}
-  #found button:hover{border-color:var(--in)}#found p,#drawer p,aside small{color:var(--soft);font-size:15px}
-  #drawer ul,#taught ul{list-style:none;margin:8px 0 0;padding:0}#drawer li,#taught li{display:flex;align-items:center;gap:6px;border-bottom:2px solid light-dark(#eab9bd,#5a2438)}
-  #drawer li button:first-child{flex:1;text-align:start;border:0;border-radius:4px;padding:8px 0;font:17px/1.35 var(--serif);overflow-wrap:anywhere}
-  #drawer small{display:block;font-family:var(--sans)}#taught li span{flex:1;padding:8px 0;overflow-wrap:anywhere}
+  #found button:hover{border-color:var(--in)}#found p,#where,aside small{color:var(--soft);font-size:15px}
+  #taught ul{list-style:none;margin:8px 0 0;padding:0}#taught li{display:flex;align-items:center;gap:6px;border-bottom:2px solid light-dark(#eab9bd,#5a2438)}
+  #taught li span{flex:1;padding:8px 0;overflow-wrap:anywhere}
   details{border-top:2px solid light-dark(#eab9bd,#5a2438);padding-top:12px}summary{font:700 22px/1.2 var(--serif);cursor:pointer;min-height:44px}
   .rule{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:12px;align-items:center;padding:8px 0;cursor:pointer}
   .rule input{appearance:none;margin:0;width:52px;min-height:0;height:30px;padding:0;border:0;border-radius:15px;background:var(--soft);position:relative;cursor:pointer}
@@ -112,7 +111,7 @@ main{display:grid;gap:28px 24px;grid-template-columns:minmax(0,1fr);padding-bott
       <p id="hint">Tap a word to add it to the line you’re on.</p>
       <form id="seek"><input id="word" aria-label="Find rhymes for" placeholder="A word to rhyme" autocomplete="off" autocapitalize="off"><button>Find</button></form>
       <div id="found"></div></section>
-    <section id="drawer" aria-labelledby="dr"><h2 id="dr">Poem drawer</h2><p id="where">Poems you save will be kept here.</p><ul id="saved"></ul></section>
+    <section id="drawer" aria-labelledby="dr"><h2 id="dr">Poem drawer</h2><p id="where">Poems you save will be kept here.</p><div id="saved"></div><button id="saved-all" hidden></button></section>
     <details><summary>House rules</summary><div id="rules"></div></details>
     <details id="taught"><summary>Words you’ve taught it</summary><p id="none"><small>When a word isn’t in the dictionary, use “Teach it” beside the line.</small></p><ul id="words"></ul></details>
   </aside>
@@ -127,9 +126,9 @@ main{display:grid;gap:28px 24px;grid-template-columns:minmax(0,1fr);padding-bott
   .poem>div{background:var(--card);border-radius:5px;padding:16px 18px 12px;margin-bottom:14px;box-shadow:0 4px 0 light-dark(#dfa9ad,#1b060e)}
   .poem blockquote{margin:0;font:19px/1.6 var(--serif)}.poem blockquote p{padding-left:1.2em;text-indent:-1.2em}
   .poem .more{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-top:12px;font-size:15px;color:var(--soft)}.poem .more a{color:inherit;padding-block:10px}
-  #all{margin-top:14px}
+  #list-all,#saved-all{margin-top:14px}#saved{margin-top:8px}
   </style>
-  <section id="shelf" aria-labelledby="sh"><h2 id="sh"></h2><p id="kind"></p><div id="list"></div><button id="all"></button></section>
+  <section id="shelf" aria-labelledby="sh"><h2 id="sh"></h2><p id="kind"></p><div id="list"></div><button id="list-all"></button></section>
 </main>
 <script type="module" src="app.js"></script>
 </body>

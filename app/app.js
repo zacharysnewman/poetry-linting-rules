@@ -254,34 +254,42 @@ $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(text); say("Copied.") } catch { say("Copying was blocked. Select the lines to copy them.") }
 }
 
-// ---- Real poems to read: one open at a time, the first to begin with
+// ---- Lists of poems that open one at a time, for real poems and the drawer
+// items: [{ key, title, by, lines, actions }], open: the key of the one that starts open
 const FIRST = 8
-const drawShelf = all => {
-  const poems = examples[state.form], name = state.form === "haiku" || state.form === "tanka" || state.form === "senryu" ? state.form : `${state.form}s`
-  $("example").hidden = !poems; $("sh").textContent = `Real ${name}`
-  $("kind").textContent = poems ? "Published, in the public domain, and free to borrow from." : "We haven’t found any in the public domain yet, so there are none to show."
-  $("list").replaceChildren(...(poems ?? []).slice(0, all ? undefined : FIRST).map((p, i) => {
-    const title = make("summary", {}, p.title, make("small", { textContent: `${p.author}, ${p.year}` }))
-    const item = make("details", { className: "poem", open: i === 0 }, title, make("div", {}, make("blockquote", {}, ...p.lines.map(l => make("p", { textContent: l }))),
-      make("div", { className: "more" }, button("Write from this one", () => {
-        remember(`Opened “${p.title}”`); load(fromExample(p)); scrollTo({ top: 0, behavior: "smooth" })
-      }), make("a", { href: p.source, target: "_blank", rel: "noopener", textContent: "Source" }))))
+const drawList = (id, items, open, all) => {
+  const list = $(id), more = $(`${id}-all`)
+  list.replaceChildren(...items.slice(0, all ? undefined : FIRST).map(p => {
+    const title = make("summary", {}, p.title, make("small", { textContent: p.by }))
+    const item = make("details", { className: "poem", open: p.key === open }, title, make("div", {},
+      make("blockquote", {}, ...p.lines.map(l => make("p", { textContent: l || "\u00a0" }))), make("div", { className: "more" }, ...p.actions)))
+    item.dataset.key = p.key
     title.onclick = () => {
       const before = title.getBoundingClientRect().top
       // Close the open one, and hold this one still while the page shrinks above it
-      for (const other of $("list").children) if (other !== item) other.open = false
+      for (const other of list.children) if (other !== item) other.open = false
       requestAnimationFrame(() => scrollBy(0, title.getBoundingClientRect().top - before))
     }
     return item
   }))
-  $("all").hidden = all || !poems || poems.length <= FIRST
-  $("all").textContent = `Show all ${poems?.length}`
-  markShelf()
+  more.hidden = all || items.length <= FIRST
+  more.textContent = `Show all ${items.length}`
+  more.onclick = () => {
+    drawList(id, items, openIn(id), true); markShelf()
+    list.children[FIRST].querySelector("summary").focus({ preventScroll: true })
+  }
 }
-$("all").onclick = () => {
-  const open = [...$("list").children].findIndex(d => d.open)
-  drawShelf(true); [...$("list").children].forEach((d, i) => { d.open = i === open })
-  $("list").children[FIRST].querySelector("summary").focus({ preventScroll: true })
+const openIn = id => [...$(id).children].find(d => d.open)?.dataset.key
+const toEditor = (name, d) => { remember(`Opened “${name}”`); load(d); scrollTo({ top: 0, behavior: "smooth" }) }
+
+const drawShelf = () => {
+  const poems = examples[state.form], name = ["haiku", "tanka", "senryu"].includes(state.form) ? state.form : `${state.form}s`
+  $("example").hidden = !poems; $("sh").textContent = `Real ${name}`
+  $("kind").textContent = poems ? "Published, in the public domain, and free to borrow from." : "We haven’t found any in the public domain yet, so there are none to show."
+  drawList("list", (poems ?? []).map(p => ({ key: p.title, title: p.title, by: `${p.author}, ${p.year}`, lines: p.lines, actions: [
+    button("Write from this one", () => toEditor(p.title, fromExample(p))),
+    make("a", { href: p.source, target: "_blank", rel: "noopener", textContent: "Source" })] })), poems?.[0].title)
+  markShelf()
 }
 // Even the greats bend a rule now and then
 const markShelf = () => {
@@ -297,15 +305,23 @@ const markShelf = () => {
 let db, mine, poems = []
 const LOCAL = "poems-rule-drawer"
 const local = list => { try { if (list) localStorage.setItem(LOCAL, JSON.stringify(list)); return JSON.parse(localStorage.getItem(LOCAL)) ?? [] } catch { return list ?? [] } }
-const drawSaved = () => {
+const day = at => {
+  const d = new Date(at), thisYear = d.getFullYear() === new Date().getFullYear()
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", ...(thisYear ? {} : { year: "numeric" }) })
+}
+// Opens the poem named, or else keeps the same one open, or else the first
+const drawSaved = open => {
+  const was = openIn("saved"), first = !$("saved").children.length, all = $("saved").children.length > FIRST
   $("where").textContent = poems.length ? (mine ? "Only you can see these." : "Kept in this browser only.") : "Poems you save will be kept here."
-  $("saved").replaceChildren(...poems.map(p => make("li", {}, 
-    make("button", { type: "button", onclick: () => { if (!FORMS[p.form]) return; state.form = p.form; remember(`Opened “${p.title || p.lines[0]}”`); load({ title: p.title, lines: [...p.lines], id: p.id, ...(p.credit ? { credit: p.credit } : {}) }); scrollTo({ top: 0, behavior: "smooth" }) } },
-      p.title || p.lines[0], make("small", { textContent: [p.form, p.credit ? creditText(p) : p.title && p.lines[0]].filter(Boolean).join(": ") })),
-    button("Delete", () => drop(p), "plain"))))
+  drawList("saved", poems.filter(p => FORMS[p.form]).map(p => {
+    const name = p.title || p.lines.find(Boolean)
+    return { key: p.id, title: name, by: `${p.form[0].toUpperCase()}${p.form.slice(1)}${p.credit ? ` ${creditText(p).replace(/^After/, "after")}` : ""}. Saved ${day(p.at)}`, lines: p.lines, actions: [
+      button("Edit", () => { state.form = p.form; toEditor(name, { title: p.title, lines: [...p.lines], id: p.id, ...(p.credit ? { credit: p.credit } : {}) }) }),
+      button("Delete", () => drop(p), "plain")] }
+  }), open ?? was ?? (first ? poems[0]?.id : undefined), all)
 }
 const put = async p => {
-  poems = [p, ...poems.filter(x => x.id !== p.id)].sort((a, b) => b.at - a.at); drawSaved()
+  poems = [p, ...poems.filter(x => x.id !== p.id)].sort((a, b) => b.at - a.at); drawSaved(p.id)
   if (mine) await mine.doc(p.id).set(p); else local(poems)
 }
 const drop = async p => {
