@@ -49,7 +49,7 @@ const RULES = [
 const STARTS = ["b","bl","br","ch","d","dr","f","fl","fr","g","gl","gr","h","j","k","kl","kr","kw","l","m","n","p","pl","pr","r","s","sh","shr","sk","skr","skw","sl","sm","sn","sp","spl","spr","st","str","sw","t","th","thr","tr","tw","v","w","y","z"]
 
 // ---- State, kept in this browser as you type
-const KEY = "poems-rule"
+const KEY = "poems-rule" // from the app's first name; changing it would lose people's drafts
 // A poem by someone else keeps its credit, even once it's been changed
 const fromExample = ({ title, author, year, source, lines }) => ({ title, lines: lines.filter(Boolean), credit: { title, author, year, source, lines: lines.filter(Boolean) } })
 const starter = fromExample(examples.limerick[0])
@@ -435,6 +435,8 @@ const drawRules = () => $("rules").replaceChildren(...RULES.map(([id, name, why,
 // ---- Knitting
 const FONT = { P: "111110001100011111010000100001000", O: "01110100011000110001100011000101110", E: "11111100001000011110100001000011111", M: "10001110111010110101100011000110001", S: "01111100001000001110000010000111110", R: "11110100011000111110101001001010001", U: "10001100011000110001100011000101110", L: "10000100001000010000100001000011111", "!": "1111101" }
 FONT.P = "11110100011000111110100001000010000"
+FONT.T = "11111001000010000100001000010000100"
+FONT.Y = "10001100010101000100001000010000100"
 const letters = text => Array.from({ length: 7 }, (_, y) => [...text].map(c => {
   if (c === " ") return "00"; const w = c === "!" ? 1 : 5; return FONT[c].slice(y * w, y * w + w) }).join("0"))
 // 1 and 2 are yarn colors; solid runs, so no stitch stands alone
@@ -452,7 +454,7 @@ const knit = (canvas, rowsFor) => {
 }
 const YARN = ["#92294a", "#f3b7bd", "#f0ae2a", "#fff3f1", "#a9d2ea"]
 const header = () => knit($("knit"), (W, H) => {
-  const small = W < 600, words = small ? ["POEMS", "RULE!"] : ["POEMS RULE!"], art = words.map(letters)
+  const small = W < 600, words = small ? ["POETRY", "RULES!"] : ["POETRY RULES!"], art = words.map(letters)
   const wide = Math.max(...art.map(a => a[0].length)), w = Math.min(W / (wide + (small ? 10 : 12)), H / (small ? 23 : 21) / .88), h = w * .88
   const cols = Math.ceil(W / w), tall = Math.ceil(H / h), block = words.length * 7 + (words.length - 1) * 2, top = Math.round((tall - block) / 2)
   return { w, h, paint: (x, y) => {
