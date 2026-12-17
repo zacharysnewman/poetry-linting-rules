@@ -2,6 +2,7 @@ type PoemTag = (strings: TemplateStringsArray, ...values: unknown[]) => string
 
 export const limerick: PoemTag
 export const clerihew: PoemTag
+export const doubleDactyl: PoemTag
 export const haiku: PoemTag
 export const senryu: PoemTag
 export const lune: PoemTag

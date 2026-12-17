@@ -13,13 +13,15 @@ import { lettersIn } from "./letters.js"
 //   chain      true for stanzas whose lines 2 and 4 return as lines 1 and 3 of the next
 //   ghazal     true for couplets that all end on the same words, with a rhyme just before them
 //   steady     lines should keep to one length: "rhyme" compares those that rhyme together, "poem" all of them
-//   name       who it should name: "someone" in line 1 (clerihew), or the "poet" in the last couplet (ghazal)
+//   name       who it should name: "someone" in line 1 (clerihew), its "subject" in line 2 (double dactyl), or the "poet" in the last couplet (ghazal)
 //   beats      da-DUMs per line, for a beat some poets keep (cinquain)
 //   takes      "word" if the tag is given one, as in acrostic("ROSE")`...`
 //   starts     what its lines start with: the letters of that "word", or of the "alphabet"
 //   avoids     letters it does without: those of that "word", or all "vowels" but one
 //   everyLetter  true if it uses the whole alphabet
 //   spelling   true for letter games, where it doesn't matter how words sound
+//   nonsense   true if line 1 can be made-up words
+//   longWord   true if one line should be a single six-syllable word
 //   min        the fewest lines, for forms that can be any length
 //   verse      true to let a light ending rhyme, as in "bounteously" / "free", in forms without a meter
 
@@ -28,6 +30,8 @@ import { lettersIn } from "./letters.js"
 const withSoftEnding = patterns => [...patterns, ...patterns.map(p => `${p}x`)]
 const LONG = withSoftEnding(["x/xx/xx/", "xx/xx/xx/"])
 const SHORT = withSoftEnding(["x/xx/", "xx/xx/"])
+// A double dactyl is strict: DUM-da-da DUM-da-da, then DUM-da-da-DUM to close each verse
+const DACTYLS = ["/xx/xx"], CLOSE = ["/xx/"]
 
 // Iambic meters count da-DUM feet, with the variations poets use (see iambic.js).
 // loose: ballads also allow an extra weak syllable between beats, or none to start
@@ -55,6 +59,8 @@ const sestina = () => {
 export const forms = {
   limerick: { lines: 5, meter: [LONG, LONG, SHORT, SHORT, LONG], rhyme: "AABBA" },
   clerihew: { lines: 4, name: "someone", rhyme: "AABB" },
+  doubleDactyl: { label: "double dactyl", lines: 8, breaks: [4], nonsense: true, name: "subject", longWord: true, rhyme: "ABCDEFGD",
+    meter: [DACTYLS, DACTYLS, DACTYLS, CLOSE, DACTYLS, DACTYLS, DACTYLS, CLOSE] },
   haiku: countBy(5, 7, 5),
   senryu: countBy(5, 7, 5),
   lune: countBy(5, 3, 5),

@@ -1,4 +1,4 @@
-import { haiku, invalid, limerick, poem, testRule } from "../helpers.js"
+import { doubleDactyl, haiku, invalid, limerick, poem, testRule } from "../helpers.js"
 import { examples } from "../../app/poems.js"
 import { classics, limericks } from "../poems.js"
 
@@ -28,9 +28,15 @@ testRule("meter", {
     { name: "strong opening word", code: limerick({ 3: "Eating apples and pears" }) },
     { name: "numbers", code: limerick({ 1: "A coder who wanted 11" }) },
     { name: "unreadable words are left to structure", code: limerick({ 1: "A blorptypes" }) },
+    // Made up, apart from the names
+    { name: "double dactyl", code: doubleDactyl() },
+    { name: "nonsense that isn't in the dictionary", code: doubleDactyl({ 1: "Blorpity-florpity" }) },
+    { name: "a name that leans on its first word", code: doubleDactyl({ 2: "Hans Christian Andersen" }) },
     { name: "forms without meter", code: haiku() },
   ],
   invalid: [
+    { name: "double dactyl, off the beat", ...invalid(doubleDactyl({ 3: "The happy fellow was" }), [["The happy fellow was", "Meter breaks at \"happy\" (expected DUM-da-da-DUM-da-da)."]]) },
+    { name: "double dactyl, closing line too long", ...invalid(doubleDactyl({ 4: "Scribbled all day long" }), [["Scribbled all day long", "Line runs long at \"long\" (expected DUM-da-da-DUM)."]]) },
     { name: "iambic, too short", ...invalid(couplet("Nature’s bequest gives nothing"),
       [["Nature’s bequest gives nothing", `Line stops short after "nothing" (expected ${IAMBIC}).`]]) },
     { name: "iambic, too long", ...invalid(couplet("When I do count the clock that tells the time of day again"),

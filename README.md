@@ -53,6 +53,7 @@ The rules go by the tag's name, so you can also define your own tags. If your co
 |---|---|---|
 | `limerick` | 5 | Limerick meter, AABBA |
 | `clerihew` | 4 | AABB |
+| `doubleDactyl` | 8 | DUM-da-da DUM-da-da, with shorter lines 4 and 8 that rhyme |
 | `haiku` | 3 | 5-7-5 |
 | `senryu` | 3 | 5-7-5 |
 | `lune` | 3 | 5-3-5 |
@@ -98,12 +99,14 @@ More are planned in the [roadmap](ROADMAP.md).
 | `poetry/first-letters` | error | acrostic, abecedarian | Lines that start with the wrong letter |
 | `poetry/allowed-letters` | error | lipogram, univocalic | Words with a letter that should be left out |
 | `poetry/every-letter` | error | pangram | Letters that haven't been used |
-| `poetry/meter` | warn | limerick, iambic forms | Lines that don't scan |
+| `poetry/meter` | warn | limerick, doubleDactyl, iambic forms | Lines that don't scan |
 | `poetry/rhyme` | error | forms that rhyme | Lines that break the rhyme scheme |
 | `poetry/refrain` 💡 | warn | triolet, rondeau, villanelle, pantoum, ghazal, sestina | Lines and words that should come back but don't |
 | `poetry/distinct-rhymes` | warn | forms with two or more rhymes to a stanza | Lines with different letters that rhyme anyway, like a limerick all on one rhyme |
 | `poetry/steady-lines` | warn | triolet, rondeau, villanelle, pantoum, ghazal, sestina | Lines more than a syllable longer or shorter than the ones they go with |
 | `poetry/clerihew-name` | warn | clerihew | A first line that doesn't name anyone |
+| `poetry/double-dactyl-name` | warn | doubleDactyl | A second line that doesn't name the subject |
+| `poetry/double-dactyl-word` | warn | doubleDactyl | No line that is one six-syllable word |
 | `poetry/no-repeat` ⚙️ | warn | forms that rhyme | A word rhymed with itself |
 | `poetry/no-eye-rhyme` | warn | forms that rhyme | Words that look alike but don't rhyme, like "cough" / "bough" |
 | `poetry/no-old-rhymes` | warn | forms that rhyme | Words that older poets rhymed but that don't rhyme now, like "love" / "prove" or "memory" / "die" |
@@ -167,7 +170,7 @@ A univocalic keeps whichever vowel it uses most.
 
 ### Names
 
-`clerihew-name` and `ghazal-name` can only go by capital letters, so any capitalized word after the start of the line counts.
+`clerihew-name`, `double-dactyl-name` and `ghazal-name` can only go by capital letters, so any capitalized word after the start of the line counts.
 
 ### Optional rules
 

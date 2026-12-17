@@ -85,6 +85,15 @@ test("the app shows which letters are due", () => {
   assert.deepEqual(lint("pangram", ["The quick brown fox jumps over", "a lazy cat"]).unused, ["D", "G"])
   assert.equal(lint("pangram", ["", ""]).unused.length, 26)
 })
+test("a double dactyl takes nonsense, and says what it still needs", () => {
+  // Made up
+  const lines = ["Blorpity-florpity,", "Emily Dickinson", "Stayed in her bedroom and", "Scribbled all day,", "Dashes and capitals,", "Idiosyncrasies", "Nobody published till", "She was away."]
+  const { problems, progress, wantsWord } = lint("doubleDactyl", lines)
+  assert.deepEqual([problems, progress.every(p => p.done), wantsWord], [[], true, false])
+  const without = lines.with(5, "Letters and other things")
+  assert.equal(lint("doubleDactyl", without).wantsWord, true)
+  assert.equal(lint("doubleDactyl", without, { off: { "double-dactyl-word": true } }).wantsWord, false)
+})
 test("titles are unique within a form", () => {
   for (const poems of Object.values(examples)) assert.equal(new Set(poems.map(p => p.title)).size, poems.length)
 })

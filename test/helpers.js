@@ -12,11 +12,14 @@ const LIMERICK = [
   "When one foot was wrong", "Or a line ran too long", "The build would go red on a dime",
 ]
 const HAIKU = ["Red lines fade to green", "The compiler holds its breath", "The build passes now"]
+const DACTYLS = ["Higgledy-piggledy,", "Emily Dickinson", "Stayed in her bedroom and", "Scribbled all day,", "Dashes and capitals,", "Idiosyncrasies", "Nobody published till", "She was away."]
 const swap = (lines, changes) => lines.map((line, i) => changes[i + 1] ?? line)
 
 // A good poem with some lines replaced: limerick({ 2: "Had linters..." })
 export const limerick = (changes = {}) => poem("limerick", swap(LIMERICK, changes))
 export const haiku = (changes = {}) => poem("haiku", swap(HAIKU, changes))
+// Made up, since the form dates from 1951 and no real one is in the public domain
+export const doubleDactyl = (changes = {}) => poem("doubleDactyl", swap(DACTYLS, changes))
 export const limerickOf = (...lines) => poem("limerick", lines)
 export const haikuOf = (...lines) => poem("haiku", lines)
 

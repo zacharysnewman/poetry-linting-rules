@@ -28,6 +28,21 @@ export const words = {
   wraith: "R EY1 TH",
   wreathe: "R IY1 DH",
 
+  // Nonsense, for opening a double dactyl
+  bibbety: "B IH1 B AH0 T IY0",
+  diddledy: "D IH1 D AH0 L D IY0",
+  fiddledy: "F IH1 D AH0 L D IY0",
+  higgeldy: "HH IH1 G AH0 L D IY0",
+  higgledy: "HH IH1 G AH0 L D IY0",
+  higglety: "HH IH1 G AH0 L T IY0",
+  ibbety: "IH1 B AH0 T IY0",
+  jiggery: "JH IH1 G ER0 IY0",
+  piggeldy: "P IH1 G AH0 L D IY0",
+  piggledy: "P IH1 G AH0 L D IY0",
+  pigglety: "P IH1 G AH0 L T IY0",
+  pokery: "P OW1 K ER0 IY0",
+  tiddledy: "T IH1 D AH0 L D IY0",
+
   // From older verse: Shakespeare, Byron, Shelley and others
   abjure: "AE0 B JH UH1 R",
   appertaining: "AE2 P ER0 T EY1 N IH0 NG",
