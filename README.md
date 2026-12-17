@@ -87,7 +87,9 @@ More are planned in the [roadmap](ROADMAP.md).
 | `poetry/meter` | warn | limerick, iambic forms | Lines that don't scan |
 | `poetry/rhyme` | error | forms that rhyme | Lines that break the rhyme scheme |
 | `poetry/no-repeat` ⚙️ | warn | forms that rhyme | A word rhymed with itself |
-| `poetry/no-eye-rhyme` | warn | forms that rhyme | Words that look alike but don't rhyme, like "love" / "prove" |
+| `poetry/no-eye-rhyme` | warn | forms that rhyme | Words that look alike but don't rhyme, like "cough" / "bough" |
+| `poetry/no-old-rhymes` | warn | forms that rhyme | Words that older poets rhymed but that don't rhyme now, like "love" / "prove" or "memory" / "die" |
+| `poetry/no-old-words` | warn | all | Words and spellings out of use, like "hath", "o'er" and "queene" |
 | `poetry/no-homophones` | warn | forms that rhyme | Rhymes whose last stressed syllables sound identical, like "night" / "knight" or "time" / "bedtime" |
 
 🔧 Autofixable with `eslint --fix`, your editor's quick fix, or fix on save. 💡 Offers choices in your editor. ⚙️ Has options.
@@ -105,6 +107,25 @@ Iambic lines go da-DUM-da-DUM, but good ones vary. Any one-syllable word can fal
 Ballads can also add a weak syllable between beats. In Shakespeare's sonnets, about 3 lines in 100 get a warning, mostly over older pronunciations.
 
 Forms with stanzas can have blank lines between them.
+
+### Old poems
+
+Old words are always understood. `no-old-words` only points them out, so turn it off for an old poem. If a poem breaks another rule on purpose, let through just that rule on just that line, with a comment inside `${}`:
+
+```js
+/* eslint-disable poetry/no-old-words */
+const sonnet = shakespeareanSonnet`...`
+/* eslint-enable poetry/no-old-words */
+
+// Edward Lear, 1846
+limerick`
+  There was an Old Man of Quebec,
+  A beetle ran over his neck;
+  But he cried, "With a needle
+  I'll slay you, O beadle!"
+  That angry Old Man of Quebec.${/* eslint-disable-line poetry/no-repeat */""}
+`
+```
 
 ### Repeated words
 
@@ -147,7 +168,7 @@ Words are looked up in the [CMU Pronouncing Dictionary](https://www.npmjs.com/pa
 
 Limits:
 
-- Modern American English only, and only words in the dictionary or [our additions](src/additions.js), with or without a simple ending ("tearless", "wing'd").
+- Modern American English only, and only words in the dictionary or [our additions](src/additions.js) and [old words](src/old-words.js), with or without a simple ending ("tearless", "wing'd").
 - Two-word rhymes work when the last word is one soft syllable ("needed" / "she did"). Three-word rhymes aren't recognized.
 - A last line that stops short isn't checked for rhyme, so you don't get rhyme errors while typing it. `poetry/meter` still reports the line.
 
@@ -189,7 +210,7 @@ If `poetry/structure` says it can't pronounce a word other people would use too,
 dragonfly: "D R AE1 G AH0 N F L AY2",
 ```
 
-Vowels end in a number: 1 for the main stress, 2 for a lighter one, 0 for none. To find the sounds, use the [helpers](#your-own-words): `like("dragon fly")` returns them. Then run `npm run update-known`. Endings like -s, -ed, -ing and -less are worked out for you.
+Vowels end in a number: 1 for the main stress, 2 for a lighter one, 0 for none. To find the sounds, use the [helpers](#your-own-words): `like("dragon fly")` returns them. Words out of use go in [`src/old-words.js`](src/old-words.js) instead. Then run `npm run update-known`. Endings like -s, -ed, -ing and -less are worked out for you.
 
 ## Adding a form
 
@@ -219,4 +240,4 @@ npm run lint
 
 Each rule's valid and invalid examples are in `test/rules/`. `test/poems.js` has good poems, including public domain classics, that guard against false alarms. If a good poem gets flagged, add it there.
 
-The tests also run on every poem in `app/poems.js`, over 100 of them. Some get flagged, because poets bend the rules and accents change. `test/flagged.txt` lists each one, and the tests fail if that list changes. After checking that a change is an improvement, update it with `npm run update-classics`.
+The tests also run on every poem in `app/poems.js`, over 250 of them, and every one has to pass. Where a poet really does break a rule, the poem's `bends` lists the exact line, rule and words.

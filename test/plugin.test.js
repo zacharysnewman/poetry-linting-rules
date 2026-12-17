@@ -58,5 +58,12 @@ test("tags strip indentation", () => {
 })
 test("only matters of style are warnings", () => {
   const warnings = Object.entries(plugin.configs.recommended.rules).filter(([, level]) => level === "warn")
-  assert.deepEqual(warnings.map(([rule]) => rule).sort(), ["poetry/meter", "poetry/no-eye-rhyme", "poetry/no-homophones", "poetry/no-repeat"])
+  assert.deepEqual(warnings.map(([rule]) => rule).sort(), ["poetry/meter", "poetry/no-eye-rhyme", "poetry/no-homophones", "poetry/no-old-rhymes", "poetry/no-old-words", "poetry/no-repeat"])
+})
+test("ESLint comments can let through one rule on one line of a poem", () => {
+  const { lynn } = classics
+  const bare = `limerick\`${lynn}\``, rules = code => lint(code).map(m => m.ruleId)
+  assert.deepEqual(rules(bare), ["poetry/no-repeat"])
+  assert.deepEqual(rules(`limerick\`${lynn.trimEnd()}\${/* eslint-disable-line poetry/no-repeat */""}\n\``), [])
+  assert.deepEqual(rules(`limerick\`${lynn.trimEnd()}\${/* eslint-disable-line poetry/meter */""}\n\``).filter(Boolean), ["poetry/no-repeat"])
 })

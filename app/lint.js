@@ -9,7 +9,11 @@ import { ending } from "#rules/rhyme.js"
 export { forms, layout, useWords }
 const BLANK = "zzq" // holds the place of an empty line, so later lines keep their numbers
 
-export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = false } = {}) => {
+// A real poem in poems.js lists where it bends a rule, each as "line rule what", like "5 no-repeat lynn/lynn"
+export const bend = ({ rule, line, data }) => `${line + 1} ${rule} ${data.a ? `${data.a}/${data.b}` : data.word ?? data.count}`
+
+// `real` is the poem from poems.js these lines started as. Its bends are let through in lines that haven't been changed
+export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = false, real } = {}) => {
   useWords(words)
   const last = lines.findLastIndex(l => /[\p{L}\p{N}]/u.test(l))
   const used = lines.slice(0, last + 1).map(l => /[\p{L}\p{N}]/u.test(l) ? l : BLANK)
@@ -21,7 +25,7 @@ export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = fa
   const fixer = { replaceTextRange: (range, words) => words }
   const problems = []
   if (last >= 0) for (const [name, rule] of Object.entries(plugin.rules)) {
-    if (off[name]) continue
+    if (off[name] || name === "no-old-words" && real?.oldWords) continue
     rule.create({
       sourceCode, settings: { poetry: { words } }, options: name === "no-repeat" ? [{ allowInLastLine: lastLineMayRepeat }] : [],
       report({ loc, messageId, data, fix, suggest }) {
@@ -33,11 +37,18 @@ export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = fa
       },
     }).TaggedTemplateExpression(node)
   }
+  const original = real?.lines.filter(Boolean)
+  const allowed = p => lines[p.line] === original?.[p.line] && Boolean(real?.bends?.includes(bend(p)))
+  const bent = new Set(problems.filter(p => allowed(p) && ["meter", "syllables"].includes(p.rule)).map(p => p.line))
   // One plan for the lines written so far, and one for every line on show
   const now = layout(forms[form], last + 1), shown = layout(forms[form], Math.max(lines.length, 1))
   const groups = rhymeGroups(shown, lines.map(l => read(l)).map(words => ({ words })))
-  return { problems, missing: last < 0 ? null : now.missing ?? now.lines - last - 1, groups,
-    starts: lines.map((_, i) => i > 0 && shown.mayBreak(i)), progress: lines.map((l, i) => progress(shown, l, i)) }
+  return { problems: problems.filter(p => !allowed(p)), missing: last < 0 ? null : now.missing ?? now.lines - last - 1, groups,
+    starts: lines.map((_, i) => i > 0 && shown.mayBreak(i)), 
+    progress: lines.map((l, i) => {
+      const p = progress(shown, l, i)
+      return bent.has(i) ? { ...p, done: true, stitches: p.stitches.slice(0, p.have).map(s => ({ ...s, state: "in" })) } : p
+    }) }
 }
 
 const read = line => parse({ range: [0, line.length + 2], quasis: [{ range: [0, 0] }] }, { text: "`" + line + "`" })[0]?.words ?? []

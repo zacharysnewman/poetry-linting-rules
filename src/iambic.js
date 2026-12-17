@@ -3,12 +3,12 @@ import { isVowel, prons, stress } from "./pronounce.js"
 // Small words that verse often says softly, as in "to feed upon rabbits"
 // Two-syllable words whose stress moves to suit the beat, as in "the unknown land" / "a land unknown"
 const SHIFTING = ("almost antique complete divine extreme foregone outright serene sincere sometime sometimes somewhat supreme therefore thereby twofold unborn " +
-  "unkind unknown unseen unused upright whereby wherefore wherein besides forlorn obscure profound remote secure").split(" ")
+  "unkind unknown unseen unswept unused outworn methinks upright whereby wherefore wherein besides forlorn obscure profound remote secure").split(" ")
 export const SOFT_WORDS = new Set([...SHIFTING, ...("about above across after again against along among any around because before behind being below " +
   "beneath beside between beyond every having into many never only other over under until unto upon very within without").split(" ")])
 
 // Older verse runs neighboring vowels together ("cruel", "being") and shortens "heaven" to "heav'n"
-const FULL_ED = new Set("blessed winged unstained despised confined enraged engraved forked cursed buried deceased confounded washed wiped".split(" "))
+const FULL_ED = new Set("blessed winged unstained despised confined enraged engraved forked cursed buried deceased confounded washed wiped bemoaned enclasped fixed refreshed scythed soothed".split(" "))
 const run = new Map()
 export const verseProns = word => {
   const full = prons(word), key = word

@@ -41,7 +41,8 @@ const RULES = [
   ["syllables", "Count syllables", "Each line keeps to its number"], ["meter", "Keep the beat", "Limericks bounce, and sonnets march"],
   ["rhyme", "Rhyme where it should", ""], ["no-repeat", "No rhyming a word with itself", ""],
   ["lear", "Except in the last line", "Edward Lear did it all the time", false],
-  ["no-eye-rhyme", "No rhymes that only look right", "Such as love and prove"],
+  ["no-eye-rhyme", "No rhymes that only look right", "Such as cough and bough"],
+  ["no-old-rhymes", "No old rhymes", "Such as love and prove, which poets once rhymed"], ["no-old-words", "Point out old words", "Such as hath and o’er"],
   ["no-homophones", "No sound-alike rhymes", "Such as night and knight"],
   ["numbers", "Spell out numbers", "Digits are still counted if this is off"], ["structure", "Point out unknown words", ""],
 ]
@@ -55,12 +56,16 @@ const starter = fromExample(examples.limerick[0])
 let state = { form: "limerick", drafts: { limerick: starter }, off: {}, words: {} }
 const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {} }
+// The real poem a draft started as, if it did
+const realOf = (form, credit) => credit && examples[form]?.find(p => p.title === credit.title && p.author === credit.author)
 const draft = () => state.drafts[state.form] ??= { title: "", lines: [] }
 // Any-length forms show whole verses, with room for what's written
 const size = () => {
   const start = FORMS[state.form][0], step = STEP[state.form], extra = draft().room ?? 0
   if (!step) return start
   const base = state.form === "terzaRima" ? 1 : 0, filled = draft().lines.findLastIndex(Boolean) + 1
+  // Terza rima can also close on a couplet
+  if (base && !extra && filled > start && filled % step === 2) return filled
   return Math.max(start, Math.ceil((filled - base) / step) * step + base) + extra * step
 }
 
@@ -152,18 +157,28 @@ const WORDING = {
   long: (d, t, w) => `It runs on at “${w}”. Aim for ${d.expected}.`,
   rhyme: d => `“${d.a}” doesn’t rhyme with “${d.b}”.`, repeat: d => `“${d.a}” is rhymed with itself in line ${d.first}.`,
   eye: d => `“${d.a}” and “${d.b}” look alike, but don’t rhyme.`,
+  oldRhyme: d => `“${d.a}” and “${d.b}” rhymed in older poems, but they don’t now.`, old: (d, t) => `“${t}” is an old word.`,
   homophone: d => `“${d.a}” and “${d.b}” sound the same where they rhyme. Try a new first sound.`,
   spell: (d, t) => `Write “${t}” in words?`, choose: (d, t) => `Write “${t}” in words?`,
 }
-const MEH = new Set(["few", "short", "breaks", "long", "repeat", "homophone", "eye", "spell", "choose", "unknown"])
+const MEH = new Set(["few", "short", "breaks", "long", "repeat", "homophone", "eye", "oldRhyme", "old", "spell", "choose", "unknown"])
 
 // The rules work in lowercase; show words the way they were written
 const written = (word, lines) => word && (lines.join("\n").match(new RegExp(`(?<![\\p{L}'’])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]").replace(/ /g, "[^\\p{L}\\n]+")}(?![\\p{L}'’])`, "iu"))?.[0] ?? word)
 
+// Notes that appear mid-press would move a button out from under the finger, so they wait for it to lift
+let pressing = false, waiting = false
+const release = () => { pressing = false; if (waiting) { waiting = false; check() } }
+addEventListener("mousedown", () => { pressing = true }, true)
+addEventListener("mouseup", () => setTimeout(release), true)
+addEventListener("click", () => { pressing = false; setTimeout(release) }, true)
+for (const gone of ["dragend", "blur"]) addEventListener(gone, e => { if (e.target === window || gone === "dragend") release() }, true)
+
 const check = () => {
+  if (pressing) { waiting = true; return }
   if (!tools) { rows.forEach(r => r.knit.replaceChildren()); return }
   const lines = rows.map(r => r.pen.value)
-  const { problems, progress, missing, groups, starts } = tools.lint(state.form, lines, { words: state.words, off: off(), lastLineMayRepeat: Boolean(state.off.lear) })
+  const { problems, progress, missing, groups, starts } = tools.lint(state.form, lines, { words: state.words, off: off(), lastLineMayRepeat: Boolean(state.off.lear), real: realOf(state.form, draft().credit) })
   rows.forEach((row, i) => {
     const text = lines[i], here = document.activeElement === row.pen
     let mine = problems.filter(p => p.line === i)
@@ -183,7 +198,7 @@ const check = () => {
   partners = groups
   const written = lines.slice(0, lines.findLastIndex(l => l.trim()) + 1), holds = written.every((l, i) => l.trim() && progress[i].done)
   $("left").textContent = STEP[state.form] && missing > 0 ? `${plural(missing, "more line")} to finish.` : ""
-  finish(written.length > 0 && missing === 0 && holds && typing < 0 && !problems.some(p => !["repeat", "homophone", "eye"].includes(p.kind)))
+  finish(written.length > 0 && missing === 0 && holds && typing < 0 && !problems.some(p => !["repeat", "homophone", "eye", "oldRhyme", "old"].includes(p.kind)))
 }
 const paint = (row, text, mine) => {
   const parts = []; let done = 0
@@ -210,7 +225,7 @@ const note = (row, mine, text, i, lines) => {
       make("span", { textContent: WORDING[p.kind]({ ...p.data, a: written(p.data.a, lines), b: written(p.data.b, lines) }, part, written(p.data.word, [text])) }))
     const swap = words => { row.pen.value = text.slice(0, p.start) + words + text.slice(p.end); changed(); row.pen.focus() }
     if (p.fixes.length) box.append(...p.fixes.map(f => button(f, () => swap(f))))
-    if (["rhyme", "repeat", "homophone", "eye"].includes(p.kind)) box.append(button("Find a rhyme", () => {
+    if (["rhyme", "repeat", "homophone", "eye", "oldRhyme"].includes(p.kind)) box.append(button("Find a rhyme", () => {
       at = i; look(written(p.data.b, lines).split(" ").at(-1)); $("rh").scrollIntoView({ behavior: "smooth", block: "center" })
     }))
     if (p.kind === "unknown") box.append(button("Teach it", () => teach(box, p.data.word, i)))
@@ -277,8 +292,8 @@ const suggest = () => {
 }
 const place = word => {
   const { pen } = rows[at], text = pen.value, last = endWord(text)
-  const scheme = partners, bad = tools.lint(state.form, rows.map(r => r.pen.value), { words: state.words }).problems
-    .some(p => p.line === at && ["rhyme", "repeat", "homophone", "eye"].includes(p.kind))
+  const scheme = partners, bad = tools.lint(state.form, rows.map(r => r.pen.value), { words: state.words, real: realOf(state.form, draft().credit) }).problems
+    .some(p => p.line === at && ["rhyme", "repeat", "homophone", "eye", "oldRhyme"].includes(p.kind))
   const offered = scheme && last && tools.findRhymes($("word").value)?.some(r => r.word === last.toLowerCase())
   remember(`Added “${word}”`)
   // Swap a last word that doesn't work, or an earlier pick from the basket
@@ -347,10 +362,10 @@ const drawShelf = () => {
 }
 // Even the greats bend a rule now and then
 const markShelf = () => {
-  if (!tools) return
   examples[state.form]?.forEach((p, i) => {
     const small = $("list").children[i]?.querySelector("small"); if (!small) return
-    const bends = tools.lint(state.form, p.lines.filter(Boolean)).problems.some(x => x.kind !== "repeat" && x.kind !== "gap")
+    // Rhyming a word with itself was the fashion, and an old rhyme rhymed at the time
+    const bends = p.bends?.some(b => !/ no-(repeat|old-rhymes) /.test(b))
     small.textContent = `${p.author}, ${p.year}${bends ? ". Bends the rules" : ""}`
   })
 }
@@ -473,7 +488,7 @@ try {
   check(); markShelf(); await tools.buildRhymes()
   // Open the basket on the first line that needs a rhyme, or else the last one
   if (!rows.some(r => r.pen === document.activeElement)) {
-    const needs = tools.lint(state.form, rows.map(r => r.pen.value), { words: state.words }).problems.find(p => p.kind === "rhyme")
+    const needs = tools.lint(state.form, rows.map(r => r.pen.value), { words: state.words, real: realOf(state.form, draft().credit) }).problems.find(p => p.kind === "rhyme")
     at = needs ? needs.line : rows.length - 1
   }
   suggest()

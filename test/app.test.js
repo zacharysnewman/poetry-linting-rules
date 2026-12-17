@@ -2,7 +2,9 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { examples } from "../app/poems.js"
-import { forms, layout, lint } from "../app/lint.js"
+import { Linter } from "eslint"
+import { bend, forms, layout, lint } from "../app/lint.js"
+import plugin from "../src/index.js"
 
 test("every example is credited to a real source", () => {
   for (const [form, poems] of Object.entries(examples)) for (const poem of poems) {
@@ -14,9 +16,33 @@ test("every example is credited to a real source", () => {
   }
 })
 test("the first poem for each form keeps its rules", () => {
-  // classics.test.js covers the rest
-  for (const [form, [{ title, lines }]] of Object.entries(examples))
-    assert.deepEqual(lint(form, lines.filter(Boolean)).problems.filter(p => p.kind !== "repeat"), [], title)
+  for (const [form, [poem]] of Object.entries(examples)) {
+    const bends = lint(form, poem.lines.filter(Boolean)).problems.filter(p => p.rule !== "no-old-words").map(bend)
+    assert.deepEqual(bends.filter(b => !/ no-(repeat|old-rhymes) /.test(b)), [], poem.title)
+  }
+})
+test("every real poem passes, with no more exceptions than it needs", () => {
+  for (const [form, poems] of Object.entries(examples)) for (const poem of poems) {
+    const lines = poem.lines.filter(Boolean), { problems, progress } = lint(form, lines, { real: poem })
+    assert.deepEqual(problems.map(bend), [], poem.title)
+    assert.ok(progress.every(p => p.done), poem.title)
+    const all = lint(form, lines).problems, old = all.filter(p => p.rule === "no-old-words")
+    assert.equal(Boolean(poem.oldWords), old.length > 0, `${poem.title}: oldWords`)
+    assert.deepEqual([...poem.bends ?? []].sort(), [...new Set(all.filter(p => !old.includes(p)).map(bend))].sort(), poem.title)
+  }
+})
+test("real poems get the same notes from ESLint as from the app", () => {
+  const linter = new Linter(), rules = (form, poem) => linter.verify(`${form}\`\n${poem.lines.join("\n")}\n\``, [plugin.configs.recommended])
+    .map(m => `${poem.lines.slice(0, m.line - 1).filter(Boolean).length} ${m.ruleId.replace("poetry/", "")}`)
+  for (const [form, poems] of Object.entries(examples)) for (const poem of poems)
+    assert.deepEqual(rules(form, poem).sort(), lint(form, poem.lines.filter(Boolean)).problems.map(p => `${p.line + 1} ${p.rule}`).sort(), poem.title)
+})
+test("an exception only covers the line and words it names", () => {
+  const real = examples.limerick.find(p => p.title === "There was a Young Lady of Lynn"), lines = [...real.lines]
+  assert.deepEqual(real.bends, ["5 no-repeat lynn/lynn"])
+  // Changing another line keeps it; changing its own line, by so much as a word, ends it
+  assert.deepEqual(lint("limerick", lines.with(1, "Who was so uncommonly thin"), { real }).problems, [])
+  assert.deepEqual(lint("limerick", lines.with(4, "To fit that Young Lady of Lynn."), { real }).problems.map(bend), real.bends)
 })
 test("titles are unique within a form", () => {
   for (const poems of Object.values(examples)) assert.equal(new Set(poems.map(p => p.title)).size, poems.length)
