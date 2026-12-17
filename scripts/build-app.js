@@ -6,7 +6,7 @@ import lists from "wordlist-english"
 import { words as additions } from "../src/additions.js"
 
 const from = path => new URL(`../${path}`, import.meta.url), to = path => from(`site/${path}`)
-const RULES = ["additions", "forms", "iambic", "index", "meter", "numbers", "old-rhymes", "old-words", "parse", "pronounce", "rhyme", "words"]
+const RULES = ["additions", "forms", "iambic", "index", "meter", "numbers", "old-rhymes", "old-words", "parse", "pronounce", "refrain", "rhyme", "words"]
 const files = { ...Object.fromEntries(["app", "lint", "poems"].map(f => [`${f}.js`, `app/${f}.js`])), ...Object.fromEntries(RULES.map(f => [`rules/${f}.js`, `src/${f}.js`])) }
 
 // Browsers keep files for a while, so each version of the code gets a folder of its own. Otherwise, after

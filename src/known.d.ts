@@ -1208,6 +1208,7 @@ export interface Known {
 "adored":1
 "adoree":1
 "adorees":1
+"adorer":1
 "adores":1
 "adoring":1
 "adorn":1
@@ -3144,6 +3145,7 @@ export interface Known {
 "amador":1
 "amadou":1
 "amagansett":1
+"amain":1
 "amaker":1
 "amakudari":1
 "amal":1
@@ -5992,6 +5994,7 @@ export interface Known {
 "asunder":1
 "asus":1
 "aswin":1
+"aswoon":1
 "asylum":1
 "asymmetric":1
 "asymmetrical":1
@@ -8411,6 +8414,7 @@ export interface Known {
 "bash":1
 "basha":1
 "basham":1
+"bashan":1
 "bashar":1
 "bashaw":1
 "bashed":1
@@ -16144,6 +16148,7 @@ export interface Known {
 "bygone":1
 "bygones":1
 "byham":1
+"bying":1
 "byington":1
 "byker":1
 "bykowski":1
@@ -16903,6 +16908,7 @@ export interface Known {
 "cancro":1
 "cancun":1
 "candace":1
+"candahar":1
 "candee":1
 "candela":1
 "candelabra":1
@@ -23829,6 +23835,7 @@ export interface Known {
 "copywrited":1
 "copywriter":1
 "copywriters":1
+"coquette":1
 "cor":1
 "cora":1
 "cora's":1
@@ -44400,6 +44407,7 @@ export interface Known {
 "ghastliness":1
 "ghastly":1
 "ghattas":1
+"ghazal":1
 "ghaznavi":1
 "ghee":1
 "gheen":1
@@ -50177,6 +50185,7 @@ export interface Known {
 "hebrews":1
 "hebrides":1
 "hebron":1
+"hecate":1
 "hecatomb":1
 "hecco":1
 "hechinger":1
@@ -73779,6 +73788,7 @@ export interface Known {
 "mignogna":1
 "mignon":1
 "mignone":1
+"mignonette":1
 "mignons":1
 "migra":1
 "migraine":1
@@ -83658,6 +83668,7 @@ export interface Known {
 "pantoja":1
 "pantomime":1
 "panton":1
+"pantoum":1
 "pantry":1
 "pants":1
 "pantsuit":1
@@ -85592,6 +85603,7 @@ export interface Known {
 "persecutions":1
 "persecutor":1
 "persecutors":1
+"persephone":1
 "persepolis":1
 "perses":1
 "perset":1
@@ -100508,6 +100520,7 @@ export interface Known {
 "scillas":1
 "scimeca":1
 "scimed":1
+"scimitar":1
 "scimone":1
 "scinta":1
 "scintilla":1
@@ -102041,6 +102054,7 @@ export interface Known {
 "sessums":1
 "sestak":1
 "sestanovich":1
+"sestina":1
 "sestito":1
 "set":1
 "set-up":1
@@ -115838,6 +115852,7 @@ export interface Known {
 "trio":1
 "trio's":1
 "triola":1
+"triolet":1
 "triolo":1
 "triomphe":1
 "trip":1
@@ -119834,6 +119849,7 @@ export interface Known {
 "vevey":1
 "vevila":1
 "vex":1
+"vexation":1
 "vexatious":1
 "vexed":1
 "vexes":1
@@ -120111,6 +120127,7 @@ export interface Known {
 "villalpando":1
 "villalva":1
 "villamil":1
+"villanelle":1
 "villani":1
 "villano":1
 "villanova":1

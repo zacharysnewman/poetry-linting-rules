@@ -19,3 +19,9 @@ export const rhymeRoyal: PoemTag
 export const ottavaRima: PoemTag
 export const heroicCouplets: PoemTag
 export const terzaRima: PoemTag
+export const triolet: PoemTag
+export const rondeau: PoemTag
+export const villanelle: PoemTag
+export const pantoum: PoemTag
+export const ghazal: PoemTag
+export const sestina: PoemTag

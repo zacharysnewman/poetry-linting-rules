@@ -44,6 +44,20 @@ test("an exception only covers the line and words it names", () => {
   assert.deepEqual(lint("limerick", lines.with(1, "Who was so uncommonly thin"), { real }).problems, [])
   assert.deepEqual(lint("limerick", lines.with(4, "To fit that Young Lady of Lynn."), { real }).problems.map(bend), real.bends)
 })
+test("the app offers what a refrain needs", () => {
+  const { lines } = examples.villanelle[0], rows = [...lines.filter(Boolean).slice(0, 4), ...Array(15).fill("")]
+  const { cues, problems } = lint("villanelle", rows)
+  assert.deepEqual([cues[5].from, cues[5].text, cues[8].from, cues[8].text], [1, rows[0], 3, rows[2]])
+  assert.deepEqual(problems.filter(p => p.rule === "refrain"), [])
+  // Made up
+  const ghazal = lint("ghazal", ["I bring the tea again", "You break the tree again", ...Array(8).fill("")])
+  assert.deepEqual(ghazal.cues.map(c => c?.words.join(" ") ?? ""), ["again", "", "", "again", "", "again", "", "again", "", "again"])
+  const sestina = lint("sestina", [...examples.sestina[0].lines.filter(Boolean).slice(0, 6), ...Array(33).fill("")])
+  assert.deepEqual(sestina.cues.slice(6, 12).map(c => c.words[0]), ["fate", "paradise", "rose", "heart", "fair", "tears"])
+  assert.deepEqual(sestina.cues[36].words.length, 6)
+  const rondeau = lint("rondeau", [...examples.rondeau[0].lines.filter(Boolean).slice(0, 9), ...Array(6).fill("")])
+  assert.deepEqual([rondeau.cues[14].from, rondeau.cues[14].text], [9, "In Flanders fields."])
+})
 test("titles are unique within a form", () => {
   for (const poems of Object.values(examples)) assert.equal(new Set(poems.map(p => p.title)).size, poems.length)
 })
@@ -55,7 +69,7 @@ test("problems land on the right line, even after blank ones", () => {
 })
 test("the app covers every form", () => {
   const app = readFileSync(new URL("../app/app.js", import.meta.url), "utf8")
-  for (const [form, { lines, stanza = "\\d" }] of Object.entries(forms))
-    assert.match(app, new RegExp(`^  ${form}: \\[${lines ?? `(${stanza}|4)`}, `, "m"))
+  for (const [form, { lines, min, stanza = "\\d" }] of Object.entries(forms))
+    assert.match(app, new RegExp(`^  ${form}: \\[${lines ?? min ?? `(${stanza}|4)`}, `, "m"))
   for (const form of Object.keys(forms)) assert.equal(app.split(`"${form}"`).length > 1, true, `${form} is in no family`)
 })

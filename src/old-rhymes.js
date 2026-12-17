@@ -22,7 +22,7 @@ const stems = (a, b) => [[a, b], ...ENDINGS.filter(end => end.test(a) && end.tes
   .flatMap(end => ["", "e"].flatMap(x => ["", "e"].map(y => [a.replace(end, x), b.replace(end, y)])))]
 
 // A light last syllable could take a full vowel: "memory" / "die", "temperate" / "date"
-const FULL = [[/(?:y|ies)$/, /^AY1( Z)?$/, /^IY0( Z)?$/], [/ates?$/, /^EY1 T( S)?$/, /^AH0 T( S)?$/]]
+const FULL = [[/(?:y|ies)$/, /^AY[12]( Z)?$/, /^IY0( Z)?$/], [/ates?$/, /^EY[12] T( S)?$/, /^AH0 T( S)?$/]]
 const tail = pron => pron.slice(pron.findLastIndex(isVowel)).join(" ")
 const full = (a, b) => FULL.some(([spelled, strong, light]) => spelled.test(a) &&
   prons(a).some(p => syllables(p) > 2 && light.test(tail(p)) &&
