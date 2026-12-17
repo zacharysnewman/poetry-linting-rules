@@ -1,0 +1,50 @@
+import assert from "node:assert/strict"
+import { readdirSync, readFileSync } from "node:fs"
+import { test } from "node:test"
+import { Linter } from "eslint"
+import plugin from "../src/index.js"
+import { forms } from "../src/forms.js"
+import * as tags from "../src/tags.js"
+import { haiku, classics, limericks } from "./poems.js"
+
+const linter = new Linter()
+const lint = code => linter.verify(code, [plugin.configs.recommended])
+const poems = [
+  ...Object.entries(haiku).map(([name, body]) => [name, `haiku\`${body}\``]),
+  ...Object.entries({ ...limericks, ...classics }).map(([name, body]) => [name, `limerick\`${body}\``]),
+]
+
+for (const [name, code] of poems) {
+  test(`recommended config is happy with "${name}"`, () => {
+    // Classics repeat words freely, and two hit known limits covered in rhyme.test.js
+    const allowed = name in classics ? ["poetry/no-repeat"] : []
+    if (name === "niger" || name === "lynn") allowed.push("poetry/rhyme")
+    assert.deepEqual(lint(code).filter(m => !allowed.includes(m.ruleId)).map(m => m.message), [])
+  })
+}
+test("every half-typed poem lints without crashing", () => {
+  for (const [, code] of poems) {
+    for (let i = code.indexOf("`") + 1; i < code.length; i++) {
+      for (const m of lint(`${code.slice(0, i)}\``)) assert.ok(m.ruleId, m.message)
+    }
+  }
+})
+test("every rule is recommended, documented and tested", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8")
+  const dir = new URL("./rules/", import.meta.url)
+  const tests = readdirSync(dir).map(f => readFileSync(new URL(f, dir), "utf8")).join()
+  for (const rule of Object.keys(plugin.rules)) {
+    assert.ok(plugin.configs.recommended.rules[`poetry/${rule}`], `${rule} is not in recommended`)
+    assert.ok(readme.includes(`\`poetry/${rule}\``), `${rule} is not in the README`)
+    assert.ok(tests.includes(`testRule("${rule}"`), `${rule} has no tests`)
+  }
+})
+test("every form has a tag", () => {
+  assert.deepEqual(Object.keys(tags).sort(), Object.keys(forms).sort())
+})
+test("tags strip indentation", () => {
+  assert.equal(tags.haiku`
+    one
+    ${2} three
+  `, "one\n2 three")
+})

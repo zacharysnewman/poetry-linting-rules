@@ -93,7 +93,8 @@ Words are looked up in the [CMU Pronouncing Dictionary](https://www.npmjs.com/pa
 
 Limits:
 
-- American English only, and only words in the dictionary.
+- Modern American English only, and only words in the dictionary.
+- Rhymes that span words, like "needed" / "she did", aren't recognized.
 - A last line that stops short isn't checked for rhyme, so you don't get rhyme errors while typing it. `poetry/meter` still reports the line.
 
 ## Adding a form
@@ -113,3 +114,5 @@ npm install
 npm test
 npm run lint
 ```
+
+Each rule's valid and invalid examples are in `test/rules/`. `test/poems.js` has good poems, including public domain classics, that guard against false alarms. If a good poem gets flagged, add it there.
