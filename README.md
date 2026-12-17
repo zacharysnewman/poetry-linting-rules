@@ -76,6 +76,11 @@ The rules go by the tag's name, so you can also define your own tags. If your co
 | `pantoum` | 8, 12, 16… | ABAB; lines 2 and 4 return as lines 1 and 3 of the next stanza |
 | `ghazal` | 10, 12, 14… | Couplets that end on the same words, with a rhyme just before them |
 | `sestina` | 39 | Six end words in a set rotation, all six in the last three lines |
+| `acrostic` | one per letter | Lines start with the letters of a word you give: `` acrostic("ROSE")`…` `` |
+| `abecedarian` | 26 | Lines start with A, B, C and so on |
+| `lipogram` | any | Never uses the letters you give: `` lipogram("e")`…` `` |
+| `univocalic` | any | Only one vowel, not counting Y |
+| `pangram` | any | Every letter of the alphabet |
 
 More are planned in the [roadmap](ROADMAP.md).
 
@@ -90,6 +95,9 @@ More are planned in the [roadmap](ROADMAP.md).
 | `poetry/spell-out-money` 🔧 💡 | error | all | "$5", "$3.50", "$5 million" (also £ and €) |
 | `poetry/spell-out-times` 🔧 💡 | error | all | "10:30" |
 | `poetry/syllables` | error | syllable forms | Lines with the wrong syllable count |
+| `poetry/first-letters` | error | acrostic, abecedarian | Lines that start with the wrong letter |
+| `poetry/allowed-letters` | error | lipogram, univocalic | Words with a letter that should be left out |
+| `poetry/every-letter` | error | pangram | Letters that haven't been used |
 | `poetry/meter` | warn | limerick, iambic forms | Lines that don't scan |
 | `poetry/rhyme` | error | forms that rhyme | Lines that break the rhyme scheme |
 | `poetry/refrain` 💡 | warn | triolet, rondeau, villanelle, pantoum, ghazal, sestina | Lines and words that should come back but don't |
@@ -139,6 +147,23 @@ limerick`
   That angry Old Man of Quebec.${/* eslint-disable-line poetry/no-repeat */""}
 `
 ```
+
+### Letter games
+
+These look at spelling, so it doesn't matter whether a word is in the dictionary. Capitals, accents and punctuation are ignored. `acrostic` and `lipogram` are given a word or letters first, as text the linter can read:
+
+```js
+// Anonymous, 1890 or earlier
+const poem = acrostic("BURKE")`
+  Brilliant thy genius 'mongst a brilliant throng;
+  Unique thy eloquence of pen and tongue;
+  Rome's Tully loftier flights could scarce command,
+  Kindling thy soul to thoughts that matchless stand
+  Ever sublime and beautiful and grand.
+`
+```
+
+A univocalic keeps whichever vowel it uses most.
 
 ### Names
 

@@ -1,6 +1,6 @@
 import type { Linter } from "eslint"
 import poetry from "poetry-linting-rules"
-import { haiku } from "poetry-linting-rules/tags"
+import { acrostic, haiku, pangram } from "poetry-linting-rules/tags"
 import { defineWords, like, rhymes, sounds } from "poetry-linting-rules/words"
 
 export default [
@@ -14,4 +14,4 @@ export default [
     deno: sounds("D", "IY1", "N", "OW0"),
   }),
 ] satisfies Linter.Config[]
-export const poem: string = haiku`hi`
+export const poems: string[] = [haiku`hi`, acrostic("HI")`hi`, pangram`hi`]

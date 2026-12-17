@@ -1,6 +1,7 @@
 // Runs the real poetry-linting-rules on plain lines of text, with a small stand-in for ESLint
 import plugin, { OPTIONAL, rhymeGroups } from "#rules/index.js"
 import { forms, layout } from "#rules/forms.js"
+import { initials, unused } from "#rules/letters.js"
 import { meterProblem, patternOf, spoken, syllableProblem } from "#rules/meter.js"
 import { parse } from "#rules/parse.js"
 import { prons, syllables, useWords } from "#rules/pronounce.js"
@@ -11,17 +12,18 @@ export { forms, layout, useWords }
 const BLANK = "zzq" // holds the place of an empty line, so later lines keep their numbers
 
 // A real poem in poems.js lists where it bends a rule, each as "line rule what", like "5 no-repeat lynn/lynn"
-export const bend = ({ rule, line, data }) => `${line + 1} ${rule} ${data.a ? `${data.a}/${data.b}` : data.word ?? data.count ?? data.words ?? data.from ?? ""}`.trim()
+export const bend = ({ rule, line, data }) => `${line + 1} ${rule} ${data.a ? `${data.a}/${data.b}` : data.word ?? data.count ?? data.words ?? data.letter ?? data.from ?? ""}`.trim()
 
 // `real` is the poem from poems.js these lines started as. Its bends are let through in lines that haven't been changed
-export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = false, thirdLine = false, real } = {}) => {
+export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = false, thirdLine = false, word = "", real } = {}) => {
   useWords(words)
   const last = lines.findLastIndex(l => /[\p{L}\p{N}]/u.test(l))
   const used = lines.slice(0, last + 1).map(l => /[\p{L}\p{N}]/u.test(l) ? l : BLANK)
   const text = "`" + used.join("\n") + "`"
   const starts = []
   used.reduce((at, l, i) => (starts[i] = at, at + l.length + 1), 1)
-  const node = { tag: { name: form, loc: null }, quasi: { range: [0, text.length], quasis: [{ range: [0, text.length] }] } }
+  const tag = forms[form].takes ? { type: "CallExpression", callee: { name: form }, arguments: [{ type: "Literal", value: word }], loc: null } : { name: form, loc: null }
+  const node = { tag, quasi: { range: [0, text.length], quasis: [{ range: [0, text.length] }] } }
   const sourceCode = { text, getLocFromIndex: i => i }
   const fixer = { replaceTextRange: (range, words) => words }
   const problems = []
@@ -44,7 +46,7 @@ export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = fa
   const allowed = p => same(p.line) && (p.rule !== "refrain" || same((p.data.from ?? 1) - 1)) && Boolean(real?.bends?.includes(bend(p)))
   const bent = new Set(problems.filter(p => allowed(p) && ["meter", "syllables"].includes(p.rule)).map(p => p.line))
   // One plan for the lines written so far, and one for every line on show
-  const now = layout(forms[form], last + 1), shown = layout(forms[form], Math.max(lines.length, 1))
+  const now = layout(forms[form], last + 1, word), shown = layout(forms[form], Math.max(lines.length, 1), word)
   const parsed = lines.map(l => ({ words: read(l) })), groups = rhymeGroups(shown, parsed)
   // What each line should bring back: the text of a line to repeat, or the words to open, end or include
   const back = cues(shown, parsed).map(c => c && { kind: c.kind, from: c.from + 1, text: c.line ? lines[c.from].trim() : "",
@@ -52,11 +54,20 @@ export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = fa
   // A sestina has end words instead of rhymes
   const endWords = form === "sestina" && shown.repeats.map((r, i) => i < 6 ? i : r.kind === "word" ? r.from : -1)
   return { problems: problems.filter(p => !allowed(p)), missing: last < 0 ? null : now.missing ?? now.lines - last - 1, groups, endWords, cues: back,
-    starts: lines.map((_, i) => i > 0 && shown.mayBreak(i)), 
+    letters: starting(shown, lines), unused: shown.everyLetter ? unused([{ words: [{ start: 0, end: lines.join(" ").length }] }], lines.join(" ")) : [],
+    starts: lines.map((_, i) => i > 0 && !shown.free && shown.mayBreak(i)), 
     progress: lines.map((l, i) => {
       const p = progress(shown, l, i)
       return bent.has(i) ? { ...p, done: true, stitches: p.stitches.slice(0, p.have).map(s => ({ ...s, state: "in" })) } : p
     }) }
+}
+
+// The letters down the side of an acrostic or an alphabet poem
+const starting = (form, lines) => {
+  if (!form.starts) return null
+  let at = 0
+  const placed = lines.map(l => { const start = at; at += l.length + 1; return { start, end: start + l.length, words: l.trim() ? [{}] : [] } })
+  return initials(form, placed, lines.join("\n")).map(l => l?.toUpperCase())
 }
 
 const read = line => parse({ range: [0, line.length + 2], quasis: [{ range: [0, 0] }] }, { text: "`" + line + "`" })[0]?.words ?? []

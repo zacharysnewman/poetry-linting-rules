@@ -25,3 +25,12 @@ export const villanelle: PoemTag
 export const pantoum: PoemTag
 export const ghazal: PoemTag
 export const sestina: PoemTag
+
+/** A poem whose lines start with the letters of `word`: acrostic("ROSE")`...` */
+export const acrostic: (word: string) => PoemTag
+/** A poem that never uses `letters`: lipogram("e")`...` */
+export const lipogram: (letters: string) => PoemTag
+
+export const abecedarian: PoemTag
+export const univocalic: PoemTag
+export const pangram: PoemTag

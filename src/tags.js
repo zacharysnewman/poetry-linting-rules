@@ -27,3 +27,11 @@ export const villanelle = poem
 export const pantoum = poem
 export const ghazal = poem
 export const sestina = poem
+
+// These are given a word or letter first: acrostic("ROSE")`...`
+export const acrostic = () => poem
+export const lipogram = () => poem
+
+export const abecedarian = poem
+export const univocalic = poem
+export const pangram = poem
