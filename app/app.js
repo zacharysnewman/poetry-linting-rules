@@ -112,7 +112,11 @@ const open = () => {
     const knit = make("div", { className: "knit" }), notes = make("div")
     pen.setAttribute("aria-describedby", `notes-${i}`); notes.id = `notes-${i}`
     pen.onfocus = () => { at = i; if (tools) suggest() }
-    pen.onblur = () => { if (typing === i) { typing = -1; check() } }
+    pen.onblur = e => {
+      if (typing === i) typing = -1
+      // Checking redraws the notes, so not while moving to a button in one
+      if (!e.relatedTarget?.closest?.(".line button")) check()
+    }
     pen.onkeydown = e => {
       if (e.isComposing) return
       const go = (to, end) => { const p = rows[to]?.pen; if (!p) return; e.preventDefault(); p.focus(); const c = end ? p.value.length : 0; p.setSelectionRange(c, c) }
@@ -178,7 +182,8 @@ const WORDING = {
   closing: d => `The last three lines still need ${d.words.split(", ").map(w => `“${w}”`).join(", ")}.`,
   spell: (d, t) => `Write “${t}” in words?`, choose: (d, t) => `Write “${t}” in words?`,
 }
-const MEH = new Set(["few", "short", "breaks", "long", "repeat", "homophone", "eye", "oldRhyme", "old", "line", "opening", "ending", "none", "closing", "spell", "choose", "unknown"])
+// Matters of taste. Their notes are gold, and the poem can be finished with them. Every other note is red
+const TASTE = new Set(["repeat", "homophone", "eye", "oldRhyme", "old"])
 const WHOLE = ["few", "many", "short", "breaks", "long", "line", "opening", "closing"]
 
 // The rules work in lowercase; show words the way they were written
@@ -203,6 +208,8 @@ const check = () => {
     // Don't nag about a line or word that's still being typed
     if (here) mine = mine.filter(p => p.kind !== "few" && p.kind !== "short")
     if (typing === i) mine = mine.filter(p => p.end < text.trimEnd().length || /\s$/.test(text) && p.kind === "unknown")
+    // Notes on the line being written stay gold until it's left
+    mine = mine.map(p => ({ ...p, gold: here || TASTE.has(p.kind) }))
     paint(row, text, mine); stitches(row, progress[i], i); bringBack(row, cues[i], text, i)
     note(row, mine, text, i, lines)
   })
@@ -220,14 +227,14 @@ const check = () => {
   partners = groups
   const written = lines.slice(0, lines.findLastIndex(l => l.trim()) + 1), holds = written.every((l, i) => l.trim() && progress[i].done)
   $("left").textContent = STEP[state.form] && missing > 0 ? `${plural(missing, "more line")} to finish.` : ""
-  finish(written.length > 0 && missing === 0 && holds && typing < 0 && !problems.some(p => !["repeat", "homophone", "eye", "oldRhyme", "old"].includes(p.kind)))
+  finish(written.length > 0 && missing === 0 && holds && typing < 0 && !problems.some(p => !TASTE.has(p.kind)))
 }
 const paint = (row, text, mine) => {
   const parts = []; let done = 0
   // The whole-line notes have stitches of their own, so only words get a wavy line
   for (const p of mine.filter(p => !WHOLE.includes(p.kind)).sort((a, b) => a.start - b.start)) {
     if (p.start < done) continue
-    parts.push(text.slice(done, p.start), make("mark", { textContent: text.slice(p.start, p.end), className: MEH.has(p.kind) ? "meh" : "" })); done = p.end
+    parts.push(text.slice(done, p.start), make("mark", { textContent: text.slice(p.start, p.end), className: p.gold ? "meh" : "" })); done = p.end
   }
   row.under.replaceChildren(...parts, text.slice(done))
 }
@@ -253,7 +260,7 @@ const note = (row, mine, text, i, lines) => {
   if (teaching?.line === i && mine.some(p => p.kind === "unknown" && p.data.word === teaching.word)) return
   if (teaching?.line === i) teaching = null
   row.notes.replaceChildren(...mine.map(p => {
-    const part = text.slice(p.start, p.end), box = make("div", { className: `note${MEH.has(p.kind) ? " meh" : ""}` },
+    const part = text.slice(p.start, p.end), box = make("div", { className: `note${p.gold ? " meh" : ""}` },
       make("span", { textContent: WORDING[p.kind]({ ...p.data, a: written(p.data.a, lines), b: written(p.data.b, lines) }, part, written(p.data.word, [text])) }))
     const swap = words => { row.pen.value = text.slice(0, p.start) + words + text.slice(p.end); changed(); row.pen.focus() }
     if (p.fixes.length) box.append(...p.fixes.map(f => button(p.kind === "line" ? `Use line ${p.data.from}` : f, () => swap(f))))
