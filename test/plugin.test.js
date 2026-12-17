@@ -16,9 +16,9 @@ const poems = [
 
 for (const [name, code] of poems) {
   test(`recommended config is happy with "${name}"`, () => {
-    // Classics repeat words freely, and two hit known limits covered in rhyme.test.js
+    // Classics repeat words freely, and one hits a known limit covered in rhyme.test.js
     const allowed = name in classics ? ["poetry/no-repeat"] : []
-    if (name === "niger" || name === "lynn") allowed.push("poetry/rhyme")
+    if (name === "niger") allowed.push("poetry/rhyme")
     assert.deepEqual(lint(code).filter(m => !allowed.includes(m.ruleId)).map(m => m.message), [])
   })
 }
