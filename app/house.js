@@ -7,6 +7,8 @@ export const RULES = [
   { id: "syllables", name: "Count syllables", when: f => f.syllables },
   { id: "meter", name: "Keep the beat", when: f => f.meter },
   { id: "clerihew-name", name: "Name someone in line 1", why: "With a capital, so it can tell", when: f => f.name === "someone" },
+  { id: "double-dactyl-name", name: "Name the subject in line 2", why: "With a capital, so it can tell", when: f => f.name === "subject" },
+  { id: "double-dactyl-word", name: "Fit in a six-syllable word", why: "On a line of its own, after the name", when: f => f.longWord },
   { id: "first-letters", name: "Start each line with its letter", when: f => f.starts },
   { id: "allowed-letters", name: "Keep to the letters allowed", when: f => f.avoids },
   { id: "every-letter", name: "Use every letter", when: f => f.everyLetter },
@@ -14,7 +16,7 @@ export const RULES = [
   { id: "rhyme", name: "Rhyme where it should", when: rhymed },
   { id: "distinct-rhymes", name: "Different letters sound different", why: "The A lines shouldn’t rhyme with the B lines", 
     // The rest have one rhyme to a verse
-    when: (f, form) => rhymed(f) && !["ballad", "rubaiyat", "heroicCouplets", "ghazal"].includes(form) },
+    when: (f, form) => rhymed(f) && !["doubleDactyl", "ballad", "rubaiyat", "heroicCouplets", "ghazal"].includes(form) },
   { id: "steady-lines", name: "Keep lines a steady length", why: "Within a syllable of each other", when: f => f.steady },
   { id: "no-repeat", name: "No rhyming a word with itself", when: rhymed },
   { id: "lear", under: "no-repeat", name: "Except in the last line", why: "Edward Lear did it all the time", off: true, when: (f, form) => form === "limerick" },

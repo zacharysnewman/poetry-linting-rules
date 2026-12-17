@@ -10,6 +10,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`
 const FORMS = {
   limerick: [5, "Limerick", "limericks", "Five bouncy lines. Long stitches get the beat, and lines with the same letter rhyme."],
   clerihew: [4, "Clerihew", "clerihews", "Four lines poking fun at someone famous, with any rhythm you like. Their name goes in line 1."],
+  doubleDactyl: [8, "Double dactyl", "double dactyls", "Start with nonsense, like higgledy-piggledy, then a name. Every line gallops DUM-da-da DUM-da-da, but lines 4 and 8 stop short and rhyme. One line, often the sixth, is a single six-syllable word."],
   haiku: [3, "Haiku", "haiku", "Three lines of 5, 7 and 5 syllables. Include a season, and two images with a pause between them."],
   senryu: [3, "Senryu", "senryu", "Three lines of 5, 7 and 5 syllables, like a haiku, but about people instead of nature."],
   tanka: [5, "Tanka", "tanka", "Five lines of 5, 7, 5, 7 and 7 syllables, with a turn around the middle."],
@@ -40,7 +41,7 @@ const FORMS = {
   pangram: [4, "Pangram", "pangrams", "Use every letter of the alphabet at least once. Some of the real ones did it by luck.", "line"],
 }
 const FAMILIES = {
-  "Light verse": ["limerick", "clerihew"],
+  "Light verse": ["limerick", "clerihew", "doubleDactyl"],
   "By syllable": ["haiku", "senryu", "tanka", "cinquain", "lune", "fib", "nonet", "etheree"],
   "Sonnets": ["shakespeareanSonnet", "petrarchanSonnet", "spenserianSonnet"],
   "Verses": ["ballad", "rubaiyat", "heroicCouplets", "terzaRima", "ottavaRima", "rhymeRoyal"],
@@ -53,7 +54,9 @@ const formName = (form, word) => word ? `${FORMS[form][1]} ${form === "acrostic"
 // How many lines each "Add a verse" adds
 const STEP = { ballad: 4, rubaiyat: 4, heroicCouplets: 2, terzaRima: 3, ottavaRima: 8, rhymeRoyal: 7, pantoum: 4, ghazal: 2, lipogram: 1, univocalic: 1, pangram: 1 }
 // Where the verses start in forms of a set length, for copying and reading
-const VERSES = { shakespeareanSonnet: [4, 8, 12], petrarchanSonnet: [8], spenserianSonnet: [4, 8, 12], rondeau: [5, 9], villanelle: [3, 6, 9, 12, 15], sestina: [6, 12, 18, 24, 30, 36] }
+const VERSES = { doubleDactyl: [4], shakespeareanSonnet: [4, 8, 12], petrarchanSonnet: [8], spenserianSonnet: [4, 8, 12], rondeau: [5, 9], villanelle: [3, 6, 9, 12, 15], sestina: [6, 12, 18, 24, 30, 36] }
+// Why a form has no real poems to show
+const NONE = { doubleDactyl: "This one was invented in 1951, so there are none in the public domain yet." }
 const RHYMED = form => !["By syllable", "Letter games"].some(f => FAMILIES[f].includes(form))
 const STARTS = ["b","bl","br","ch","d","dr","f","fl","fr","g","gl","gr","h","j","k","kl","kr","kw","l","m","n","p","pl","pr","r","s","sh","shr","sk","skr","skw","sl","sm","sn","sp","spl","spr","st","str","sw","t","th","thr","tr","tw","v","w","y","z"]
 
@@ -195,13 +198,14 @@ const WORDING = {
   mixed: d => `“${d.a}” rhymes with “${d.b}” in line ${d.first}, but lines with different letters should sound different.`,
   uneven: d => `This line has ${plural(d.count, "syllable")}. Lines like it have ${d.usual}.`,
   name: () => "Name someone here, with a capital.", poet: () => "Name the poet in the last couplet, with a capital.",
+  subject: () => "Name who or what it’s about here, with a capital.",
   circle: d => `Line ${d.from} comes back here to end the poem.`, offbeat: (d, t, w) => `The beat trips at “${w}”. Aim for ${d.expected}.`,
   closing: d => `The last three lines still need ${d.words.split(", ").map(w => `“${w}”`).join(", ")}.`,
   spell: (d, t) => `Write “${t}” in words?`, choose: (d, t) => `Write “${t}” in words?`,
 }
 // Matters of taste. Their notes are gold, and the poem can be finished with them. Every other note is red
 const TASTE = new Set(["repeat", "homophone", "eye", "oldRhyme", "old", "uneven", "circle", "offbeat", "poet"])
-const WHOLE = ["few", "many", "short", "breaks", "long", "line", "opening", "closing", "closingInside", "uneven", "name", "poet", "circle", "offbeat"]
+const WHOLE = ["few", "many", "short", "breaks", "long", "line", "opening", "closing", "closingInside", "uneven", "name", "subject", "poet", "circle", "offbeat"]
 
 // The rules work in lowercase; show words the way they were written
 const written = (word, lines) => word && (lines.join("\n").match(new RegExp(`(?<![\\p{L}'’])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]").replace(/ /g, "[^\\p{L}\\n]+")}(?![\\p{L}'’])`, "iu"))?.[0] ?? word)
@@ -218,7 +222,7 @@ const check = () => {
   if (pressing) { waiting = true; return }
   if (!tools) { rows.forEach(r => r.knit.replaceChildren()); return }
   const lines = rows.map(r => r.pen.value)
-  const { problems, progress, missing, groups, endWords, cues, letters, unused, starts } = tools.lint(state.form, lines, { words: state.words, off: off(), lastLineMayRepeat: state.form === "limerick" && isOn("lear"), thirdLine: isOn("third-line"), word: draft().word, real: realOf(state.form, draft().credit) })
+  const { problems, progress, missing, groups, endWords, cues, letters, unused, wantsWord, starts } = tools.lint(state.form, lines, { words: state.words, off: off(), lastLineMayRepeat: state.form === "limerick" && isOn("lear"), thirdLine: isOn("third-line"), word: draft().word, real: realOf(state.form, draft().credit) })
   rows.forEach((row, i) => {
     const text = lines[i], here = document.activeElement === row.pen
     let mine = problems.filter(p => p.line === i)
@@ -230,8 +234,8 @@ const check = () => {
     paint(row, text, mine); stitches(row, progress[i], i); bringBack(row, cues[i], text, i)
     note(row, mine, text, i, lines)
   })
-  // Letter the rhyme scheme in order: A, B, C... A line with no partner gets none in a ghazal
-  const seen = [], marks = groups ?? (endWords || null), alone = g => g === -1 || state.form === "ghazal" && marks.filter(x => x === g).length < 2
+  // Letter the rhyme scheme in order: A, B, C... A line with no partner gets none in these forms
+  const seen = [], marks = groups ?? (endWords || null), alone = g => g === -1 || ["ghazal", "doubleDactyl"].includes(state.form) && marks.filter(x => x === g).length < 2
   rows.forEach((row, i) => {
     const letter = marks && !alone(marks[i])
     if (letter && !seen.includes(marks[i])) seen.push(marks[i])
@@ -249,8 +253,8 @@ const check = () => {
   partners = groups
   const written = lines.slice(0, lines.findLastIndex(l => l.trim()) + 1), holds = written.every((l, i) => l.trim() && progress[i].done)
   const ask = ASKS[state.form] && !wordLength() ? ASKS[state.form][1] : ""
-  $("left").textContent = ask || (!written.length ? "" : unused.length ? `Still to use: ${unused.join(", ")}` : STEP[state.form] && missing > 0 ? `${plural(missing, "more line")} to finish.` : "")
-  finish(written.length > 0 && !ask && !unused.length && missing === 0 && holds && typing < 0 && !problems.some(p => !TASTE.has(p.kind)))
+  $("left").textContent = ask || (!written.length ? "" : unused.length ? `Still to use: ${unused.join(", ")}` : wantsWord ? "One line still needs to be a single six-syllable word." : STEP[state.form] && missing > 0 ? `${plural(missing, "more line")} to finish.` : "")
+  finish(written.length > 0 && !ask && !unused.length && !wantsWord && missing === 0 && holds && typing < 0 && !problems.some(p => !TASTE.has(p.kind)))
 }
 const paint = (row, text, mine) => {
   const parts = []; let done = 0
@@ -416,7 +420,7 @@ const toEditor = (name, d) => { remember(`Opened “${name}”`); load(d); scrol
 const drawShelf = () => {
   const poems = examples[state.form], name = FORMS[state.form][2]
   $("example").hidden = !poems; $("sh").textContent = `Real ${name}`
-  $("kind").textContent = poems ? "Published, in the public domain, and free to borrow from." : "We haven’t found any in the public domain yet, so there are none to show."
+  $("kind").textContent = poems ? "Published, in the public domain, and free to borrow from." : NONE[state.form] ?? "We haven’t found any in the public domain yet, so there are none to show."
   drawList("list", (poems ?? []).map(p => ({ key: p.title, title: p.title, by: `${p.author}, ${p.year}`, lines: p.lines, actions: [
     button("Write from this one", () => toEditor(p.title, fromExample(p))),
     make("a", { href: p.source, target: "_blank", rel: "noopener", textContent: "Source" })] })))

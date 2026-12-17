@@ -27,6 +27,13 @@ export const uneven = (form, lines) => {
   })
 }
 
+// Whether a double dactyl has a line that is one six-syllable word. It can't be the nonsense, the name or a short
+// closing line. A word that isn't in the dictionary gets the benefit of the doubt
+export const hasLongWord = lines => [2, 4, 5, 6].some(i => {
+  const line = lines[i]
+  return line?.words.length === 1 && !line.empty && (!line.words[0].readings.length || counts(line).includes(6))
+})
+
 // Words that start with a capital because they're someone's name, as far as capitals can tell.
 // A capital that opens a line or a sentence only counts if `opening` allows it, and the word isn't an everyday opener
 const PLAIN = /^(i|i'.+|o|oh|ah|alas)$/

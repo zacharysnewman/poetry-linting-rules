@@ -5,7 +5,7 @@ import { oldRhyme } from "./old-rhymes.js"
 import { parse } from "./parse.js"
 import { isOld, useWords } from "./pronounce.js"
 import { beforeRefrain, checkRefrain, sameEnd } from "./refrain.js"
-import { names, uneven } from "./shape.js"
+import { hasLongWord, names, uneven } from "./shape.js"
 import { ending, looksAlike, nearly, rhymes } from "./rhyme.js"
 
 const readable = line => line.words.length > 0 && line.words.every(w => w.readings.length)
@@ -144,7 +144,7 @@ const rules = {
     if (form.missing === undefined && form.word !== null && lines.length !== form.lines) report(null, "count", { name: `${/^[aeiou]/.test(name) ? "An" : "A"} ${name}`, expected: form.lines, n: lines.length })
     lines.forEach((line, i) => { if (!line.words.length) report(null, "blank", { n: i + 1 }) })
     // Without syllables or meter to check, only the rhyming words need a pronunciation
-    const spoken = line => form.spelling ? [] : form.syllables || form.meter ? line.words : line.words.slice(-1)
+    const spoken = (line, i) => form.spelling || (form.nonsense && i === 0) ? [] : form.syllables || form.meter ? line.words : line.words.slice(-1)
     lines.flatMap(spoken).filter(w => !w.readings.length)
       .forEach(w => report(w, "unknown", { word: w.text }))
   }),
@@ -296,6 +296,24 @@ const rules = {
     if (lines.length > 1 && line.words.length && !line.empty && !names(line, text, line.words.length === 1).length) report(line, "name")
   }),
 
+  "double-dactyl-name": defineRule({
+    description: "Require the second line of a double dactyl to name its subject",
+    needs: "name",
+    only: form => form.name === "subject",
+    messages: { subject: "Line 2 should name the poem's subject." },
+  }, ({ lines, report, text }) => {
+    const line = lines[1]
+    if (lines.length > 2 && line.words.length && !line.empty && !names(line, text, line.words.length === 1).length) report(line, "subject")
+  }),
+
+  "double-dactyl-word": defineRule({
+    description: "Require a line of a double dactyl to be one six-syllable word",
+    needs: "longWord",
+    messages: { word: "One line after the name should be a single six-syllable word." },
+  }, ({ form, lines, report }) => {
+    if (lines.length >= form.lines && !lines.some(l => l.empty) && !hasLongWord(lines)) report(null, "word")
+  }),
+
   "ghazal-name": defineRule({
     description: "Require the last couplet of a ghazal to name the poet",
     needs: "name",
@@ -358,7 +376,7 @@ const rules = {
 }
 
 // Matters of style, where good poets differ
-const STYLE = new Set(["meter", "refrain", "no-repeat", "no-homophones", "no-eye-rhyme", "no-old-rhymes", "no-old-words", "distinct-rhymes", "steady-lines", "clerihew-name"])
+const STYLE = new Set(["meter", "refrain", "no-repeat", "no-homophones", "no-eye-rhyme", "no-old-rhymes", "no-old-words", "distinct-rhymes", "steady-lines", "clerihew-name", "double-dactyl-name", "double-dactyl-word"])
 // Customs that many good poets skip, so they're off unless asked for
 export const OPTIONAL = new Set(["pantoum-ending", "cinquain-beat", "ghazal-name"])
 

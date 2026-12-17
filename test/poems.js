@@ -132,6 +132,20 @@ export const haiku = {
 
 // Forms with only a poem or two each
 export const others = {
+  // Made up. The form dates from 1951, so no real one is in the public domain
+  doubleDactyl: {
+    dickinson: `
+  Higgledy-piggledy,
+  Emily Dickinson
+  Stayed in her bedroom and
+  Scribbled all day,
+
+  Dashes and capitals,
+  Idiosyncrasies
+  Nobody published till
+  She was away.
+`,
+  },
   // Edmund Clerihew Bentley, who invented the form, from Biography for Beginners (1905)
   clerihew: {
     wren: `

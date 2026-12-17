@@ -53,7 +53,7 @@ Checked by `poetry/first-letters`, `poetry/allowed-letters` and `poetry/every-le
 
 ## 5. One-off
 
-- [ ] Double dactyl: strict DUM-da-da meter, a nonsense opening line, and a line that is one six-syllable word
+- [x] Double dactyl: strict DUM-da-da meter, a nonsense opening line, a name in line 2, and a line that is one six-syllable word. Invented in 1951, so there are no public domain poems to show
 
 ## Other ideas
 

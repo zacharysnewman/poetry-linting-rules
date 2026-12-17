@@ -10541,6 +10541,7 @@ export interface Known {
 "biba":1
 "bibb":1
 "bibbee":1
+"bibbety":1
 "bibbins":1
 "bibbo":1
 "bibbs":1
@@ -29982,6 +29983,7 @@ export interface Known {
 "did":1
 "didactic":1
 "diddle":1
+"diddledy":1
 "diddley":1
 "diddy":1
 "didemeyer":1
@@ -39317,6 +39319,7 @@ export interface Known {
 "fidder":1
 "fiddle":1
 "fiddled":1
+"fiddledy":1
 "fiddler":1
 "fiddler's":1
 "fiddlers":1
@@ -51416,6 +51419,7 @@ export interface Known {
 "higby":1
 "higdon":1
 "higgason":1
+"higgeldy":1
 "higgenbotham":1
 "higgens":1
 "higgerson":1
@@ -51423,6 +51427,8 @@ export interface Known {
 "higginbottom":1
 "higgins":1
 "higginson":1
+"higgledy":1
+"higglety":1
 "higgs":1
 "high":1
 "high-end":1
@@ -54235,6 +54241,7 @@ export interface Known {
 "ibanez":1
 "ibaraki":1
 "ibarra":1
+"ibbety":1
 "ibbotson":1
 "iberia":1
 "iberia's":1
@@ -58093,6 +58100,7 @@ export interface Known {
 "jiffi-snak":1
 "jiffy":1
 "jig":1
+"jiggery":1
 "jiggetts":1
 "jiggle":1
 "jiggling":1
@@ -86608,6 +86616,9 @@ export interface Known {
 "pigford":1
 "pigg":1
 "piggee":1
+"piggeldy":1
+"piggledy":1
+"pigglety":1
 "piggly":1
 "piggott":1
 "piggy":1
@@ -87749,6 +87760,7 @@ export interface Known {
 "poked":1
 "pokemon":1
 "poker":1
+"pokery":1
 "pokes":1
 "pokeweed":1
 "pokey":1
@@ -113914,6 +113926,7 @@ export interface Known {
 "tidbit":1
 "tidbits":1
 "tidd":1
+"tiddledy":1
 "tiddly":1
 "tiddlywinks":1
 "tide":1

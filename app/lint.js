@@ -6,6 +6,7 @@ import { meterProblem, patternOf, spoken, syllableProblem } from "#rules/meter.j
 import { parse } from "#rules/parse.js"
 import { prons, syllables, useWords } from "#rules/pronounce.js"
 import { cues } from "#rules/refrain.js"
+import { hasLongWord } from "#rules/shape.js"
 import { ending } from "#rules/rhyme.js"
 
 export { forms, layout, useWords }
@@ -54,7 +55,8 @@ export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = fa
   // A sestina has end words instead of rhymes
   const endWords = form === "sestina" && shown.repeats.map((r, i) => i < 6 ? i : r.kind === "word" ? r.from : -1)
   return { problems: problems.filter(p => !allowed(p)), missing: last < 0 ? null : now.missing ?? now.lines - last - 1, groups, endWords, cues: back,
-    letters: starting(shown, lines), unused: shown.everyLetter ? unused([{ words: [{ start: 0, end: lines.join(" ").length }] }], lines.join(" ")) : [],
+    letters: starting(shown, lines), wantsWord: Boolean(shown.longWord) && !off["double-dactyl-word"] && !hasLongWord(parsed),
+    unused: shown.everyLetter && !off["every-letter"] ? unused([{ words: [{ start: 0, end: lines.join(" ").length }] }], lines.join(" ")) : [],
     starts: lines.map((_, i) => i > 0 && !shown.free && shown.mayBreak(i)), 
     progress: lines.map((l, i) => {
       const p = progress(shown, l, i)
@@ -77,6 +79,8 @@ const count = words => words.reduce((n, w) => n + (w.readings[0]?.reduce((m, r) 
 const progress = (form, line, i) => {
   const { syllables: counts, meter } = form
   const words = read(line), readable = words.length > 0 && words.every(w => w.readings.length)
+  // Made-up words are welcome, but can't be counted
+  if (form.nonsense && i === 0 && words.length && !readable) return { done: true, stitches: [] }
   if (counts) {
     const want = counts[i], off = readable ? syllableProblem(words, want) : count(words)
     const have = readable && off === null ? want : off

@@ -4,6 +4,7 @@ const poem = (strings, ...values) =>
 
 export const limerick = poem
 export const clerihew = poem
+export const doubleDactyl = poem
 export const haiku = poem
 export const senryu = poem
 export const lune = poem

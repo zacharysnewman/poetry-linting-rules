@@ -20,13 +20,21 @@ const remainders = (word, meter, opens) => word.readings.flatMap(reading =>
   reading.reduce((lefts, w, i) => lefts.flatMap(left =>
     prons(w).map(stress).filter(s => fits(w, s, left, opens && i === 0)).map(s => left.slice(s.length))), [meter]))
 
+// Too faint to lean on
+const FAINT = new Set(("a an the of to in on at by for from with as is are was were be been am has have had do does did can could will would shall should " +
+  "may might must and or but nor so if than that this these those i you he she it we they me him her us them my your his its our their who which when while till").split(" "))
+// In dactyls, a short word can lean on a one-syllable word with the beat: "HANS Christian ANDersen"
+const leans = (words, at, meter, full) => full.startsWith("/xx") && full[full.length - meter.length - 1] === "/" && !FAINT.has(words[at - 1].text) &&
+  words[at - 1].readings.some(r => r.length === 1 && prons(r[0]).some(p => syllables(p) === 1)) &&
+  words[at].readings.some(r => r.length === 1 && prons(r[0]).some(p => syllables(p) === 2))
+
 // Read as far into the meter as any reading allows.
 // at = index of the word that breaks it (or the word count), left = meter still unused there
-const furthest = (words, meter, at = 0) => {
+const furthest = (words, meter, at = 0, full = meter) => {
   let best = { at, left: meter }
   if (at === words.length) return best
-  for (const left of new Set(remainders(words[at], meter, at === 0))) {
-    const next = furthest(words, left, at + 1)
+  for (const left of new Set(remainders(words[at], meter, at === 0 || leans(words, at, meter, full)))) {
+    const next = furthest(words, left, at + 1, full)
     if (next.at > best.at || (next.at === best.at && next.left.length < best.left.length)) best = next
   }
   return best
