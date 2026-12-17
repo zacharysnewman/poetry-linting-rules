@@ -20,9 +20,8 @@ export const stress = pron => {
 const CLUSTERS = new Set(("P L,P R,P Y,B L,B R,B Y,T R,T W,D R,D W,K L,K R,K W,K Y,G L,G R,G W,F L,F R,F Y," +
   "TH R,TH W,SH R,HH Y,M Y,V Y,S P,S T,S K,S M,S N,S L,S W,S F,S P L,S P R,S P Y,S T R,S K R,S K W,S K Y").split(","))
 
-// Split at the last stressed vowel: "crime" -> { onset: "K R", rhyme: "AY M" }
-const ending = pron => {
-  const vowel = pron.findLastIndex(s => /[12]$/.test(s))
+// Split at a stressed vowel: "crime" -> { onset: "K R", rhyme: "AY M" }
+const splitAt = (pron, vowel) => {
   let start = vowel
   while (start > 0 && !isVowel(pron[start - 1]) &&
     (start === vowel || CLUSTERS.has(pron.slice(start - 1, vowel).join(" ")))) start--
@@ -31,10 +30,16 @@ const ending = pron => {
     rhyme: pron.slice(vowel).join(" ").replace(/\d/g, ""),
   }
 }
+// A word can rhyme from its last main stress or any lighter stress after it:
+// "bedtime" goes with both "bedtime" and "time", "doorway" with both "Norway" and "way"
+const endings = pron => {
+  const main = pron.findLastIndex(s => s.endsWith("1"))
+  return pron.flatMap((s, i) => i >= main && /[12]$/.test(s) ? [splitAt(pron, i)] : [])
+}
 
 // Every pair of pronunciations of a and b that rhymes
-const rhymingPairs = (a, b) => prons(a).map(ending).flatMap(x =>
-  prons(b).map(ending).filter(y => x.rhyme === y.rhyme).map(y => [x, y]))
+const rhymingPairs = (a, b) => prons(a).flatMap(endings).flatMap(x =>
+  prons(b).flatMap(endings).filter(y => x.rhyme === y.rhyme).map(y => [x, y]))
 
 // How two line endings can rhyme, over all their readings: [{ same, homophone }]
 export const rhymes = (a, b) => {

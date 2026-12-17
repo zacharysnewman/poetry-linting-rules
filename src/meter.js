@@ -1,12 +1,23 @@
 import { prons, stress, syllables } from "./pronounce.js"
 
 const spoken = meter => [...meter].map(c => c === "/" ? "DUM" : "da").join("-")
-const fits = (s, meter) => meter.length >= s.length && [...s].every((c, i) => c === "." || c === meter[i])
+// Small words that verse often says softly, as in "to feed upon rabbits"
+const SOFT_WORDS = new Set(("about above across after again against along among any around because before behind below " +
+  "beneath beside between beyond every having into many never only other over under until unto upon very within without").split(" "))
+
+// A weak syllable can never carry the beat. A strong one can only miss it in a soft word,
+// or in a word with another strong syllable to carry it ("an ENgineer WORKing")
+const fits = (word, s, meter) => {
+  if (meter.length < s.length) return false
+  const strong = [...s].filter(c => c === "/").length
+  const canSoften = SOFT_WORDS.has(word) || (strong > 1 && meter.slice(0, s.length).includes("/"))
+  return [...s].every((c, i) => c === "." || c === meter[i] || (c === "/" && canSoften))
+}
 
 // What can be left of the meter after saying a word, over all its readings and pronunciations
 const remainders = (word, meter) => word.readings.flatMap(reading =>
   reading.reduce((lefts, w) => lefts.flatMap(left =>
-    prons(w).map(stress).filter(s => fits(s, left)).map(s => left.slice(s.length))), [meter]))
+    prons(w).map(stress).filter(s => fits(w, s, left)).map(s => left.slice(s.length))), [meter]))
 
 // Read as far into the meter as any reading allows.
 // at = index of the word that breaks it (or the word count), left = meter still unused there
