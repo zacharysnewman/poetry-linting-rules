@@ -6,17 +6,23 @@ import { known, rhymingPairs } from "./pronounce.js"
 const texts = line => line.words.map(w => w.text)
 const readable = line => line.words.length > 0 && texts(line).every(known)
 
+// Whether the poem's other lines start with capitals, so a number that opens a line can match
+const capitalized = (lines, line) => {
+  const others = lines.filter(l => l !== line && l.words.length && !l.words[0].isNumber)
+  return others.length > 0 && others.every(l => l.capital)
+}
+
 // `needs` is the part of a form the rule checks; forms without it are skipped
-const defineRule = ({ description, needs, messages }, check) => ({
-  meta: { type: "problem", docs: { description }, schema: [], messages },
+const defineRule = ({ description, needs, messages, ...meta }, check) => ({
+  meta: { type: "problem", docs: { description }, schema: [], messages, ...meta },
   create: ctx => ({
     TaggedTemplateExpression(node) {
       const name = node.tag.name
       if (!name || !Object.hasOwn(forms, name) || !forms[name][needs]) return
       const at = i => ctx.sourceCode.getLocFromIndex(i)
       // `where` is a line or word to underline; null underlines the tag
-      const report = (where, messageId, data) => ctx.report({
-        loc: where ? { start: at(where.start), end: at(where.end) } : node.tag.loc, messageId, data })
+      const report = (where, messageId, data, extra) => ctx.report({
+        loc: where ? { start: at(where.start), end: at(where.end) } : node.tag.loc, messageId, data, ...extra })
       check({ name, form: forms[name], lines: parse(node.quasi, ctx.sourceCode), report })
     },
   }),
@@ -52,9 +58,30 @@ const rules = {
   }, ({ name, form, lines, report }) => {
     if (lines.length !== form.lines) report(null, "count", { name, expected: form.lines, n: lines.length })
     lines.forEach((line, i) => { if (!line.words.length) report(null, "blank", { n: i + 1 }) })
-    lines.flatMap(line => line.words).filter(w => !known(w.text))
+    lines.flatMap(line => line.words).filter(w => !w.isNumber && !known(w.text))
       .forEach(w => report(w, "unknown", { word: w.text }))
   }),
+
+  "spell-out-numbers": defineRule({
+    description: "Require numbers to be written as words",
+    needs: "lines",
+    fixable: "code",
+    hasSuggestions: true,
+    messages: {
+      spell: "Spell out \"{{raw}}\" as \"{{words}}\".",
+      choose: "Spell out \"{{raw}}\" in words.",
+      replace: "Replace with \"{{words}}\".",
+    },
+  }, ({ lines, report }) => lines.forEach(line => line.words.filter(w => w.number).forEach(w => {
+    const { raw } = w.number
+    const options = w.number.readings.map(words =>
+      w === line.words[0] && capitalized(lines, line) ? words[0].toUpperCase() + words.slice(1) : words)
+    const replaceWith = words => fixer => fixer.replaceTextRange([w.start, w.end], words)
+    // One reading is safe to autofix; with several (years), the writer picks
+    if (options.length === 1) report(w, "spell", { raw, words: options[0] }, { fix: replaceWith(options[0]) })
+    else report(w, "choose", { raw }, { suggest: options.map(words =>
+      ({ messageId: "replace", data: { words }, fix: replaceWith(words) })) })
+  }))),
 
   syllables: defineRule({
     description: "Require the form's syllable count on each line",

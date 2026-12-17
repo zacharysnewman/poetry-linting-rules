@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { Linter } from "eslint"
 import plugin from "../src/index.js"
+import { readings } from "../src/numbers.js"
+import { known } from "../src/pronounce.js"
 import { haiku } from "../src/tags.js"
 
 const ALL = Object.keys(plugin.rules)
@@ -65,8 +67,8 @@ check("too many syllables", "haiku", H({ 3: "The build is passing now" }),
 check("fire as one syllable", "haiku", H({ 1: "The fire fades to green" }), [])
 check("fire as two syllables", "haiku", H({ 1: "The fire fades green" }), [])
 check("y as vowel and consonant", "haiku", H({ 1: "Yes, happy canyon" }), [])
-check("digits are not skipped silently", "haiku", H({ 1: "7 lines fade to green" }),
-  ["structure | 7 | Can't pronounce \"7\"."])
+check("digits are reported and still counted", "haiku", H({ 1: "7 lines fade to green" }),
+  ["spell-out-numbers | 7 | Spell out \"7\" as \"Seven\".", "syllables | 7 lines fade to green | Line 1 has 6 syllables, expected 5."])
 check("curly apostrophes and quotes", "haiku", H({ 1: "Don’t 'fade' red to green" }), [])
 
 test("interpolations keep positions right", () => {
@@ -87,4 +89,45 @@ test("tags strip indentation", () => {
     one
     ${2} three
   `, "one\n2 three")
+})
+
+test("number readings", () => {
+  const expected = {
+    0: ["zero"], 7: ["seven"], 13: ["thirteen"], 35: ["thirty-five"], 40: ["forty"], 100: ["one hundred"],
+    215: ["two hundred fifteen"], "1,000": ["one thousand"], 1000000: ["one million"], 2005: ["two thousand five"],
+    "12,345": ["twelve thousand three hundred forty-five"],
+    "1st": ["first"], "12th": ["twelfth"], "20th": ["twentieth"], "22nd": ["twenty-second"], "35th": ["thirty-fifth"], "100th": ["one hundredth"],
+    1984: ["nineteen eighty-four", "one thousand nine hundred eighty-four"],
+    1905: ["nineteen oh five", "one thousand nine hundred five"], 1900: ["nineteen hundred", "one thousand nine hundred"],
+    "007": [], "3.5": [], "$5": [], "5%": [], "10:30": [], "90s": [], "-5": [], "1st ": [], "2th": [], "1,00": [], "½": [],
+  }
+  for (const [raw, words] of Object.entries(expected)) assert.deepEqual(readings(raw), words, raw)
+})
+
+const config = [{ plugins: { poetry: plugin }, rules: { "poetry/spell-out-numbers": "error" } }]
+const fix = body => linter.verifyAndFix(`haiku\`${body}\``, config).output.slice(6, -1)
+test("autofix replaces only the number", () => {
+  assert.equal(fix("\n  I have 35 cats,\n  7th ${7} of 12.\n"), "\n  I have thirty-five cats,\n  Seventh ${7} of twelve.\n")
+  assert.equal(fix("7 cats\nasleep"), "seven cats\nasleep")
+  assert.equal(fix("A 35-year-old"), "A thirty-five-year-old")
+  for (const same of ["in 1984", "3.5 cats", "it costs $5", "at 10:30", "the '90s", "B2B", "-5 out", "caf\\u00e9"]) assert.equal(fix(same), same)
+})
+test("years offer a choice instead of an autofix", () => {
+  const [m, ...others] = linter.verify("haiku`in 1984`", config)
+  assert.equal(others.length, 0)
+  assert.equal(m.message, 'Spell out "1984" in words.')
+  assert.equal(m.fix, undefined)
+  assert.deepEqual(m.suggestions.map(s => s.desc),
+    ['Replace with "nineteen eighty-four".', 'Replace with "one thousand nine hundred eighty-four".'])
+})
+check("number the rule can't spell", "haiku", H({ 1: "It costs $5 now" }),
+  ["spell-out-numbers | $5 | Spell out \"$5\" in words."])
+check("digits rhyme by sound", "limerick", L({ 4: "Or a line ran to 35" }), [
+  "spell-out-numbers | 35 | Spell out \"35\" as \"thirty-five\".",
+  "meter | Or a line ran to 35 | Line runs long at \"thirty\" (expected da-DUM-da-da-DUM).",
+  "rhyme | 35 | \"five\" doesn't rhyme with \"wrong\".",
+])
+test("every spelled-out word is in the dictionary", () => {
+  for (let n = 0; n < 3000; n++) for (const r of readings(String(n))) assert.ok(r.split(/[ -]/).every(known), r)
+  for (let n = 1; n < 200; n++) for (const s of ["st", "nd", "rd", "th"]) for (const r of readings(n + s)) assert.ok(r.split(/[ -]/).every(known), r)
 })
