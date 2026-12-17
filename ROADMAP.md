@@ -61,7 +61,7 @@ Needs rules that look at spelling, and a way to pass in a word or letter.
 
 - [ ] Suggest words that rhyme and fit the meter
 - [ ] Suggest close spellings for unknown words
-- [ ] Let users add their own pronunciations
+- [x] Let users add their own pronunciations
 - [ ] Read "10:30am" and "10:30 am" as "ten thirty a.m."
 - [ ] Rhymes across three words
 

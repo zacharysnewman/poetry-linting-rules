@@ -19,8 +19,9 @@ const clean = raw => {
 // "1984" has two, and "007" has none. Numbers also have number: { kind, readings }
 const toWord = (match, offset) => {
   const raw = match[0], start = offset + match.index, end = start + raw.length
-  if (!match.groups.number) {
-    const text = clean(raw)
+  const text = clean(raw)
+  // Project words can start with a number, like "3D"
+  if (!match.groups.number || known(text)) {
     return { text, start, end, readings: known(text) ? [[text]] : [] }
   }
   const number = readNumber(raw)

@@ -1,6 +1,7 @@
 import { forms } from "./forms.js"
 import { meterProblem, syllableProblem } from "./meter.js"
 import { parse } from "./parse.js"
+import { useWords } from "./pronounce.js"
 import { ending, rhymes } from "./rhyme.js"
 
 const readable = line => line.words.length > 0 && line.words.every(w => w.readings.length)
@@ -18,6 +19,7 @@ const defineRule = ({ description, needs, messages, ...meta }, check) => ({
     TaggedTemplateExpression(node) {
       const name = node.tag.name
       if (!name || !Object.hasOwn(forms, name) || !forms[name][needs]) return
+      useWords(ctx.settings.poetry?.words)
       const at = i => ctx.sourceCode.getLocFromIndex(i)
       // `where` is a line or word to underline; null underlines the tag
       const report = (where, messageId, data, extra) => ctx.report({

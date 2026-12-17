@@ -124,9 +124,32 @@ Limits:
 - Two-word rhymes work when the last word is one soft syllable ("needed" / "she did"). Three-word rhymes aren't recognized.
 - A last line that stops short isn't checked for rhyme, so you don't get rhyme errors while typing it. `poetry/meter` still reports the line.
 
+## Your own words
+
+For names and terms only your project uses, add them in your ESLint config. Every rule then knows them:
+
+```js
+export default [
+  poetry.configs.recommended,
+  {
+    settings: {
+      poetry: {
+        words: {
+          kubectl: "K UW1 B K AH0 T AH0 L",
+          zod: "Z AA1 D",
+          gif: "G IH1 F | JH IH1 F",
+        },
+      },
+    },
+  },
+]
+```
+
+Use `|` between pronunciations. Your entry replaces the built-in one, so you can also correct a word. [Adding a word](#adding-a-word) explains the sounds.
+
 ## Adding a word
 
-If `poetry/structure` says it can't pronounce a real word, add it to [`src/words.js`](src/words.js):
+If `poetry/structure` says it can't pronounce a word other people would use too, add it to [`src/words.js`](src/words.js):
 
 ```js
 dragonfly: "D R AE1 G AH0 N F L AY2",
