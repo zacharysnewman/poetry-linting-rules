@@ -1,8 +1,46 @@
 import { dictionary as cmu } from "cmu-pronouncing-dictionary"
 import { words } from "./words.js"
 
-// Pronunciations from the dictionary and our additions to it, as arrays of sounds
-const listed = word => [
+const VOWELS = "AA AE AH AO AW AY EH ER EY IH IY OW OY UH UW".split(" ")
+const SOUNDS = new Set([...VOWELS.flatMap(v => [`${v}0`, `${v}1`, `${v}2`]),
+  ..."B CH D DH F G HH JH K L M N NG P R S SH T TH V W Y Z ZH".split(" ")])
+
+// Checks words from a project's ESLint settings: { kubectl: "K UW1 B K AH0 T AH0 L" }
+const readProjectWords = settings => {
+  const fail = message => { throw new Error(`poetry-linting-rules: settings.poetry.words ${message}`) }
+  if (settings === null || typeof settings !== "object" || Array.isArray(settings))
+    fail("must be an object, like { kubectl: \"K UW1 B K AH0 T AH0 L\" }")
+  return new Map(Object.entries(settings).map(([name, said]) => {
+    const word = name.toLowerCase().replaceAll("’", "'")
+    if (!/^[\p{L}\p{N}'][\p{L}\p{M}\p{N}']*$/u.test(word)) fail(`has "${name}", but each entry must be a single word`)
+    if (typeof said !== "string") fail(`needs a string for "${name}"`)
+    return [word, said.split("|").map(text => {
+      const pron = text.trim().toUpperCase().split(/\s+/)
+      for (const sound of pron) {
+        if (VOWELS.includes(sound)) fail(`needs a number after the vowel "${sound}" in "${name}": 1, 2 or 0`)
+        if (!SOUNDS.has(sound)) fail(`has an unknown sound "${sound}" in "${name}"`)
+      }
+      if (!pron.some(s => s.endsWith("1"))) fail(`needs a main stress in "${name}": a vowel ending in 1`)
+      return pron
+    })]
+  }))
+}
+
+// Each set of project words has its own cache. Rules call useWords before reading a poem
+const NONE = {}
+const states = new WeakMap([[NONE, { words: new Map(), cache: new Map() }]])
+let state = states.get(NONE)
+export const useWords = (settings = NONE) => {
+  if (!states.has(settings)) {
+    const words = readProjectWords(settings)
+    states.set(settings, { words, cache: new Map() })
+  }
+  state = states.get(settings)
+}
+
+// Pronunciations as arrays of sounds: from the project if it has the word, or else from
+// the dictionary and our additions to it
+const listed = word => state.words.get(word) ?? [
   ...[word, `${word}(2)`, `${word}(3)`, `${word}(4)`].filter(k => Object.hasOwn(cmu, k)).map(k => cmu[k]),
   ...(Object.hasOwn(words, word) ? words[word].split(" | ") : []),
 ].map(pron => pron.split(" "))
@@ -46,8 +84,8 @@ const squeezed = pron => pron.flatMap((sound, i) => {
 })
 
 // Every way to say a word, as arrays of sounds: "time" -> [["T", "AY1", "M"]]
-const cache = new Map()
 export const prons = word => {
+  const { cache } = state
   if (!cache.has(word)) {
     const full = listed(word).length ? listed(word) : built(word)
     cache.set(word, [...full, ...full.flatMap(squeezed)])
