@@ -1,0 +1,41 @@
+{
+  "name": "poetry-linting-rules",
+  "version": "0.1.0",
+  "description": "ESLint rules that check the meter, rhyme and syllables of poems in your code",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./tags": {
+      "types": "./src/tags.d.ts",
+      "default": "./src/tags.js"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint ."
+  },
+  "keywords": [
+    "eslint",
+    "eslintplugin",
+    "eslint-plugin",
+    "poetry",
+    "limerick",
+    "haiku"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.18"
+  },
+  "dependencies": {
+    "cmu-pronouncing-dictionary": "^3.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5"
+  },
+  "peerDependencies": {
+    "eslint": ">=9"
+  }
+}

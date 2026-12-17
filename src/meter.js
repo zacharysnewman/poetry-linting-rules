@@ -1,0 +1,42 @@
+import { prons, stress, syllables } from "./pronounce.js"
+
+const spoken = meter => [...meter].map(c => c === "/" ? "DUM" : "da").join("-")
+const fits = (s, meter) => meter.length >= s.length && [...s].every((c, i) => c === "." || c === meter[i])
+
+// What can be left of the meter after saying a word, over all its readings and pronunciations
+const remainders = (word, meter) => word.readings.flatMap(reading =>
+  reading.reduce((lefts, w) => lefts.flatMap(left =>
+    prons(w).map(stress).filter(s => fits(s, left)).map(s => left.slice(s.length))), [meter]))
+
+// Read as far into the meter as any reading allows.
+// at = index of the word that breaks it (or the word count), left = meter still unused there
+const furthest = (words, meter, at = 0) => {
+  let best = { at, left: meter }
+  if (at === words.length) return best
+  for (const left of new Set(remainders(words[at], meter))) {
+    const next = furthest(words, left, at + 1)
+    if (next.at > best.at || (next.at === best.at && next.left.length < best.left.length)) best = next
+  }
+  return best
+}
+
+// null if the words scan, otherwise what went wrong under the closest meter
+export const meterProblem = (words, meters) => {
+  const tries = meters.map(m => ({ ...furthest(words, m), expected: spoken(m) }))
+  if (tries.some(t => t.at === words.length && t.left === "")) return null
+  const t = tries.reduce((x, y) => y.at > x.at ? y : x)
+  const kind = t.at === words.length ? "short" : t.left === "" ? "long" : "breaks"
+  return { kind, word: words[Math.min(t.at, words.length - 1)].text, expected: t.expected }
+}
+
+// Every total you can get by picking one count from each list
+const totals = lists => [...lists.reduce((sums, list) =>
+  new Set([...sums].flatMap(sum => list.map(n => sum + n))), new Set([0]))]
+
+// null if some mix of readings gives the target, otherwise the closest count
+export const syllableProblem = (words, target) => {
+  const counts = totals(words.map(word =>
+    word.readings.flatMap(reading => totals(reading.map(w => prons(w).map(syllables))))))
+  if (counts.includes(target)) return null
+  return counts.reduce((a, b) => Math.abs(b - target) < Math.abs(a - target) ? b : a)
+}

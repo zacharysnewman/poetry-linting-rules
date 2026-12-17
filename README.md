@@ -1,0 +1,115 @@
+# poetry-linting-rules
+
+ESLint rules that check the poems in your code. Limericks have to scan and rhyme, and haiku have to be 5-7-5.
+
+```js
+import { haiku, limerick } from "poetry-linting-rules/tags"
+
+haiku`
+  Red lines fade to green.
+  The compiler holds.
+  The build passes now.
+`
+// error  Line 2 has 5 of 7 syllables  poetry/syllables
+```
+
+## Setup
+
+Not on npm yet, so install it from GitHub. Needs ESLint 9 or later.
+
+```sh
+npm i -D eslint github:zacharysnewman/poetry-linting-rules
+```
+
+```js
+// eslint.config.js
+import poetry from "poetry-linting-rules"
+
+export default [poetry.configs.recommended]
+```
+
+For TypeScript, add the parser and a `files` pattern:
+
+```js
+import parser from "@typescript-eslint/parser"
+import poetry from "poetry-linting-rules"
+
+export default [
+  { files: ["**/*.ts"], languageOptions: { parser } },
+  { files: ["**/*.ts"], ...poetry.configs.recommended },
+]
+```
+
+The rules go by the tag's name, so you can also define your own `limerick` and `haiku` tags. If your code runs in production with the tags from this package, install it as a regular dependency instead of with `-D`.
+
+## Rules
+
+| Rule | Recommended | Forms | Reports |
+|---|---|---|---|
+| `poetry/structure` | error | all | Wrong number of lines, blank lines, words it can't pronounce |
+| `poetry/spell-out-numbers` 🔧 💡 | error | all | "7", "35th", "1984" |
+| `poetry/spell-out-decimals` 🔧 💡 | error | all | "3.5" |
+| `poetry/spell-out-percentages` 🔧 💡 | error | all | "5%", "3.5%" |
+| `poetry/spell-out-money` 🔧 💡 | error | all | "$5", "$3.50", "$5 million" (also £ and €) |
+| `poetry/spell-out-times` 🔧 💡 | error | all | "10:30" |
+| `poetry/syllables` | error | haiku | Lines with the wrong syllable count |
+| `poetry/meter` | warn | limerick | Lines that don't scan |
+| `poetry/rhyme` | error | limerick | Lines that break the rhyme scheme |
+| `poetry/no-repeat` | error | limerick | A word rhymed with itself |
+| `poetry/no-homophones` | error | limerick | Rhymes whose last stressed syllables sound identical, like "night" / "knight" or "time" / "bedtime" |
+
+🔧 Autofixable with `eslint --fix`, your editor's quick fix, or fix on save. 💡 Offers choices in your editor.
+
+### Numbers
+
+Every check reads numbers as words, so "35" counts as three syllables and rhymes with "alive". If a number can be said several ways, a line passes if any of them fits.
+
+The `spell-out-*` rules decide whether digits are allowed at all. Turn off the ones you don't want:
+
+```js
+export default [
+  poetry.configs.recommended,
+  { rules: { "poetry/spell-out-times": "off" } },
+]
+```
+
+Numbers with one reading are autofixed. For the rest, you choose in your editor:
+
+| Number | Readings |
+|---|---|
+| 35 | thirty-five |
+| 5% | five percent |
+| $5 | five dollars |
+| 1984 | nineteen eighty-four, one thousand nine hundred eighty-four |
+| 3.5 | three point five, three and a half |
+| $3.50 | three fifty, three dollars and fifty cents |
+| 10:30 | ten thirty, half past ten |
+
+Any four digits from 1001 to 2099 without a comma are treated as a possible year, except 2000. `poetry/structure` reports numbers it can't read, like "007" or "90s".
+
+## How it works
+
+Words are looked up in the [CMU Pronouncing Dictionary](https://www.npmjs.com/package/cmu-pronouncing-dictionary), so syllables and rhymes come from sounds, not spelling. If a word has several pronunciations ("fire" can be one syllable or two), a line passes if any of them fit.
+
+Limits:
+
+- American English only, and only words in the dictionary.
+- A last line that stops short isn't checked for rhyme, so you don't get rhyme errors while typing it. `poetry/meter` still reports the line.
+
+## Adding a form
+
+Forms are data in [`src/forms.js`](src/forms.js):
+
+```js
+tanka: { lines: 5, syllables: [5, 7, 5, 7, 7] },
+```
+
+Add a matching tag in `src/tags.js` and `src/tags.d.ts`, and the rules pick it up.
+
+## Development
+
+```sh
+npm install
+npm test
+npm run lint
+```
