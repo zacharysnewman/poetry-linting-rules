@@ -45,6 +45,13 @@ test("an exception only covers the line and words it names", () => {
   assert.deepEqual(lint("limerick", lines.with(1, "Who was so uncommonly thin"), { real }).problems, [])
   assert.deepEqual(lint("limerick", lines.with(4, "To fit that Young Lady of Lynn."), { real }).problems.map(bend), real.bends)
 })
+test("an exception stays with its line when a verse before it is taken out", () => {
+  for (const [form, step] of [["ballad", 4], ["heroicCouplets", 2], ["ottavaRima", 8], ["rhymeRoyal", 7]]) for (const real of examples[form]) {
+    const lines = real.lines.filter(Boolean)
+    for (let at = 0; lines.length > step && at < lines.length; at += step)
+      assert.deepEqual(lint(form, lines.toSpliced(at, step), { real }).problems.map(bend), [], `${real.title}, without line ${at + 1}`)
+  }
+})
 test("the app offers what a refrain needs", () => {
   const { lines } = examples.villanelle[0], rows = [...lines.filter(Boolean).slice(0, 4), ...Array(15).fill("")]
   const { cues, problems } = lint("villanelle", rows)

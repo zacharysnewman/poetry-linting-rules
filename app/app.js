@@ -73,19 +73,21 @@ const realOf = (form, credit) => credit && examples[form]?.find(p => p.title ===
 // Each form opens with a real poem, if we have one, until it's cleared or written over
 const draft = () => state.drafts[state.form] ??= examples[state.form] ? fromExample(examples[state.form][0]) : { title: "", lines: [] }
 const wordLength = () => (draft().word ?? "").normalize("NFD").match(/[a-z]/gi)?.length ?? 0
-// Any-length forms show whole verses, with room for what's written
+// The fewest lines an any-length form can shrink to, if not what it starts with
+const FEWEST = { heroicCouplets: 2, lipogram: 1, univocalic: 1, pangram: 1 }
+// Any-length forms show whole verses: as many as were asked for, or as what's written needs
 const size = () => {
-  const start = FORMS[state.form][0], step = STEP[state.form], extra = draft().room ?? 0
-  if (state.form === "acrostic") return Math.max(wordLength() || start, draft().lines.findLastIndex(l => l.trim()) + 1)
+  const start = FORMS[state.form][0], step = STEP[state.form], filled = draft().lines.findLastIndex(l => l.trim()) + 1
+  if (state.form === "acrostic") return Math.max(wordLength() || start, filled)
   if (!step) return start
-  const base = state.form === "terzaRima" ? 1 : 0, filled = draft().lines.findLastIndex(Boolean) + 1
-  // Terza rima can also close on a couplet
-  if (base && !extra && filled > start && filled % step === 2) return filled
-  return Math.max(start, Math.ceil((filled - base) / step) * step + base) + extra * step
+  // Terza rima has a line after its threes, or two
+  const base = state.form === "terzaRima" ? filled > start && filled % step === 2 ? 2 : 1 : 0
+  return Math.max(FEWEST[state.form] ?? start, draft().rows ?? start, Math.ceil((filled - base) / step) * step + base)
 }
 
 // ---- Writing
-let partners = null, tools, at = 0, typing = -1, timer, teaching = null, undo = null, wasDone = null
+// `at` is the line the rhyme basket adds to, and `on` the one last written in, or -1 for none yet
+let partners = null, tools, at = 0, on = -1, typing = -1, timer, teaching = null, undo = null, wasDone = null
 const rows = []
 
 const say = (text, action, run) => {
@@ -105,7 +107,7 @@ const drawForms = () => {
   $("about").textContent = FORMS[state.form][3]
 }
 const open = () => {
-  at = 0; typing = -1; teaching = null; wasDone = null; rows.length = 0
+  at = 0; on = -1; typing = -1; teaching = null; wasDone = null; rows.length = 0
   drawForms(); drawRules()
   if (!state.drafts[state.form] && tools) say(examples[state.form] ? STARTED : "")
   $("title").value = draft().title
@@ -119,9 +121,11 @@ const open = () => {
       ariaLabel: `Line ${i + 1}`, enterKeyHint: i < count - 1 || more ? "next" : "done" })
     const knit = make("div", { className: "knit" }), notes = make("div")
     pen.setAttribute("aria-describedby", `notes-${i}`); notes.id = `notes-${i}`
-    pen.onfocus = () => { at = i; if (tools) suggest() }
+    pen.onfocus = () => { at = on = i; drawTrim(); if (tools) suggest() }
     pen.onblur = e => {
       if (typing === i) typing = -1
+      // A line past the end of an acrostic's word goes once it's empty
+      if (state.form === "acrostic" && rows.length > size()) while (rows.length > size()) { rows.pop().pen.closest(".line").remove(); draft().lines.length = rows.length }
       // Checking redraws the notes, so not while moving to a button in one
       if (!e.relatedTarget?.closest?.(".line button")) check()
     }
@@ -150,11 +154,39 @@ const open = () => {
     rows[i].letter = letter
     return make("div", { className: "line" }, letter, make("div", {}, make("div", { className: "pen" }, under, pen), knit, notes))
   }))
-  changed(); if (tools) suggest()
+  drawTrim(); changed(); if (tools) suggest()
   drawShelf()
 }
 const addVerse = () => {
-  const at = rows.length; draft().room = (draft().room ?? 0) + 1; open(); rows[at].pen.focus()
+  const at = rows.length; draft().rows = at + STEP[state.form]; open(); rows[at].pen.focus()
+}
+// The verse last written in, or else the last one: [its first line, the line after it]. Null if there's none to spare
+const spare = () => {
+  const step = STEP[state.form], count = rows.length
+  if (!step || count - step < (FEWEST[state.form] ?? FORMS[state.form][0])) return null
+  const from = on < 0 ? count : Math.floor(on / step) * step
+  return from + step > count ? [count - step, count] : [from, from + step]
+}
+const span = (from, to) => to - from === 1 ? `line ${to}` : `lines ${from + 1}–${to}`
+const drawTrim = () => {
+  const cut = spare()
+  $("trim").hidden = !cut
+  if (cut) $("trim").textContent = `Remove ${span(...cut)}`
+}
+const removeLines = (from, to) => {
+  remember(`Removed ${span(from, to)}`)
+  const d = draft(), left = rows.length - (to - from)
+  d.lines = rows.map(r => r.pen.value).toSpliced(from, to - from)
+  if (STEP[state.form]) d.rows = left
+  open()
+}
+$("trim").onclick = () => {
+  const before = $("more").getBoundingClientRect().top
+  removeLines(...spare())
+  // Keeps a keyboard's place, without opening a phone's
+  ;($("trim").hidden ? $("grow") : $("trim")).focus({ preventScroll: true })
+  // The lines above are gone, so hold the buttons and Undo still
+  scrollBy({ top: $("more").getBoundingClientRect().top - before, behavior: "instant" })
 }
 $("grow").onclick = addVerse
 $("key").oninput = () => { draft().word = $("key").value; if (state.form === "acrostic") open(); else { keep(); check() } }
@@ -294,6 +326,7 @@ const note = (row, mine, text, i, lines) => {
     if (["rhyme", "repeat", "homophone", "eye", "oldRhyme"].includes(p.kind)) box.append(button("Find a rhyme", () => {
       at = i; look(written(p.data.b, lines).split(" ").at(-1)); $("rh").scrollIntoView({ behavior: "smooth", block: "center" })
     }))
+    if (p.kind === "extra" && state.form === "acrostic") box.append(button(`Remove line ${i + 1}`, () => removeLines(i, i + 1)))
     if (p.kind === "unknown") box.append(button("Teach it", () => teach(box, p.data.word, i)))
     return box
   }))

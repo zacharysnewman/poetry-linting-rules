@@ -41,10 +41,20 @@ export const lint = (form, lines, { words = {}, off = {}, lastLineMayRepeat = fa
       },
     }).TaggedTemplateExpression(node)
   }
-  const original = real?.lines.filter(Boolean)
-  const same = i => lines[i] === original?.[i]
+  // Which line of the real poem each line is, or -1 if it's been changed. Lines may have been taken out before it
+  const original = real?.lines.filter(Boolean) ?? []
+  let reached = -1
+  const origin = lines.map((l, i) => {
+    const found = original[i] === l && i > reached ? i : original.indexOf(l, reached + 1)
+    if (found >= 0) reached = found
+    return found
+  })
   // A refrain is only let through while the line it comes from is unchanged too
-  const allowed = p => same(p.line) && (p.rule !== "refrain" || same((p.data.from ?? 1) - 1)) && Boolean(real?.bends?.includes(bend(p)))
+  const allowed = p => {
+    if (!real?.bends || origin[p.line] < 0) return false
+    const from = p.data.from && origin[p.data.from - 1] + 1
+    return (p.rule !== "refrain" || from !== 0) && real.bends.includes(bend({ ...p, line: origin[p.line], data: { ...p.data, ...(from ? { from } : {}) } }))
+  }
   const bent = new Set(problems.filter(p => allowed(p) && ["meter", "syllables"].includes(p.rule)).map(p => p.line))
   // One plan for the lines written so far, and one for every line on show
   const now = layout(forms[form], last + 1, word), shown = layout(forms[form], Math.max(lines.length, 1), word)
